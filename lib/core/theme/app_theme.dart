@@ -1,0 +1,50 @@
+import 'package:material_ui/material_ui.dart';
+
+class AppColors {
+  // Deep emerald with a warm gold accent.
+  static const Color seed = Color(0xFF0F6B4F);
+  static const Color gold = Color(0xFFC9972B);
+  static const Color goldSoft = Color(0xFFF3E3B8);
+  static const Color success = Color(0xFF1F8A4C);
+  static const Color deep = Color(0xFF083D2D);
+  static const Color deeper = Color(0xFF052A1F);
+}
+
+class AppTheme {
+  static ThemeData build(Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: AppColors.seed,
+      brightness: brightness,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: 'Almarai',
+      scaffoldBackgroundColor: brightness == Brightness.light
+          ? const Color(0xFFF6F8F5)
+          : scheme.surface,
+      cardTheme: CardThemeData(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        color: brightness == Brightness.light
+            ? Colors.white
+            : scheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+      ),
+      appBarTheme: const AppBarTheme(centerTitle: false),
+      snackBarTheme:
+          const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    );
+  }
+}

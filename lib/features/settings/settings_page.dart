@@ -1,0 +1,162 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:in_app_review/in_app_review.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/config/app_config.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/pickers.dart';
+import '../../core/store/app_store.dart';
+import '../../core/zakat/zakat_engine.dart';
+
+class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key});
+
+  Future<void> _open(String url) =>
+      launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final app = ref.watch(appProvider);
+    final store = ref.read(appProvider.notifier);
+
+    Widget header(String text) => Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 8),
+          child: Text(text,
+              style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w800)),
+        );
+
+    return Scaffold(
+      appBar: AppBar(title: Text(context.t('settingsTitle'))),
+      body: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 24),
+        children: [
+          header(context.t('language')),
+          const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LanguagePicker()),
+          header(context.t('currency')),
+          const CurrencyPicker(),
+          header(context.t('calcOptions')),
+          Card(
+            child: Column(
+              children: [
+                RadioGroup<NisabBasis>(
+                  groupValue: app.input.basis,
+                  onChanged: (v) =>
+                      store.updateInput((i) => i.copyWith(basis: v)),
+                  child: Column(
+                    children: [
+                      RadioListTile<NisabBasis>(
+                        title: Text(context.t('basisSilver')),
+                        subtitle: Text(context.t('basisSilverSub')),
+                        value: NisabBasis.silver,
+                      ),
+                      RadioListTile<NisabBasis>(
+                        title: Text(context.t('basisGold')),
+                        subtitle: Text(context.t('basisGoldSub')),
+                        value: NisabBasis.gold,
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                SwitchListTile(
+                  title: Text(context.t('countJewelry')),
+                  subtitle: Text(context.t('countJewelrySub')),
+                  value: app.input.countPersonalJewelry,
+                  onChanged: (v) => store
+                      .updateInput((i) => i.copyWith(countPersonalJewelry: v)),
+                ),
+              ],
+            ),
+          ),
+          header(context.t('theme')),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                  value: 'system', label: Text(context.t('themeSystem'))),
+              ButtonSegment(
+                  value: 'light', label: Text(context.t('themeLight'))),
+              ButtonSegment(
+                  value: 'dark', label: Text(context.t('themeDark'))),
+            ],
+            selected: {app.themeCode},
+            onSelectionChanged: (s) => store.setTheme(s.first),
+          ),
+          header(context.t('textSize')),
+          Slider(
+            min: 0.9,
+            max: 1.3,
+            divisions: 4,
+            value: app.textScale,
+            onChanged: store.setTextScale,
+          ),
+          header(context.t('about')),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.star_outline),
+                  title: Text(context.t('rateApp')),
+                  onTap: () async {
+                    final r = InAppReview.instance;
+                    if (await r.isAvailable()) {
+                      await r.requestReview();
+                    } else {
+                      await _open(AppConfig.playStoreUrl);
+                    }
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.share_outlined),
+                  title: Text(context.t('shareApp')),
+                  onTap: () => SharePlus.instance.share(ShareParams(
+                      text: context.t('shareAppText',
+                          {'url': AppConfig.playStoreUrl}))),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.apps),
+                  title: Text(context.t('moreApps')),
+                  onTap: () => _open(AppConfig.ourAppsUrl),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: Text(context.t('privacy')),
+                  onTap: () => _open(AppConfig.privacyPolicyUrl),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.description_outlined),
+                  title: Text(context.t('terms')),
+                  onTap: () => _open(AppConfig.termsOfUseUrl),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.mail_outline),
+                  title: Text(context.t('support')),
+                  subtitle: const Text(AppConfig.supportEmail),
+                  onTap: () => _open('mailto:${AppConfig.supportEmail}'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: FutureBuilder<PackageInfo>(
+              future: PackageInfo.fromPlatform(),
+              builder: (context, snap) => Text(
+                  context.t('version', {'v': snap.data?.version ?? ''}),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

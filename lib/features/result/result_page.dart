@@ -1,0 +1,207 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../core/config/app_config.dart';
+import '../../core/format.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/store/app_store.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets.dart';
+import '../../core/zakat/zakat_engine.dart';
+
+class ResultPage extends ConsumerWidget {
+  const ResultPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final app = ref.watch(appProvider);
+    final cur = app.currency;
+    final r = calculateZakat(app.input);
+    final basisName = context.t(
+        app.input.basis == NisabBasis.gold ? 'basisGoldShort' : 'basisSilverShort');
+
+    final parts = r.parts.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    Widget row(String label, String value, {bool bold = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                  child: Text(label,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: bold ? FontWeight.w800 : null))),
+              Text(value,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
+            ],
+          ),
+        );
+
+    return Scaffold(
+      appBar: AppBar(title: Text(context.t('resultTitle'))),
+      body: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
+        children: [
+          HeroCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    context.t(r.nisabReached ? 'zakatDue' : 'notDueTitle'),
+                    style: theme.textTheme.labelLarge
+                        ?.copyWith(color: Colors.white70)),
+                const SizedBox(height: 6),
+                Text(money(r.due, cur),
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                        color: AppColors.goldSoft,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 10),
+                Text(
+                  r.priceMissing
+                      ? context.t('priceMissingBody', {'basis': basisName})
+                      : r.nisabReached
+                          ? context.t('resultNote')
+                          : context.t('notDueBody'),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  row(context.t('totalAssets'), money(r.totalAssets, cur)),
+                  row(context.t('deductions'), '- ${money(r.deductions, cur)}'),
+                  const Divider(),
+                  row(context.t('netZakatable'), money(r.net, cur), bold: true),
+                  row(
+                      context.t('nisabBasisValue', {'basis': basisName}),
+                      r.priceMissing ? '-' : money(r.nisab, cur)),
+                ],
+              ),
+            ),
+          ),
+          if (parts.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            SectionCard(
+              icon: Icons.pie_chart_outline,
+              title: context.t('breakdown'),
+              children: [
+                for (final e in parts)
+                  _BreakdownBar(
+                    label: context.t('part_${e.key}'),
+                    value: e.value,
+                    total: r.totalAssets,
+                    currency: cur,
+                  ),
+              ],
+            ),
+          ],
+          if (r.exemptJewelryGrams > 0) ...[
+            const SizedBox(height: 12),
+            Text(
+                context.t('exemptJewelry',
+                    {'g': number(r.exemptJewelryGrams)}),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ],
+          const SizedBox(height: 18),
+          FilledButton.icon(
+            onPressed: () {
+              ref.read(appProvider.notifier).addHistory(SavedCalc(
+                    date: DateTime.now(),
+                    currency: cur,
+                    net: r.net,
+                    nisab: r.nisab,
+                    due: r.due,
+                  ));
+              ScaffoldMessenger.of(context)
+                ..clearSnackBars()
+                ..showSnackBar(
+                    SnackBar(content: Text(context.t('savedCalc'))));
+            },
+            icon: const Icon(Icons.bookmark_add_outlined),
+            label: Text(context.t('saveCalc')),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => SharePlus.instance.share(ShareParams(
+                    text: context.t('shareText', {
+                      'net': money(r.net, cur),
+                      'nisab': r.priceMissing ? '-' : money(r.nisab, cur),
+                      'due': money(r.due, cur),
+                      'app': AppConfig.appNameEn,
+                    }),
+                  )),
+                  icon: const Icon(Icons.share_outlined),
+                  label: Text(context.t('shareResult')),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => context.go('/tracker'),
+                  icon: const Icon(Icons.event_note_outlined),
+                  label: Text(context.t('recordPayment')),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BreakdownBar extends StatelessWidget {
+  const _BreakdownBar({
+    required this.label,
+    required this.value,
+    required this.total,
+    required this.currency,
+  });
+  final String label;
+  final double value;
+  final double total;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final frac = total <= 0 ? 0.0 : (value / total).clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+            Text(money(value, currency),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: frac,
+            minHeight: 8,
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            color: AppColors.gold,
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,130 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zakat_calculator/core/format.dart';
+import 'package:zakat_calculator/core/l10n/strings.dart';
+import 'package:zakat_calculator/core/zakat/zakat_engine.dart';
+
+void main() {
+  group('calculateZakat', () {
+    test('2.5% of net wealth above the silver nisab', () {
+      const input = ZakatInput(
+        amounts: {'cash': 5000, 'bank': 10000, 'debts': 2000},
+        silverPrice: 1,
+      );
+      final r = calculateZakat(input);
+      expect(r.totalAssets, 15000);
+      expect(r.net, 13000);
+      expect(r.nisab, closeTo(612.36, 0.001));
+      expect(r.nisabReached, isTrue);
+      expect(r.due, closeTo(325, 0.001));
+    });
+
+    test('nothing due below nisab', () {
+      const input = ZakatInput(amounts: {'cash': 500}, silverPrice: 1);
+      final r = calculateZakat(input);
+      expect(r.nisabReached, isFalse);
+      expect(r.due, 0);
+    });
+
+    test('exactly at nisab is due', () {
+      final input = ZakatInput(
+          amounts: {'cash': silverNisabGrams * 2}, silverPrice: 2);
+      expect(calculateZakat(input).nisabReached, isTrue);
+    });
+
+    test('missing price reports priceMissing and no zakat', () {
+      const input = ZakatInput(amounts: {'cash': 100000});
+      final r = calculateZakat(input);
+      expect(r.priceMissing, isTrue);
+      expect(r.due, 0);
+    });
+
+    test('gold basis uses 87.48 g', () {
+      const input = ZakatInput(
+        amounts: {'cash': 10000},
+        goldPrice: 100,
+        basis: NisabBasis.gold,
+      );
+      final r = calculateZakat(input);
+      expect(r.nisab, closeTo(8748, 0.001));
+      expect(r.nisabReached, isTrue);
+    });
+
+    test('gold karat converts to pure grams', () {
+      const input = ZakatInput(
+        goldItems: [GoldItem(grams: 48, karat: 18, personalUse: false)],
+        goldPrice: 100,
+      );
+      expect(calculateZakat(input).parts['gold'], closeTo(3600, 0.001));
+    });
+
+    test('worn jewelry is skipped when the setting is off', () {
+      const input = ZakatInput(
+        goldItems: [
+          GoldItem(grams: 24, karat: 24, personalUse: true),
+          GoldItem(grams: 10, karat: 24, personalUse: false),
+        ],
+        goldPrice: 100,
+        countPersonalJewelry: false,
+      );
+      final r = calculateZakat(input);
+      expect(r.parts['gold'], closeTo(1000, 0.001));
+      expect(r.exemptJewelryGrams, closeTo(24, 0.001));
+    });
+
+    test('debts larger than assets never go negative', () {
+      const input = ZakatInput(
+          amounts: {'cash': 100, 'debts': 500}, silverPrice: 1);
+      expect(calculateZakat(input).net, 0);
+    });
+
+    test('input survives a JSON round trip', () {
+      const input = ZakatInput(
+        amounts: {'cash': 12.5},
+        goldItems: [GoldItem(grams: 5, karat: 21, personalUse: true)],
+        silverGrams: 3,
+        goldPrice: 70,
+        silverPrice: 0.9,
+        basis: NisabBasis.gold,
+        countPersonalJewelry: false,
+      );
+      final back = ZakatInput.fromJson(input.toJson());
+      expect(back.amounts['cash'], 12.5);
+      expect(back.goldItems.single.karat, 21);
+      expect(back.basis, NisabBasis.gold);
+      expect(back.countPersonalJewelry, isFalse);
+    });
+  });
+
+  group('tools', () {
+    test('zakat al-Fitr multiplies people, kg and price', () {
+      expect(zakatAlFitr(people: 4, kgPerPerson: 3, pricePerKg: 2), 24);
+    });
+
+    test('crops: below nisab nothing, above uses the rate', () {
+      expect(zakatOnCrops(harvestKg: 600, rate: cropRateRain).nisabReached,
+          isFalse);
+      expect(zakatOnCrops(harvestKg: 1000, rate: cropRateRain).due, 100);
+      expect(zakatOnCrops(harvestKg: 1000, rate: cropRateIrrigated).due, 50);
+    });
+
+    test('hawl countdown wraps to next year and handles leap day', () {
+      expect(daysUntilHawl(DateTime(2020, 12, 1), DateTime(2026, 11, 27)), 4);
+      expect(daysUntilHawl(DateTime(2020, 11, 27), DateTime(2026, 11, 27)), 0);
+      expect(daysUntilHawl(DateTime(2020, 2, 29), DateTime(2026, 2, 27)), 1);
+    });
+  });
+
+  group('parseAmount', () {
+    test('handles separators and Arabic digits', () {
+      expect(parseAmount('1,234.5'), 1234.5);
+      expect(parseAmount('12,5'), 12.5);
+      expect(parseAmount('1,234'), 1234);
+      expect(parseAmount('١٢٣'), 123);
+      expect(parseAmount('abc'), 0);
+    });
+  });
+
+  test('English and Arabic strings have identical keys', () {
+    expect(arStrings.keys.toSet(), enStrings.keys.toSet());
+  });
+}

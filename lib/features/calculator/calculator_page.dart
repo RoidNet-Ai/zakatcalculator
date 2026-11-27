@@ -1,0 +1,390 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/config/app_config.dart';
+import '../../core/format.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/store/app_store.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets.dart';
+import '../../core/zakat/zakat_engine.dart';
+
+class CalculatorPage extends ConsumerStatefulWidget {
+  const CalculatorPage({super.key});
+
+  @override
+  ConsumerState<CalculatorPage> createState() => _CalculatorPageState();
+}
+
+class _CalculatorPageState extends ConsumerState<CalculatorPage> {
+  // Bumped on "clear" so every field rebuilds with an empty controller.
+  int _gen = 0;
+
+  Future<void> _confirmClear() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(ctx.t('clearConfirm')),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(ctx.t('cancel'))),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(ctx.t('clear'))),
+        ],
+      ),
+    );
+    if (ok == true) {
+      ref.read(appProvider.notifier).clearAmounts();
+      setState(() => _gen++);
+    }
+  }
+
+  Future<void> _addGold() async {
+    final item = await showModalBottomSheet<GoldItem>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => const _GoldSheet(),
+    );
+    if (item != null) ref.read(appProvider.notifier).addGold(item);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = ref.watch(appProvider);
+    final store = ref.read(appProvider.notifier);
+    final input = app.input;
+    final cur = app.currency;
+    final result = calculateZakat(input);
+
+    Widget amount(String key, String label) => MoneyField(
+          key: ValueKey('f_${key}_$_gen'),
+          label: context.t(label),
+          initial: input.amount(key),
+          suffix: cur,
+          onChanged: (v) => store.setAmount(key, v),
+        );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.t('calcTitle')),
+        actions: [
+          IconButton(
+            tooltip: context.t('clearAll'),
+            onPressed: _confirmClear,
+            icon: const Icon(Icons.restart_alt),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
+        children: [
+          _Summary(result: result, currency: cur),
+          const SizedBox(height: 14),
+          SectionCard(
+            icon: Icons.sell_outlined,
+            title: context.t('pricesTitle'),
+            children: [
+              Text(context.t('pricesHint', {'cur': cur}),
+                  style: Theme.of(context).textTheme.bodySmall),
+              MoneyField(
+                key: ValueKey('f_gp_$_gen'),
+                label: context.t('goldPrice'),
+                initial: input.goldPrice,
+                suffix: context.t('perGram', {'cur': cur}),
+                onChanged: (v) =>
+                    store.updateInput((i) => i.copyWith(goldPrice: v)),
+              ),
+              MoneyField(
+                key: ValueKey('f_sp_$_gen'),
+                label: context.t('silverPrice'),
+                initial: input.silverPrice,
+                suffix: context.t('perGram', {'cur': cur}),
+                onChanged: (v) =>
+                    store.updateInput((i) => i.copyWith(silverPrice: v)),
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ActionChip(
+                    avatar: const Icon(Icons.open_in_new, size: 16),
+                    label: Text(context.t('lookupGold')),
+                    onPressed: () => launchUrl(
+                        Uri.parse(AppConfig.goldPriceUrl),
+                        mode: LaunchMode.externalApplication),
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.open_in_new, size: 16),
+                    label: Text(context.t('lookupSilver')),
+                    onPressed: () => launchUrl(
+                        Uri.parse(AppConfig.silverPriceUrl),
+                        mode: LaunchMode.externalApplication),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            icon: Icons.payments_outlined,
+            title: context.t('secCash'),
+            children: [amount('cash', 'cash'), amount('bank', 'bank')],
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            icon: Icons.diamond_outlined,
+            title: context.t('secGold'),
+            trailing: TextButton.icon(
+              onPressed: _addGold,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(context.t('addGold')),
+            ),
+            children: [
+              if (input.goldItems.isEmpty)
+                Text(context.t('goldEmpty'),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              for (var i = 0; i < input.goldItems.length; i++)
+                _GoldTile(
+                  item: input.goldItems[i],
+                  onDelete: () => store.removeGold(i),
+                ),
+              MoneyField(
+                key: ValueKey('f_sg_$_gen'),
+                label: context.t('silverGrams'),
+                initial: input.silverGrams,
+                suffix: 'g',
+                onChanged: (v) =>
+                    store.updateInput((i) => i.copyWith(silverGrams: v)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            icon: Icons.trending_up,
+            title: context.t('secInvest'),
+            children: [
+              amount('investments', 'investments'),
+              amount('inventory', 'inventory'),
+              amount('crypto', 'crypto'),
+              amount('other', 'other'),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            icon: Icons.handshake_outlined,
+            title: context.t('secOwed'),
+            children: [amount('receivables', 'receivables')],
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            icon: Icons.remove_circle_outline,
+            title: context.t('secDebts'),
+            children: [amount('debts', 'debts'), amount('bills', 'bills')],
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () => context.push('/result'),
+            icon: const Icon(Icons.fact_check_outlined),
+            label: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(context.t('seeResult')),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+}
+
+class _Summary extends StatelessWidget {
+  const _Summary({required this.result, required this.currency});
+  final ZakatResult result;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final String status;
+    final bool good;
+    if (result.priceMissing) {
+      status = context.t('pricesNeeded');
+      good = false;
+    } else if (result.nisabReached) {
+      status = context.t('aboveNisab');
+      good = true;
+    } else {
+      status = context.t('belowNisab');
+      good = false;
+    }
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t('liveDue'),
+              style: theme.textTheme.labelLarge
+                  ?.copyWith(color: Colors.white70)),
+          const SizedBox(height: 4),
+          Text(money(result.due, currency),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                  color: AppColors.goldSoft, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          StatusChip(text: status, good: good),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _Mini(
+                    label: context.t('netWealth'),
+                    value: money(result.net, currency)),
+              ),
+              Expanded(
+                child: _Mini(
+                    label: context.t('nisabLabel'),
+                    value: result.priceMissing
+                        ? '-'
+                        : money(result.nisab, currency)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Mini extends StatelessWidget {
+  const _Mini({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60)),
+        Text(value,
+            style: theme.textTheme.titleSmall?.copyWith(
+                color: Colors.white, fontWeight: FontWeight.w700)),
+      ],
+    );
+  }
+}
+
+class _GoldTile extends StatelessWidget {
+  const _GoldTile({required this.item, required this.onDelete});
+  final GoldItem item;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
+      decoration: BoxDecoration(
+        color: AppColors.goldSoft.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.circle, color: AppColors.gold, size: 14),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    context.t('goldItemTitle', {
+                      'g': number(item.grams),
+                      'k': '${item.karat}',
+                    }),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                    context.t(item.personalUse
+                        ? 'personalJewelry'
+                        : 'investmentGold'),
+                    style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          IconButton(
+              onPressed: onDelete, icon: const Icon(Icons.delete_outline)),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoldSheet extends StatefulWidget {
+  const _GoldSheet();
+
+  @override
+  State<_GoldSheet> createState() => _GoldSheetState();
+}
+
+class _GoldSheetState extends State<_GoldSheet> {
+  double _grams = 0;
+  int _karat = 21;
+  bool _personal = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = MediaQuery.of(context).viewInsets.bottom;
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(20, 4, 20, 20 + inset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MoneyField(
+            label: context.t('grams'),
+            initial: 0,
+            suffix: 'g',
+            onChanged: (v) => setState(() => _grams = v),
+          ),
+          const SizedBox(height: 14),
+          Text(context.t('karat'), style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final k in const [24, 22, 21, 18, 14])
+                ChoiceChip(
+                  label: Text(context.t('karatValue', {'k': '$k'})),
+                  selected: _karat == k,
+                  onSelected: (_) => setState(() => _karat = k),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.t('personalJewelry')),
+            subtitle: Text(context.t('personalJewelrySub')),
+            value: _personal,
+            onChanged: (v) => setState(() => _personal = v),
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: _grams > 0
+                ? () => Navigator.pop(
+                    context,
+                    GoldItem(
+                        grams: _grams, karat: _karat, personalUse: _personal))
+                : null,
+            child: Text(context.t('add')),
+          ),
+        ],
+      ),
+    );
+  }
+}

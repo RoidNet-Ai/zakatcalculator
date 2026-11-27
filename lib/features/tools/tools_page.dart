@@ -1,0 +1,89 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/format.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/store/app_store.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets.dart';
+import '../../core/zakat/zakat_engine.dart';
+
+class ToolsPage extends ConsumerWidget {
+  const ToolsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final app = ref.watch(appProvider);
+    final i = app.input;
+
+    Widget tile(IconData icon, String title, String sub, String route) => Card(
+          child: ListTile(
+            contentPadding:
+                const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
+            leading: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, color: theme.colorScheme.onPrimaryContainer),
+            ),
+            title: Text(context.t(title),
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(context.t(sub)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(route),
+          ),
+        );
+
+    Widget nisabRow(String label, double grams, double price) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              Expanded(
+                  child: Text('$label  (${number(grams)} g)',
+                      style: const TextStyle(color: Colors.white70))),
+              Text(price > 0 ? money(grams * price, app.currency) : '-',
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        );
+
+    return Scaffold(
+      appBar: AppBar(title: Text(context.t('toolsTitle'))),
+      body: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
+        children: [
+          HeroCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.t('nisabCard'),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                        color: AppColors.goldSoft,
+                        fontWeight: FontWeight.w800)),
+                Text(context.t('nisabCardSub'),
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: Colors.white60)),
+                const SizedBox(height: 10),
+                nisabRow(context.t('basisSilverShort'), silverNisabGrams,
+                    i.silverPrice),
+                nisabRow(
+                    context.t('basisGoldShort'), goldNisabGrams, i.goldPrice),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          tile(Icons.nightlight_outlined, 'fitr', 'fitrSub', '/fitr'),
+          const SizedBox(height: 10),
+          tile(Icons.grass, 'crops', 'cropsSub', '/crops'),
+          const SizedBox(height: 10),
+          tile(Icons.menu_book_outlined, 'learn', 'learnSub', '/learn'),
+        ],
+      ),
+    );
+  }
+}
