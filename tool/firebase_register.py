@@ -39,18 +39,20 @@ def find(kind, key, val):
 os.makedirs("out", exist_ok=True)
 a = find("androidApps", "packageName", PKG)
 if not a:
-    wait(call("POST", f"{B}/projects/{proj}/androidApps",
-              json={"packageName": PKG, "displayName": NAME}))
-    a = find("androidApps", "packageName", PKG)
+    op = wait(call("POST", f"{B}/projects/{proj}/androidApps",
+                   json={"packageName": PKG, "displayName": NAME}))
+    print("create op:", json.dumps(op)[:400])
+    a = op.get("response") or find("androidApps", "packageName", PKG)
+print("android:", a.get("name") if a else None)
 print("android app:", a["appId"])
 c = call("GET", f"{B}/{a['name']}/config")
 open("out/google-services.json", "wb").write(base64.b64decode(c["configFileContents"]))
 
 i = find("iosApps", "bundleId", PKG)
 if not i:
-    wait(call("POST", f"{B}/projects/{proj}/iosApps",
-              json={"bundleId": PKG, "displayName": NAME}))
-    i = find("iosApps", "bundleId", PKG)
+    op = wait(call("POST", f"{B}/projects/{proj}/iosApps",
+                   json={"bundleId": PKG, "displayName": NAME}))
+    i = op.get("response") or find("iosApps", "bundleId", PKG)
 print("ios app:", i["appId"])
 c = call("GET", f"{B}/{i['name']}/config")
 open("out/GoogleService-Info.plist", "wb").write(base64.b64decode(c["configFileContents"]))
