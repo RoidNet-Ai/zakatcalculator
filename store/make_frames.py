@@ -28,7 +28,7 @@ TITLES = {
     "bn": ("যাকাত ক্যালকুলেটর", "সোনা ও সঞ্চয়ের নিসাব"),
 }
 W, H = 1080, 1920
-DEEP, MID = (4, 40, 30), (14, 120, 90)
+DEEP, MID = (6, 46, 34), (22, 126, 90)
 GOLD, GOLD_SOFT, INK = (232, 178, 58), (255, 236, 190), (6, 38, 28)
 NAV_PX = 240  # bottom NavigationBar at 3x, removed from the shot
 
@@ -125,7 +125,7 @@ def bg(w, h, glow=True):
         g = Image.new("L", (w, h), 0)
         ImageDraw.Draw(g).ellipse((w * 0.1, h * 0.28, w * 0.9, h * 0.8), fill=90)
         g = g.filter(ImageFilter.GaussianBlur(w * 0.12))
-        img = Image.composite(Image.new("RGB", (w, h), (30, 160, 120)), img, g)
+        img = Image.composite(Image.new("RGB", (w, h), (70, 170, 110)), img, g)
     return img
 
 def centered(d, text, font, y, fill, lang, w=W):
@@ -184,8 +184,8 @@ def feature(lang):
     d = ImageDraw.Draw(img)
     _LANG[0] = lang
     title, sub = TITLES[lang]
-    ft, fs = F("ExtraBold", 60), F("Bold", 30)
-    while d.textlength(title, font=ft, language=lang) > w - 420:
+    ft, fs = F("ExtraBold", 80), F("Bold", 40)
+    while d.textlength(title, font=ft, language=lang) > 520:
         ft = ft.font_variant(size=ft.size - 4)
     # phone peeking from the bottom, on the side opposite the text start
     body = phone(f"{ROOT}/test/goldens/{lang}_calc.png", 700)

@@ -67,7 +67,7 @@ class AppTheme {
       colorScheme: scheme,
       fontFamily: 'Almarai',
       scaffoldBackgroundColor: brightness == Brightness.light
-          ? const Color(0xFFF6F8F5)
+          ? const Color(0xFFF8F6EE)
           : scheme.surface,
       cardTheme: CardThemeData(
         elevation: 0,
