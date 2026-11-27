@@ -37,7 +37,7 @@ class _BannerAdBoxState extends State<BannerAdBox> {
     final ad = BannerAd(
       adUnitId: AdConfig.bannerUnitId,
       size: size,
-      request: const AdRequest(),
+      request: AdService.adRequest,
       listener: BannerAdListener(
         onAdLoaded: (_) {
           _retry = 2;

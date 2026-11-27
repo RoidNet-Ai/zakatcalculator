@@ -12,7 +12,7 @@ Keep the existing lines: calculation data stays on the device; Google AdMob show
 - "Users can request deletion": calculation data is on device and is removed by clearing app data or uninstalling.
 
 ## Apple App Privacy (draft answers)
-- Tracking: not by us; AdMob per consent (no ATT prompt currently, see ads notes).
+- Tracking: AdMob per consent; the ATT prompt is shown before ads start (usage text in Info.plist). When denied, ads are non-personalized.
 - Data not linked to you / not collected for the price call. Nothing new to declare.
 - Keep AdMob (Identifiers, Usage data for advertising) and RevenueCat (Purchases, Identifiers) as already planned.
 
