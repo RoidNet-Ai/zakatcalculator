@@ -1,0 +1,19 @@
+name: Firebase register app
+on:
+  workflow_dispatch:
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - run: pip install -q google-auth requests
+      - run: python tool/firebase_register.py
+        env:
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firebase-config
+          path: out/
+          retention-days: 1
