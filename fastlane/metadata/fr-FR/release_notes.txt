@@ -1,0 +1,5 @@
+Calculateur de zakat pour espèces, or, argent et épargne.
+- Nisab en argent ou en or, zakat de 2,5 %
+- Zakat al-fitr et zakat sur les récoltes
+- Rappels de date, calendrier hégirien et suivi des paiements
+- Partage du résultat en image

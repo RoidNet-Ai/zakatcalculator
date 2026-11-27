@@ -1,0 +1,242 @@
+@Tags(['screenshots'])
+library;
+
+import 'dart:convert';
+
+import 'package:zakat_calculator/core/services/ad_service.dart';
+
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zakat_calculator/app.dart';
+import 'package:zakat_calculator/core/l10n/strings.dart';
+import 'package:zakat_calculator/core/store/app_store.dart';
+
+/// iPad 13in store screenshots (2064x2752). Store screenshots. Run locally with:
+///   flutter test --tags screenshots --update-goldens test/screenshot_test.dart
+/// Output lands in test/goldens/ (excluded from CI).
+
+Future<void> _loadIcons() async {
+  final icons = await File('test/fonts/MaterialIcons-Regular.otf')
+      .readAsBytes();
+  final loader = FontLoader('MaterialIcons')
+    ..addFont(Future.value(ByteData.sublistView(icons)));
+  await loader.load();
+  final almarai = FontLoader('Almarai');
+  for (final w in ['Light', 'Regular', 'Bold', 'ExtraBold']) {
+    final f = File('assets/fonts/almarai/Almarai-$w.ttf').readAsBytes();
+    almarai.addFont(f.then(ByteData.sublistView));
+  }
+  await almarai.load();
+  for (final fam in ['NotoSans', 'NotoSansBengali']) {
+    final l = FontLoader(fam);
+    for (final w in ['Regular', 'Bold']) {
+      l.addFont(
+        File('assets/fonts/noto/$fam-$w.ttf')
+            .readAsBytes()
+            .then(ByteData.sublistView),
+      );
+    }
+    await l.load();
+  }
+}
+
+class _L {
+  const _L(this.cur, this.rate, this.n1, this.n2);
+  final String cur;
+  final double rate; // multiple of the USD seed
+  final String n1;
+  final String n2;
+}
+
+const _langs = <String, _L>{
+  'en': _L('USD', 1, 'Local family', 'Food bank'),
+  'ar': _L('SAR', 3.75, 'أسرة محتاجة', 'جمعية خيرية'),
+  'tr': _L('TRY', 42, 'Komşu aile', 'Gıda bankası'),
+  'ur': _L('PKR', 280, 'ضرورت مند خاندان', 'فلاحی ادارہ'),
+  'id': _L('IDR', 16000, 'Keluarga sekitar', 'Lembaga amil zakat'),
+  'fr': _L('EUR', 0.92, 'Famille du quartier', 'Banque alimentaire'),
+  'ms': _L('MYR', 4.4, 'Keluarga jiran', 'Pusat zakat'),
+  'bn': _L('BDT', 122, 'অভাবী পরিবার', 'দাতব্য সংস্থা'),
+};
+
+double _r(double v, double rate) {
+  final x = v * rate;
+  if (x >= 1000) return (x / 100).round() * 100.0;
+  if (x >= 100) return x.roundToDouble();
+  return (x * 10).round() / 10;
+}
+
+Map<String, Object> _seed({required String lang}) {
+  final now = DateTime.now();
+  final l = _langs[lang]!;
+  final f = l.rate;
+  final input = {
+    'a': {
+      'cash': _r(4800, f),
+      'bank': _r(25400, f),
+      'investments': _r(11000, f),
+      'receivables': _r(1500, f),
+      'debts': _r(2400, f),
+    },
+    'gi': [
+      {'g': 60, 'k': 21, 'p': true},
+      {'g': 25, 'k': 24, 'p': false},
+    ],
+    'sg': 200,
+    'gp': _r(95, f),
+    'sp': _r(1.1, f),
+    'b': 'silver',
+    'cj': true,
+  };
+  return {
+    'onboarded': true,
+    'langCode': lang,
+    'currency': l.cur,
+    'themeCode': 'light',
+    'input': jsonEncode(input),
+    'hawlStart': now
+        .add(const Duration(days: 41))
+        .subtract(const Duration(days: 365))
+        .toIso8601String(),
+    'payments': [
+      jsonEncode({
+        'amount': _r(400, f),
+        'date': now.subtract(const Duration(days: 20)).toIso8601String(),
+        'note': l.n1,
+      }),
+      jsonEncode({
+        'amount': _r(250, f),
+        'date': now.subtract(const Duration(days: 55)).toIso8601String(),
+        'note': l.n2,
+      }),
+    ],
+    'history': [
+      jsonEncode({
+        'date': now.subtract(const Duration(days: 21)).toIso8601String(),
+        'currency': l.cur,
+        'net': _r(51800, f),
+        'nisab': _r(673.6, f),
+        'due': _r(1295, f),
+      }),
+    ],
+  };
+}
+
+Future<void> _pump(WidgetTester tester, {required String lang}) async {
+  tester.view.physicalSize = const Size(2064, 2752);
+  tester.view.devicePixelRatio = 2.0;
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues(_seed(lang: lang));
+  final prefs = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+      child: const ZakatApp(),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 1800));
+  await _settle(tester);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
+}
+
+void _go(WidgetTester tester, String path) {
+  final ctx = tester.element(find.byType(RepaintBoundary).first);
+  GoRouter.of(ctx).go(path);
+}
+
+Future<void> _shot(WidgetTester tester, String path, String name) async {
+  _go(tester, path);
+  await _settle(tester);
+  await _save(tester, name);
+}
+
+Future<void> _save(WidgetTester tester, String name) async {
+  final ro = tester.renderObject(
+    find.byType(RepaintBoundary).first,
+  ) as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final img = await ro.toImage(pixelRatio: 2.0);
+    final data = await img.toByteData(format: ui.ImageByteFormat.png);
+    final f = File('test/goldens/ipad_$name.png')..createSync(recursive: true);
+    f.writeAsBytesSync(data!.buffer.asUint8List());
+  });
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => AdService.disabled = true);
+  setUpAll(_loadIcons);
+  setUpAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/package_info'),
+          (call) async => <String, dynamic>{
+            'appName': 'Zakat Calculator',
+            'packageName': 'com.roidnet.zakatcalculator',
+            'version': '1.0.0',
+            'buildNumber': '1',
+          },
+        );
+  });
+
+  const only = String.fromEnvironment('LANGS');
+  for (final l in _langs.keys) {
+    if (only.isNotEmpty && !only.split(',').contains(l)) continue;
+    testWidgets('screens $l', (tester) async {
+      await _pump(tester, lang: l);
+      await _shot(tester, '/home', '${l}_calc');
+      await _shot(tester, '/result', '${l}_result');
+      await _shot(tester, '/tracker', '${l}_tracker');
+      await _shot(tester, '/tools', '${l}_tools');
+      await _shot(tester, '/distribution', '${l}_dist');
+      _go(tester, '/settings');
+      await _settle(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+      await _settle(tester);
+      await _save(tester, '${l}_settings');
+      _go(tester, '/learn');
+      await _settle(tester);
+      final m = allStrings[l]!;
+      for (final k in ['learn2t', 'learn3t']) {
+        await tester.tap(find.text(m[k]!));
+        await _settle(tester);
+      }
+      await _save(tester, '${l}_learn');
+      _go(tester, '/home');
+      await _settle(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -560));
+      await _settle(tester);
+      await _save(tester, '${l}_calc2');
+      _go(tester, '/fitr');
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).last, '2.5');
+      await _settle(tester);
+      await _save(tester, '${l}_fitr');
+      _go(tester, '/result');
+      await _settle(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -420));
+      await _settle(tester);
+      await _save(tester, '${l}_result2');
+      _go(tester, '/tracker');
+      await _settle(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -330));
+      await _settle(tester);
+      await _save(tester, '${l}_tracker2');
+    });
+  }
+}

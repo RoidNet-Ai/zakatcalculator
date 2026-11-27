@@ -2,7 +2,7 @@
 /// live here; nothing is hardcoded elsewhere (RoidNet standards).
 class AppConfig {
   static const String appNameEn = 'Zakat Calculator: Nisab & Gold';
-  static const String appNameAr = 'حاسبة الزكاة: النصاب والذهب';
+  static const String appNameAr = 'حاسبة الزكاة: المال والذهب';
   static const String packageName = 'com.roidnet.zakatcalculator';
 
   static String get packageSuffix =>
@@ -13,8 +13,9 @@ class AppConfig {
   static const bool isReligiousApp = true;
   static const bool firebaseEnabled =
       false; // add google-services.json to enable
-  static const bool adsEnabled = false; // AdConfig holds the hook points
-  static const bool iapEnabled = false; // IAPConfig holds the hook points
+  static const bool adsEnabled =
+      true; // AdMob: banner + interstitial, UMP consent
+  static const bool iapEnabled = true; // RevenueCat; inert without an SDK key
 
   static String get privacyPolicyUrl =>
       'https://roidnet.com/links/app-privacy.html?utm_source=$packageSuffix';

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
+import '../../core/widgets_banner.dart';
 import '../../core/hijri.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/store/app_store.dart';
@@ -63,6 +64,7 @@ class ToolsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.t('toolsTitle'))),
+      bottomNavigationBar: const BannerAdBox(),
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         children: [
@@ -102,7 +104,7 @@ class ToolsPage extends ConsumerWidget {
             child: ListTile(
               leading: const Icon(Icons.calendar_month_outlined),
               title: Text(
-                formatHijri(toHijri(DateTime.now()), ar: context.isAr),
+                formatHijri(toHijri(DateTime.now()), lang: context.lang),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
@@ -112,6 +114,8 @@ class ToolsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           tile(Icons.nightlight_outlined, 'fitr', 'fitrSub', '/fitr'),
+          const SizedBox(height: 10),
+          tile(Icons.storefront_outlined, 'bizTitle', 'bizSub', '/business'),
           const SizedBox(height: 10),
           tile(Icons.grass, 'crops', 'cropsSub', '/crops'),
           const SizedBox(height: 10),

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/services/price_service.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets.dart';
@@ -110,6 +111,20 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
                 suffix: context.t('perGram', {'cur': cur}),
                 onChanged: (v) =>
                     store.updateInput((i) => i.copyWith(silverPrice: v)),
+              ),
+              _LivePrices(
+                key: ValueKey('lp_$cur'),
+                onApply: (q) {
+                  store.updateInput(
+                    (i) => i.copyWith(
+                      goldPrice: double.parse(q.goldGram.toStringAsFixed(2)),
+                      silverPrice: double.parse(
+                        q.silverGram.toStringAsFixed(2),
+                      ),
+                    ),
+                  );
+                  setState(() => _gen++);
+                },
               ),
               Wrap(
                 spacing: 8,
@@ -420,6 +435,125 @@ class _GoldSheetState extends State<_GoldSheet> {
               );
             },
             child: Text(context.t('add')),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LivePrices extends ConsumerStatefulWidget {
+  const _LivePrices({super.key, required this.onApply});
+  final void Function(PriceQuote) onApply;
+
+  @override
+  ConsumerState<_LivePrices> createState() => _LivePricesState();
+}
+
+class _LivePricesState extends ConsumerState<_LivePrices> {
+  PriceQuote? _quote;
+  bool _loading = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final cur = ref.read(appProvider).currency;
+    _quote = cachedQuote(ref.read(prefsProvider), cur);
+  }
+
+  Future<void> _fetch() async {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    final cur = ref.read(appProvider).currency;
+    final q = await fetchQuote(ref.read(prefsProvider), cur);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (q != null) {
+        _quote = q;
+      } else {
+        _failed = true;
+      }
+    });
+    if (q != null) widget.onApply(q);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final q = _quote;
+    String? line;
+    if (_failed) {
+      line = q == null
+          ? context.t('pricesFailed')
+          : context.t('pricesOffline', {'date': quoteDate(q.time)});
+    } else if (q != null) {
+      line = context.t('pricesUpdated', {'date': quoteDate(q.time)});
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: _loading ? null : _fetch,
+                icon: _loading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh, size: 18),
+                label: Text(context.t('pricesFetch')),
+              ),
+              if (q != null && !_loading)
+                TextButton(
+                  onPressed: () => widget.onApply(q),
+                  child: Text(context.t('pricesUseLast')),
+                ),
+            ],
+          ),
+          if (line != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                line,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: _failed
+                      ? theme.colorScheme.error
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          Text(
+            context.t('pricesSource'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          InkWell(
+            onTap: () => launchUrl(
+              Uri.parse('https://www.exchangerate-api.com'),
+              mode: LaunchMode.externalApplication,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                'Rates By Exchange Rate API',
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
           ),
         ],
       ),

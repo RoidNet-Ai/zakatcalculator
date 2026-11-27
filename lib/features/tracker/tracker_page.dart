@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format.dart';
 import '../../core/hijri.dart';
 import '../../core/reminder_sync.dart';
+import '../../core/config/iap_config.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/services/purchase_service.dart';
+import '../paywall/paywall_page.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets.dart';
@@ -98,7 +101,7 @@ class TrackerPage extends ConsumerWidget {
                     context.t('zakatHijri', {
                       'd': formatHijri(
                         toHijri(nextHawlDate(app.hawlStart!, DateTime.now())),
-                        ar: context.isAr,
+                        lang: context.lang,
                       ),
                     }),
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -171,7 +174,17 @@ class TrackerPage extends ConsumerWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-              for (var i = 0; i < app.history.length; i++)
+              for (
+                var i = 0;
+                i <
+                    (PurchaseService.proUnlocked
+                        ? app.history.length
+                        : app.history.length.clamp(
+                            0,
+                            IAPConfig.freeHistoryLimit,
+                          ));
+                i++
+              )
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(ymd(app.history[i].date)),
@@ -196,6 +209,18 @@ class TrackerPage extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+              if (!PurchaseService.proUnlocked &&
+                  app.history.length > IAPConfig.freeHistoryLimit)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(
+                    context.t('historyLocked', {
+                      'n': '${IAPConfig.freeHistoryLimit}',
+                    }),
+                  ),
+                  onTap: () => openPaywall(context),
                 ),
             ],
           ),

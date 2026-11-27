@@ -2,6 +2,9 @@
 library;
 
 import 'dart:convert';
+
+import 'package:zakat_calculator/core/services/ad_service.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -33,32 +36,71 @@ Future<void> _loadIcons() async {
     almarai.addFont(f.then(ByteData.sublistView));
   }
   await almarai.load();
+  for (final fam in ['NotoSans', 'NotoSansBengali']) {
+    final l = FontLoader(fam);
+    for (final w in ['Regular', 'Bold']) {
+      l.addFont(
+        File('assets/fonts/noto/$fam-$w.ttf')
+            .readAsBytes()
+            .then(ByteData.sublistView),
+      );
+    }
+    await l.load();
+  }
 }
 
-Map<String, Object> _seed({required bool ar}) {
+class _L {
+  const _L(this.cur, this.rate, this.n1, this.n2);
+  final String cur;
+  final double rate; // multiple of the USD seed
+  final String n1;
+  final String n2;
+}
+
+const _langs = <String, _L>{
+  'en': _L('USD', 1, 'Local family', 'Food bank'),
+  'ar': _L('SAR', 3.75, 'أسرة محتاجة', 'جمعية خيرية'),
+  'tr': _L('TRY', 42, 'Komşu aile', 'Gıda bankası'),
+  'ur': _L('PKR', 280, 'ضرورت مند خاندان', 'فلاحی ادارہ'),
+  'id': _L('IDR', 16000, 'Keluarga sekitar', 'Lembaga amil zakat'),
+  'fr': _L('EUR', 0.92, 'Famille du quartier', 'Banque alimentaire'),
+  'ms': _L('MYR', 4.4, 'Keluarga jiran', 'Pusat zakat'),
+  'bn': _L('BDT', 122, 'অভাবী পরিবার', 'দাতব্য সংস্থা'),
+};
+
+double _r(double v, double rate) {
+  final x = v * rate;
+  if (x >= 1000) return (x / 100).round() * 100.0;
+  if (x >= 100) return x.roundToDouble();
+  return (x * 10).round() / 10;
+}
+
+Map<String, Object> _seed({required String lang}) {
   final now = DateTime.now();
+  final l = _langs[lang]!;
+  final f = l.rate;
   final input = {
     'a': {
-      'cash': ar ? 18000 : 4800,
-      'bank': ar ? 92000 : 25400,
-      'investments': ar ? 40000 : 11000,
-      'receivables': ar ? 6000 : 1500,
-      'debts': ar ? 9000 : 2400,
+      'cash': _r(4800, f),
+      'bank': _r(25400, f),
+      'investments': _r(11000, f),
+      'receivables': _r(1500, f),
+      'debts': _r(2400, f),
     },
     'gi': [
       {'g': 60, 'k': 21, 'p': true},
       {'g': 25, 'k': 24, 'p': false},
     ],
     'sg': 200,
-    'gp': ar ? 356 : 95,
-    'sp': ar ? 4.1 : 1.1,
+    'gp': _r(95, f),
+    'sp': _r(1.1, f),
     'b': 'silver',
     'cj': true,
   };
   return {
     'onboarded': true,
-    'langCode': ar ? 'ar' : 'en',
-    'currency': ar ? 'SAR' : 'USD',
+    'langCode': lang,
+    'currency': l.cur,
     'themeCode': 'light',
     'input': jsonEncode(input),
     'hawlStart': now
@@ -67,33 +109,33 @@ Map<String, Object> _seed({required bool ar}) {
         .toIso8601String(),
     'payments': [
       jsonEncode({
-        'amount': ar ? 1500.0 : 400.0,
+        'amount': _r(400, f),
         'date': now.subtract(const Duration(days: 20)).toIso8601String(),
-        'note': ar ? 'أسرة محتاجة' : 'Local family',
+        'note': l.n1,
       }),
       jsonEncode({
-        'amount': ar ? 1000.0 : 250.0,
+        'amount': _r(250, f),
         'date': now.subtract(const Duration(days: 55)).toIso8601String(),
-        'note': ar ? 'جمعية خيرية' : 'Food bank',
+        'note': l.n2,
       }),
     ],
     'history': [
       jsonEncode({
         'date': now.subtract(const Duration(days: 21)).toIso8601String(),
-        'currency': ar ? 'SAR' : 'USD',
-        'net': ar ? 187000.0 : 51800.0,
-        'nisab': ar ? 2510.0 : 673.6,
-        'due': ar ? 4675.0 : 1295.0,
+        'currency': l.cur,
+        'net': _r(51800, f),
+        'nisab': _r(673.6, f),
+        'due': _r(1295, f),
       }),
     ],
   };
 }
 
-Future<void> _pump(WidgetTester tester, {required bool ar}) async {
+Future<void> _pump(WidgetTester tester, {required String lang}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues(_seed(ar: ar));
+  SharedPreferences.setMockInitialValues(_seed(lang: lang));
   final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
@@ -137,23 +179,26 @@ Future<void> _save(WidgetTester tester, String name) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => AdService.disabled = true);
   setUpAll(_loadIcons);
   setUpAll(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-            const MethodChannel('dev.fluttercommunity.plus/package_info'),
-            (call) async => <String, dynamic>{
-                  'appName': 'Zakat Calculator',
-                  'packageName': 'com.roidnet.zakatcalculator',
-                  'version': '1.0.0',
-                  'buildNumber': '1',
-                });
+          const MethodChannel('dev.fluttercommunity.plus/package_info'),
+          (call) async => <String, dynamic>{
+            'appName': 'Zakat Calculator',
+            'packageName': 'com.roidnet.zakatcalculator',
+            'version': '1.0.0',
+            'buildNumber': '1',
+          },
+        );
   });
 
-  for (final ar in [false, true]) {
-    final l = ar ? 'ar' : 'en';
+  const only = String.fromEnvironment('LANGS');
+  for (final l in _langs.keys) {
+    if (only.isNotEmpty && !only.split(',').contains(l)) continue;
     testWidgets('screens $l', (tester) async {
-      await _pump(tester, ar: ar);
+      await _pump(tester, lang: l);
       await _shot(tester, '/home', '${l}_calc');
       await _shot(tester, '/result', '${l}_result');
       await _shot(tester, '/tracker', '${l}_tracker');
@@ -166,7 +211,7 @@ void main() {
       await _save(tester, '${l}_settings');
       _go(tester, '/learn');
       await _settle(tester);
-      final m = ar ? arStrings : enStrings;
+      final m = allStrings[l]!;
       for (final k in ['learn2t', 'learn3t']) {
         await tester.tap(find.text(m[k]!));
         await _settle(tester);

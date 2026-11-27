@@ -1,0 +1,2 @@
+store/**/*.png filter=lfs diff=lfs merge=lfs -text
+store/**/*.jpg filter=lfs diff=lfs merge=lfs -text

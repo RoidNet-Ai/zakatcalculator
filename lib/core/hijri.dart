@@ -59,9 +59,103 @@ HijriDate toHijri(DateTime date) {
   return HijriDate(y, m, d);
 }
 
-String formatHijri(HijriDate h, {required bool ar}) {
-  final name = (ar ? hijriMonthsAr : hijriMonthsEn)[h.month - 1];
-  return ar ? '${h.day} $name ${h.year} هـ' : '${h.day} $name ${h.year} AH';
+const hijriMonthsByLang = <String, List<String>>{
+  'en': hijriMonthsEn,
+  'ar': hijriMonthsAr,
+  'tr': [
+    'Muharrem',
+    'Safer',
+    'Rebiülevvel',
+    'Rebiülahir',
+    'Cemaziyelevvel',
+    'Cemaziyelahir',
+    'Recep',
+    'Şaban',
+    'Ramazan',
+    'Şevval',
+    'Zilkade',
+    'Zilhicce',
+  ],
+  'ur': [
+    'محرم',
+    'صفر',
+    'ربیع الاول',
+    'ربیع الثانی',
+    'جمادی الاول',
+    'جمادی الثانی',
+    'رجب',
+    'شعبان',
+    'رمضان',
+    'شوال',
+    'ذوالقعدہ',
+    'ذوالحجہ',
+  ],
+  'id': [
+    'Muharram',
+    'Safar',
+    'Rabiul Awal',
+    'Rabiul Akhir',
+    'Jumadil Awal',
+    'Jumadil Akhir',
+    'Rajab',
+    "Sya'ban",
+    'Ramadan',
+    'Syawal',
+    "Dzulqa'dah",
+    'Dzulhijjah',
+  ],
+  'ms': [
+    'Muharram',
+    'Safar',
+    'Rabiulawal',
+    'Rabiulakhir',
+    'Jamadilawal',
+    'Jamadilakhir',
+    'Rejab',
+    'Syaaban',
+    'Ramadan',
+    'Syawal',
+    'Zulkaedah',
+    'Zulhijjah',
+  ],
+  'fr': [
+    'Mouharram',
+    'Safar',
+    "Rabi' al-awwal",
+    "Rabi' ath-thani",
+    'Joumada al-oula',
+    'Joumada ath-thania',
+    'Rajab',
+    'Chaabane',
+    'Ramadan',
+    'Chawwal',
+    'Dhou al-qi\'da',
+    'Dhou al-hijja',
+  ],
+  'bn': [
+    'মুহাররম',
+    'সফর',
+    'রবিউল আউয়াল',
+    'রবিউস সানি',
+    'জমাদিউল আউয়াল',
+    'জমাদিউস সানি',
+    'রজব',
+    'শাবান',
+    'রমজান',
+    'শাওয়াল',
+    'জিলকদ',
+    'জিলহজ',
+  ],
+};
+
+String formatHijri(HijriDate h, {required String lang}) {
+  final name = (hijriMonthsByLang[lang] ?? hijriMonthsEn)[h.month - 1];
+  return switch (lang) {
+    'ar' => '${h.day} $name ${h.year} هـ',
+    'ur' => '${h.day} $name ${h.year} ھ',
+    'tr' || 'id' || 'ms' || 'fr' || 'bn' => '${h.day} $name ${h.year} H',
+    _ => '${h.day} $name ${h.year} AH',
+  };
 }
 
 /// Whole days from [from] until the next 1 Ramadan (0 = today is 1 Ramadan).

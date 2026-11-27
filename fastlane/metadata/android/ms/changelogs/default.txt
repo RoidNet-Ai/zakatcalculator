@@ -1,0 +1,5 @@
+Kalkulator zakat untuk wang, emas, perak dan simpanan.
+- Nisab perak atau emas, zakat 2.5%
+- Zakat fitrah dan zakat tanaman
+- Peringatan tarikh zakat, tarikh Hijrah dan rekod bayaran
+- Kongsi hasil sebagai gambar

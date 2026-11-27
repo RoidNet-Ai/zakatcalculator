@@ -30,21 +30,23 @@ class CurrencyPicker extends ConsumerWidget {
   }
 }
 
-/// English / Arabic switch bound to app state.
+/// Language dropdown (native names) bound to app state.
 class LanguagePicker extends ConsumerWidget {
   const LanguagePicker({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SegmentedButton<String>(
-      showSelectedIcon: false,
-      segments: [
-        ButtonSegment(value: 'en', label: Text(context.t('langEn'))),
-        ButtonSegment(value: 'ar', label: Text(context.t('langAr'))),
+    return DropdownButtonFormField<String>(
+      initialValue: context.lang,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: context.t('language')),
+      items: [
+        for (final c in supportedLangCodes)
+          DropdownMenuItem(value: c, child: Text(langNativeNames[c]!)),
       ],
-      selected: {context.isAr ? 'ar' : 'en'},
-      onSelectionChanged: (s) =>
-          ref.read(appProvider.notifier).setLang(s.first),
+      onChanged: (v) {
+        if (v != null) ref.read(appProvider.notifier).setLang(v);
+      },
     );
   }
 }

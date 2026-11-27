@@ -1,12 +1,54 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Every user-facing string, in English and Arabic, in one place.
-/// A test asserts both maps have exactly the same keys.
+import 'strings_bn.dart';
+import 'strings_fr.dart';
+import 'strings_id.dart';
+import 'strings_ms.dart';
+import 'strings_tr.dart';
+import 'strings_ur.dart';
+
+/// Every user-facing string in eight languages. A test asserts all maps have
+/// exactly the same keys.
+const List<String> supportedLangCodes = [
+  'en', 'ar', 'tr', 'ur', 'id', 'fr', 'ms', 'bn', //
+];
+
+/// Native names for the language picker.
+const Map<String, String> langNativeNames = {
+  'en': 'English',
+  'ar': 'العربية',
+  'tr': 'Türkçe',
+  'ur': 'اردو',
+  'id': 'Bahasa Indonesia',
+  'fr': 'Français',
+  'ms': 'Bahasa Melayu',
+  'bn': 'বাংলা',
+};
+
+const Set<String> rtlLangCodes = {'ar', 'ur'};
+
+Map<String, Map<String, String>> get allStrings => {
+  'en': enStrings,
+  'ar': arStrings,
+  'tr': trStrings,
+  'ur': urStrings,
+  'id': idStrings,
+  'fr': frStrings,
+  'ms': msStrings,
+  'bn': bnStrings,
+};
+
 extension Tr on BuildContext {
-  bool get isAr => Localizations.localeOf(this).languageCode == 'ar';
+  String get lang {
+    final c = Localizations.localeOf(this).languageCode;
+    return supportedLangCodes.contains(c) ? c : 'en';
+  }
+
+  bool get isAr => lang == 'ar';
+  bool get isRtl => rtlLangCodes.contains(lang);
 
   String t(String key, [Map<String, String> args = const {}]) {
-    final map = isAr ? arStrings : enStrings;
+    final map = allStrings[lang] ?? enStrings;
     var s = map[key] ?? enStrings[key] ?? key;
     args.forEach((k, v) => s = s.replaceAll('{$k}', v));
     return s;
@@ -23,7 +65,7 @@ const Map<String, String> enStrings = {
   'navSettings': 'Settings',
   // Onboarding
   'welcomeTitle': 'Calculate your zakat with confidence',
-  'welcomeBody': 'Cash, gold, silver, investments and business, with the nisab worked out for you. Everything stays on your phone.',
+  'welcomeBody': 'Cash, gold, silver, investments and business, with the nisab worked out for you. Your amounts stay on your phone. The app shows ads from Google AdMob.',
   'chooseLanguage': 'Language',
   'chooseCurrency': 'Your currency',
   'nisabBasis': 'Nisab standard',
@@ -256,6 +298,68 @@ const Map<String, String> enStrings = {
   'schoolOtherSub': 'Jewellery worn for personal use is not counted.',
   'shareImage': 'Share as image',
   'shareImageSub': 'Image card',
+  'adPrivacy': 'Ad privacy choices',
+  'proTitle': 'Zakat Calculator Pro',
+  'proSub': 'One payment. Yours for good.',
+  'proB1': 'Save unlimited calculations',
+  'proB2': 'Zakat date reminders',
+  'proB3': 'Save your result as a PDF',
+  'proB4': 'Remove ads',
+  'adsOnlyTitle': 'Remove ads',
+  'adsOnlySub': 'Keep the calculator and remove the ads',
+  'oneTime': 'One-time purchase',
+  'buy': 'Buy for {price}',
+  'restore': 'Restore purchases',
+  'restoreDone': 'Purchases restored',
+  'restoreNone': 'No earlier purchases found',
+  'storeUnavailable':
+      'Purchases are not available right now. Please try again later.',
+  'purchaseFailed': 'The purchase did not go through',
+  'purchaseDone': 'Thank you. Your purchase is active.',
+  'later': 'Not now',
+  'proActive': 'Pro is active',
+  'proTile': 'Remove ads and go Pro',
+  'tipTitle': 'Leave a tip',
+  'tipSub': 'Support the developer with a small one-time tip',
+  'tipThanks': 'Thank you for your support',
+  'pdfSave': 'Save as PDF',
+  'pdfLocked': 'PDF export is a Pro feature',
+  'historyLocked': 'The free version keeps your latest {n} calculations. Pro keeps them all.',
+  'softTitle': 'Saved. Want more?',
+  'softBody': 'Pro removes ads and adds unlimited history, reminders and PDF export. One payment, no subscription.',
+  'seeOptions': 'See options',
+  'welcomeOfferTitle': 'A one-time offer for you',
+  'termsNote':
+      'Charged once to your store account. This is not a subscription.',
+  'pdfTitle': 'Zakat summary',
+  'pricesFetch': 'Get live prices',
+  'pricesUseLast': 'Use last saved prices',
+  'pricesUpdated': 'Live prices updated {date}',
+  'pricesOffline': 'No connection. Showing the last saved prices from {date}.',
+  'pricesFailed': 'Could not get live prices. Enter them by hand.',
+  'pricesSource': 'Spot prices from gold-api.com and open.er-api.com. No personal data is sent. Check with your local market.',
+  'bizTitle': 'Business zakat',
+  'bizSub': 'Trade goods, cash and receivables',
+  'bizDue': 'Business zakat due',
+  'bizNet': 'Zakatable business wealth: {v}',
+  'bizBelow': 'Below the nisab of {v}. No zakat is due.',
+  'bizPriceNeeded':
+      'Set gold or silver prices in the calculator first to check the nisab.',
+  'bizAssets': 'Business assets',
+  'bizCash': 'Cash and bank balance',
+  'bizStock': 'Stock and trade goods',
+  'bizStockHint': 'At current selling price',
+  'bizRecv': 'Debts owed to you',
+  'bizRecvHint': 'Only those you expect to be repaid',
+  'bizOther': 'Other trade assets',
+  'bizLiab': 'Short-term liabilities',
+  'bizPay': 'Debts and bills due within the year',
+  'bizPayHint': 'Suppliers, wages, rent and loan instalments due',
+  'bizShare': 'Your ownership share',
+  'bizNote': 'Zakat is 2.5% of net business wealth after one lunar year. Do not enter the same assets again in the main calculator. Ask a scholar about complex cases.',
+  'nastaliq': 'Nastaliq script for Urdu',
+  'charityTitle': 'Where to give',
+  'charityNote': 'Official websites of recognised zakat institutions for your currency. The app takes no payment and does not recommend one over another. Check that the recipient qualifies, and ask a scholar if unsure.',
 };
 
 const Map<String, String> arStrings = {
@@ -267,7 +371,7 @@ const Map<String, String> arStrings = {
   'navTracker': 'المتابعة',
   'navSettings': 'الإعدادات',
   'welcomeTitle': 'احسب زكاتك باطمئنان',
-  'welcomeBody': 'النقد والذهب والفضة والاستثمارات والتجارة، مع حساب النصاب لك. كل بياناتك تبقى على هاتفك.',
+  'welcomeBody': 'النقد والذهب والفضة والاستثمارات والتجارة، مع حساب النصاب لك. تبقى مبالغك على هاتفك. يعرض التطبيق إعلانات من Google AdMob.',
   'chooseLanguage': 'اللغة',
   'chooseCurrency': 'عملتك',
   'nisabBasis': 'معيار النصاب',
@@ -492,4 +596,64 @@ const Map<String, String> arStrings = {
   'schoolOtherSub': 'لا يُحتسب الحلي المستعمل للزينة.',
   'shareImage': 'شارك كصورة',
   'shareImageSub': 'بطاقة صورة',
+  'adPrivacy': 'خيارات خصوصية الإعلانات',
+  'proTitle': 'حاسبة الزكاة برو',
+  'proSub': 'دفعة واحدة. لك للأبد.',
+  'proB1': 'احفظ عدداً غير محدود من الحسابات',
+  'proB2': 'تذكير بموعد الزكاة',
+  'proB3': 'احفظ نتيجتك بصيغة PDF',
+  'proB4': 'إزالة الإعلانات',
+  'adsOnlyTitle': 'إزالة الإعلانات',
+  'adsOnlySub': 'أبقِ الحاسبة وأزل الإعلانات',
+  'oneTime': 'شراء لمرة واحدة',
+  'buy': 'اشترِ بسعر {price}',
+  'restore': 'استعادة المشتريات',
+  'restoreDone': 'تمت استعادة المشتريات',
+  'restoreNone': 'لا توجد مشتريات سابقة',
+  'storeUnavailable': 'الشراء غير متاح الآن. حاول مرة أخرى لاحقاً.',
+  'purchaseFailed': 'لم تكتمل عملية الشراء',
+  'purchaseDone': 'شكراً لك. تم تفعيل مشترياتك.',
+  'later': 'لاحقاً',
+  'proActive': 'برو مفعّل',
+  'proTile': 'إزالة الإعلانات والترقية إلى برو',
+  'tipTitle': 'اترك إكرامية',
+  'tipSub': 'ادعم المطوّر بإكرامية صغيرة لمرة واحدة',
+  'tipThanks': 'شكراً لدعمك',
+  'pdfSave': 'حفظ بصيغة PDF',
+  'pdfLocked': 'تصدير PDF ميزة في برو',
+  'historyLocked': 'النسخة المجانية تحفظ آخر {n} حسابات. برو يحفظها كلها.',
+  'softTitle': 'تم الحفظ. تريد المزيد؟',
+  'softBody': 'برو يزيل الإعلانات ويضيف سجلاً غير محدود والتذكيرات وتصدير PDF. دفعة واحدة بلا اشتراك.',
+  'seeOptions': 'عرض الخيارات',
+  'welcomeOfferTitle': 'عرض لمرة واحدة لك',
+  'termsNote': 'تُخصم مرة واحدة من حساب المتجر. هذا ليس اشتراكاً.',
+  'pdfTitle': 'ملخص الزكاة',
+  'pricesFetch': 'احصل على الأسعار الحية',
+  'pricesUseLast': 'استخدم آخر أسعار محفوظة',
+  'pricesUpdated': 'تم تحديث الأسعار الحية {date}',
+  'pricesOffline': 'لا يوجد اتصال. تُعرض آخر أسعار محفوظة بتاريخ {date}.',
+  'pricesFailed': 'تعذر جلب الأسعار الحية. أدخلها يدوياً.',
+  'pricesSource': 'أسعار فورية من gold-api.com وopen.er-api.com. لا تُرسل أي بيانات شخصية. قارنها بسوق بلدك.',
+  'bizTitle': 'زكاة التجارة',
+  'bizSub': 'عروض التجارة والنقد والديون المستحقة لك',
+  'bizDue': 'زكاة التجارة المستحقة',
+  'bizNet': 'الثروة التجارية الخاضعة للزكاة: {v}',
+  'bizBelow': 'أقل من النصاب البالغ {v}. لا زكاة عليك.',
+  'bizPriceNeeded':
+      'حدد أسعار الذهب أو الفضة في الحاسبة أولاً للتحقق من النصاب.',
+  'bizAssets': 'أصول التجارة',
+  'bizCash': 'النقد ورصيد البنك',
+  'bizStock': 'البضاعة وعروض التجارة',
+  'bizStockHint': 'بسعر البيع الحالي',
+  'bizRecv': 'ديون لك عند الآخرين',
+  'bizRecvHint': 'فقط ما ترجو سداده',
+  'bizOther': 'أصول تجارية أخرى',
+  'bizLiab': 'الالتزامات قصيرة الأجل',
+  'bizPay': 'ديون وفواتير مستحقة خلال العام',
+  'bizPayHint': 'الموردون والأجور والإيجار وأقساط القروض المستحقة',
+  'bizShare': 'حصتك من الملكية',
+  'bizNote': 'الزكاة 2.5% من صافي ثروة التجارة بعد مرور حول هجري. لا تدخل الأصول نفسها مرة أخرى في الحاسبة الرئيسية. اسأل أهل العلم في الحالات المعقدة.',
+  'nastaliq': 'خط النستعليق للأردية',
+  'charityTitle': 'أين تؤدي زكاتك',
+  'charityNote': 'مواقع رسمية لجهات زكاة معروفة بحسب عملتك. التطبيق لا يستقبل أي مدفوعات ولا يفضّل جهة على أخرى. تأكد من استحقاق الجهة، واسأل أهل العلم عند الشك.',
 };

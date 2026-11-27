@@ -44,7 +44,7 @@ Set your zakat date and see how many days are left. Save each calculation, and r
 
 🔒 Private by design
 
-Your amounts stay on your phone. There is no account and no sign-up, and the zakat calculator works without an internet connection.
+Your amounts stay on your phone. There is no account and no sign-up, and the zakat calculator works without an internet connection. The app shows ads served by Google AdMob, and you can manage your ad privacy choices in Settings.
 
 📖 Good to know
 

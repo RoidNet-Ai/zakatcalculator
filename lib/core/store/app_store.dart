@@ -71,10 +71,11 @@ class AppState {
     this.payments = const [],
     this.history = const [],
     this.reminders = false,
+    this.nastaliq = false,
   });
 
   final bool onboarded;
-  final String langCode; // 'system' | 'en' | 'ar'
+  final String langCode; // 'system' or a supported code
   final String themeCode; // 'system' | 'light' | 'dark'
   final double textScale;
   final String currency;
@@ -83,6 +84,7 @@ class AppState {
   final List<Payment> payments;
   final List<SavedCalc> history;
   final bool reminders;
+  final bool nastaliq; // Urdu Nastaliq script
 
   double get totalPaid => payments.fold(0, (a, p) => a + p.amount);
 
@@ -97,6 +99,7 @@ class AppState {
     List<Payment>? payments,
     List<SavedCalc>? history,
     bool? reminders,
+    bool? nastaliq,
   }) => AppState(
     onboarded: onboarded ?? this.onboarded,
     langCode: langCode ?? this.langCode,
@@ -108,6 +111,7 @@ class AppState {
     payments: payments ?? this.payments,
     history: history ?? this.history,
     reminders: reminders ?? this.reminders,
+    nastaliq: nastaliq ?? this.nastaliq,
   );
 }
 
@@ -154,6 +158,7 @@ class AppStore extends Notifier<AppState> {
       payments: list('payments', Payment.fromJson),
       history: list('history', SavedCalc.fromJson),
       reminders: _prefs.getBool('reminders') ?? false,
+      nastaliq: _prefs.getBool('nastaliq') ?? false,
     );
   }
 
@@ -182,6 +187,11 @@ class AppStore extends Notifier<AppState> {
   void setTextScale(double v) {
     _set(state.copyWith(textScale: v));
     _prefs.setDouble('textScale', v);
+  }
+
+  void setNastaliq(bool v) {
+    _set(state.copyWith(nastaliq: v));
+    _prefs.setBool('nastaliq', v);
   }
 
   void setCurrency(String v) {

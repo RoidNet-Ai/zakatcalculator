@@ -1,0 +1,21 @@
+Calculateur Zakat : Nisab, Or est un calculateur de zakat simple pour vos espèces, votre épargne, votre or, votre argent, vos actions et vos marchandises. Saisissez ce que vous possédez, ajoutez vos dettes : l'application vérifie le nisab et affiche les 2,5 % de zakat dus.
+
+Fonctions
+- Calcul de la zakat al-mal sur espèces, comptes bancaires, or, argent et placements
+- Nisab en argent (612,36 g) ou en or (87,48 g), vérifié automatiquement
+- Zakat sur l'or selon le carat : 24, 22, 21, 18 et 14 ; bijoux comptés ou non
+- Dettes déduites avant le calcul
+- Zakat due et statut du nisab en direct
+- Zakat al-fitr pour tout le foyer et zakat sur les récoltes
+- Compte à rebours de la date de zakat, calendrier hégirien et rappels
+- Journal des paiements : montant, date et note
+- Résultat partageable en image avec la famille ou le comptable
+- Guide court des 8 catégories de bénéficiaires
+
+Confidentialité
+Vos montants restent sur votre téléphone. Aucun compte n'est nécessaire et l'application fonctionne sans internet. Elle affiche des publicités fournies par Google AdMob, et vous pouvez gérer vos choix de confidentialité publicitaire dans les Réglages.
+
+À savoir
+Cette application est une aide, pas une fatwa. Les écoles divergent sur certains points : bijoux, dettes, cryptomonnaies. Pour votre cas, demandez à un savant de confiance.
+
+Assistance : info@roidnet.com

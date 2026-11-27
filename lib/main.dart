@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/services/ad_service.dart';
+import 'core/services/purchase_service.dart';
 import 'core/store/app_store.dart';
 
 Future<void> main() async {
@@ -18,6 +22,8 @@ Future<void> main() async {
       if (await r.isAvailable()) await r.requestReview();
     });
   }
+  await PurchaseService.init(); // cached entitlement first, then RevenueCat
+  unawaited(AdService.init());
   runApp(
     ProviderScope(
       overrides: [prefsProvider.overrideWithValue(prefs)],

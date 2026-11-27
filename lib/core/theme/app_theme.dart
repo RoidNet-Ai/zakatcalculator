@@ -24,6 +24,39 @@ class AppColors {
 }
 
 class AppTheme {
+  /// Almarai covers English, Arabic and Urdu. Turkish, French, Indonesian and
+  /// Malay need extra Latin letters (and Bengali its own script), so those
+  /// languages use Noto Sans / Noto Sans Bengali.
+  static ThemeData forLang(
+    ThemeData base,
+    String lang, {
+    bool nastaliq = false,
+  }) {
+    String? family;
+    List<String>? fallback;
+    switch (lang) {
+      case 'tr' || 'id' || 'fr' || 'ms':
+        family = 'NotoSans';
+      case 'ur' when nastaliq:
+        family = 'NotoNastaliqUrdu';
+        fallback = const ['Almarai'];
+      case 'bn':
+        family = 'NotoSansBengali';
+        fallback = const ['NotoSans'];
+    }
+    if (family == null) return base;
+    return base.copyWith(
+      textTheme: base.textTheme.apply(
+        fontFamily: family,
+        fontFamilyFallback: fallback,
+      ),
+      primaryTextTheme: base.primaryTextTheme.apply(
+        fontFamily: family,
+        fontFamilyFallback: fallback,
+      ),
+    );
+  }
+
   static ThemeData build(Brightness brightness) {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.seed,

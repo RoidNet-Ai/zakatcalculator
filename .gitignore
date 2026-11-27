@@ -52,3 +52,14 @@ test/failures/
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 test/goldens/
+
+# Generated store art for new languages and fastlane copies stay out of git
+# (rebuild with: python3 store/make_frames.py google|apple, python3 tool/make_meta.py)
+store/frames/[a-z][a-z]_*.png
+!store/frames/en_*.png
+!store/frames/ar_*.png
+store/apple/*/
+!store/apple/en/
+!store/apple/ar/
+fastlane/screenshots/
+fastlane/metadata/android/*/images/

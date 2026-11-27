@@ -1,0 +1,21 @@
+Zekat Hesaplama: Nisap & Altın, nakit, banka birikimi, altın, gümüş, hisse ve ticari mallarınız için basit bir İslami zekat hesaplayıcıdır. Sahip olduklarınızı girin, borçlarınızı ekleyin; uygulama nisabı kontrol eder ve ödemeniz gereken %2,5 zekatı gösterir.
+
+Özellikler
+- Nakit, banka hesabı, altın, gümüş ve yatırımlar için zekat hesaplama
+- Gümüş (612,36 g) veya altın (87,48 g) nisabı otomatik kontrol edilir
+- Ayar bazlı altın zekatı: 24, 22, 21, 18 ve 14 ayar; mücevher isteğe bağlı
+- Borçlar zekattan önce düşülür
+- Anlık zekat tutarı ve nisab durumu
+- Fitre hesaplama ve ürün zekatı
+- Zekat günü geri sayımı, hicri takvim, hatırlatıcılar
+- Ödeme kaydı: tutar, tarih ve not
+- Sonucu görsel olarak aile veya muhasebecinizle paylaşın
+- Zekat kimlere verilir: 8 sınıf için kısa rehber
+
+Gizlilik
+Tutarlarınız telefonunuzda kalır. Hesap açmanız gerekmez ve uygulama internet olmadan çalışır. Uygulama Google AdMob tarafından sunulan reklamlar gösterir; reklam gizliliği tercihlerinizi Ayarlar bölümünden yönetebilirsiniz.
+
+Bilmekte fayda var
+Bu uygulama bir yardımcıdır, fetva değildir. Mezhepler mücevher, borç ve kripto gibi konularda farklılaşabilir. Kendi durumunuz için güvendiğiniz bir âlime danışın.
+
+Destek: info@roidnet.com

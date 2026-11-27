@@ -7,7 +7,26 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-F = lambda w, s: ImageFont.truetype(f"{ROOT}/assets/fonts/almarai/Almarai-{w}.ttf", s)
+LANG_FONT = {"bn": "NotoSansBengali", "tr": "NotoSans", "id": "NotoSans", "fr": "NotoSans", "ms": "NotoSans"}
+RTL = {"ar", "ur"}
+_LANG = ["en"]  # language the current F() calls render
+
+def F(w, s):
+    fam = LANG_FONT.get(_LANG[0])
+    if fam:
+        return ImageFont.truetype(f"{ROOT}/assets/fonts/noto/{fam}-{'Regular' if w == 'Light' else 'Bold'}.ttf", s)
+    return ImageFont.truetype(f"{ROOT}/assets/fonts/almarai/Almarai-{w}.ttf", s)
+
+TITLES = {
+    "en": ("Zakat Calculator", "Nisab, gold and savings"),
+    "ar": ("حاسبة الزكاة", "النصاب والذهب والمدخرات"),
+    "tr": ("Zekat Hesaplama", "Nisap, altın ve birikim"),
+    "ur": ("زکوٰۃ کیلکولیٹر", "نصاب، سونا اور بچت"),
+    "id": ("Kalkulator Zakat", "Nisab, emas dan tabungan"),
+    "fr": ("Calculateur Zakat", "Nisab, or et épargne"),
+    "ms": ("Kalkulator Zakat", "Nisab, emas dan simpanan"),
+    "bn": ("যাকাত ক্যালকুলেটর", "সোনা ও সঞ্চয়ের নিসাব"),
+}
 W, H = 1080, 1920
 DEEP, MID = (4, 40, 30), (14, 120, 90)
 GOLD, GOLD_SOFT, INK = (232, 178, 58), (255, 236, 190), (6, 38, 28)
@@ -34,6 +53,66 @@ FRAMES = {
            ("learn", "دليل بسيط وواضح", "زكاة الذهب"),
            ("tracker2", "تابع كل دفعة", "دفعات الزكاة"),
            ("calc2", "كل أموالك محسوبة", "زكاة الذهب")],
+    "tr": [("calc", "Dakikalarda Zekat", "zekat hesaplama"),
+           ("result", "Nisap Hazır", "nisap"),
+           ("tracker", "Zekat Gününü Kaçırma", "zekat hatırlatıcı"),
+           ("tools", "Ramazan Geri Sayımı", "ramazan"),
+           ("dist", "Zekat Kime Verilir", "zekat kimlere verilir"),
+           ("result2", "Görsel Olarak Paylaş", "zekat özeti"),
+           ("settings", "Mezhebini Seç", "mücevher zekatı"),
+           ("learn", "Sade Zekat Rehberi", "zekat rehberi"),
+           ("tracker2", "Her Ödemeyi Takip Et", "zekat ödemeleri"),
+           ("calc2", "Tüm Varlıklar Dahil", "altın zekatı")],
+    "ur": [("calc", "منٹوں میں زکوٰۃ", "زکوٰۃ کیلکولیٹر"),
+           ("result", "نصاب خود جانچیں", "نصاب"),
+           ("tracker", "زکوٰۃ کی تاریخ نہ بھولیں", "زکوٰۃ کی یاد دہانی"),
+           ("tools", "رمضان تک دن گنیں", "رمضان"),
+           ("dist", "زکوٰۃ کسے ملتی ہے", "مصارفِ زکوٰۃ"),
+           ("result2", "تصویر کی صورت میں شیئر", "زکوٰۃ کا خلاصہ"),
+           ("settings", "اپنا مسلک چنیں", "زیور کی زکوٰۃ"),
+           ("learn", "آسان زکوٰۃ گائیڈ", "زکوٰۃ گائیڈ"),
+           ("tracker2", "ہر ادائیگی کا ریکارڈ", "زکوٰۃ کی ادائیگی"),
+           ("calc2", "سارا مال شامل", "سونے کی زکوٰۃ")],
+    "id": [("calc", "Zakat dalam Menit", "kalkulator zakat"),
+           ("result", "Nisab Sudah Dihitung", "nisab"),
+           ("tracker", "Ingat Tanggal Zakat", "pengingat zakat"),
+           ("tools", "Hitung Mundur Ramadan", "ramadan"),
+           ("dist", "Siapa Penerima Zakat", "penerima zakat"),
+           ("result2", "Bagikan Sebagai Gambar", "ringkasan zakat"),
+           ("settings", "Pilih Mazhab Anda", "zakat perhiasan"),
+           ("learn", "Panduan Zakat Singkat", "panduan zakat"),
+           ("tracker2", "Catat Setiap Pembayaran", "pembayaran zakat"),
+           ("calc2", "Semua Harta Terhitung", "zakat emas")],
+    "fr": [("calc", "La zakat en minutes", "calculateur zakat"),
+           ("result", "Nisab déjà calculé", "nisab"),
+           ("tracker", "Rappel de votre zakat", "date de zakat"),
+           ("tools", "Décompte du Ramadan", "ramadan"),
+           ("dist", "Qui reçoit la zakat", "bénéficiaires"),
+           ("result2", "Partagez en image", "résumé zakat"),
+           ("settings", "Choisissez votre école", "zakat bijoux"),
+           ("learn", "Un guide simple", "guide zakat"),
+           ("tracker2", "Suivez chaque paiement", "paiements zakat"),
+           ("calc2", "Tous vos biens inclus", "zakat or")],
+    "ms": [("calc", "Zakat Dalam Minit", "kalkulator zakat"),
+           ("result", "Nisab Dikira Untuk Anda", "nisab"),
+           ("tracker", "Ingat Tarikh Zakat", "peringatan zakat"),
+           ("tools", "Kiraan Detik Ramadan", "ramadan"),
+           ("dist", "Siapa Terima Zakat", "penerima zakat"),
+           ("result2", "Kongsi Sebagai Gambar", "ringkasan zakat"),
+           ("settings", "Pilih Mazhab Anda", "zakat perhiasan"),
+           ("learn", "Panduan Zakat Mudah", "panduan zakat"),
+           ("tracker2", "Rekod Setiap Bayaran", "bayaran zakat"),
+           ("calc2", "Semua Harta Dikira", "zakat emas")],
+    "bn": [("calc", "মিনিটে যাকাত হিসাব", "যাকাত ক্যালকুলেটর"),
+           ("result", "নিসাব হিসাব করা", "নিসাব"),
+           ("tracker", "যাকাতের তারিখ মনে রাখুন", "যাকাত রিমাইন্ডার"),
+           ("tools", "রমজানের কাউন্টডাউন", "রমজান"),
+           ("dist", "যাকাত কারা পাবে", "যাকাতের খাত"),
+           ("result2", "ছবি হিসেবে শেয়ার", "যাকাত সারসংক্ষেপ"),
+           ("settings", "আপনার মাজহাব বেছে নিন", "গয়নার যাকাত"),
+           ("learn", "সহজ যাকাত নির্দেশিকা", "যাকাত গাইড"),
+           ("tracker2", "প্রতিটি পরিশোধ লিখুন", "যাকাত পরিশোধ"),
+           ("calc2", "সব সম্পদ হিসাবে", "সোনার যাকাত")],
 }
 
 def bg(w, h, glow=True):
@@ -73,7 +152,8 @@ def frame(lang, idx, key, headline, kw, W=1080, H=1920, outdir="frames", fmt="pn
     k = W / 1080
     img = bg(W, H)
     d = ImageDraw.Draw(img)
-    f = F("ExtraBold", int((120 if lang == "en" else 132) * k))
+    _LANG[0] = lang
+    f = F("ExtraBold", int((120 if lang in ("en", "fr", "id", "ms", "tr") else 132) * k))
     while d.textlength(headline, font=f, language=lang) > W - 80 * k:
         f = f.font_variant(size=f.size - 4)
     centered(d, headline, f, int(60 * k), GOLD_SOFT, lang, W)
@@ -102,28 +182,30 @@ def feature(lang):
     w, h = 1024, 500
     img = bg(w, h)
     d = ImageDraw.Draw(img)
-    title = "Zakat Calculator" if lang == "en" else "حاسبة الزكاة"
-    sub = "Nisab, gold and savings" if lang == "en" else "النصاب والذهب والمدخرات"
+    _LANG[0] = lang
+    title, sub = TITLES[lang]
     ft, fs = F("ExtraBold", 60), F("Bold", 30)
+    while d.textlength(title, font=ft, language=lang) > w - 420:
+        ft = ft.font_variant(size=ft.size - 4)
     # phone peeking from the bottom, on the side opposite the text start
     body = phone(f"{ROOT}/test/goldens/{lang}_calc.png", 700)
-    px = w - 60 - body.width if lang == "en" else 60
+    px = 60 if lang in RTL else w - 60 - body.width
     img = img.convert("RGBA")
     img.paste(body, (px, 70), body)
     d = ImageDraw.Draw(img)
     icon = Image.open(f"{ROOT}/assets/icon/icon.png").convert("RGB").resize((150, 150), Image.LANCZOS)
     m = Image.new("L", (150, 150), 0)
     ImageDraw.Draw(m).rounded_rectangle((0, 0, 150, 150), 36, fill=255)
-    if lang == "en":
+    if lang not in RTL:
         img.paste(icon, (60, 90), m)
-        d.text((60, 270), title, font=ft, fill=GOLD_SOFT, language="en")
-        d.text((62, 360), sub, font=fs, fill=(220, 238, 230), language="en")
+        d.text((60, 270), title, font=ft, fill=GOLD_SOFT, language=lang)
+        d.text((62, 360), sub, font=fs, fill=(220, 238, 230), language=lang)
     else:
         img.paste(icon, (w - 60 - 150, 90), m)
-        tw = d.textlength(title, font=ft, language="ar")
-        d.text((w - 60 - tw, 255), title, font=ft, fill=GOLD_SOFT, language="ar")
-        sw = d.textlength(sub, font=fs, language="ar")
-        d.text((w - 60 - sw, 380), sub, font=fs, fill=(220, 238, 230), language="ar")
+        tw = d.textlength(title, font=ft, language=lang)
+        d.text((w - 60 - tw, 255), title, font=ft, fill=GOLD_SOFT, language=lang)
+        sw = d.textlength(sub, font=fs, language=lang)
+        d.text((w - 60 - sw, 380), sub, font=fs, fill=(220, 238, 230), language=lang)
     img.convert("RGB").save(f"{ROOT}/store/frames/{lang}_feature_graphic.png")
 
 def wide(lang, W, H, out, fmt):
@@ -131,8 +213,8 @@ def wide(lang, W, H, out, fmt):
     img = bg(W, H)
     s = H / 1646 if W > 3000 else H / 1280 * 1.0
     d = ImageDraw.Draw(img)
-    title = "Zakat Calculator" if lang == "en" else "حاسبة الزكاة"
-    sub = "Nisab, gold and savings" if lang == "en" else "النصاب والذهب والمدخرات"
+    _LANG[0] = lang
+    title, sub = TITLES[lang]
     isz = int(H * (0.30 if W > 3000 else 0.26))
     ft, fs = F("ExtraBold", int(H * (0.12 if W > 3000 else 0.105))), F("Bold", int(H * (0.05 if W > 3000 else 0.046)))
     icon = Image.open(f"{ROOT}/assets/icon/icon.png").convert("RGB").resize((isz, isz), Image.LANCZOS)
@@ -156,10 +238,54 @@ def wide(lang, W, H, out, fmt):
     os.makedirs(f"{ROOT}/store/apple/{lang}", exist_ok=True)
     img.convert("RGB").save(f"{ROOT}/store/apple/{lang}/{out}.{fmt}", quality=92)
 
+def ipad_frame(lang, idx, key, headline, kw, W=2064, H=2752):
+    k = W / 1080
+    img = bg(W, H)
+    d = ImageDraw.Draw(img)
+    _LANG[0] = lang
+    f = F("ExtraBold", int(120 * k))
+    while d.textlength(headline, font=f, language=lang) > W - 160:
+        f = f.font_variant(size=f.size - 4)
+    centered(d, headline, f, int(70 * k), GOLD_SOFT, lang, W)
+    pill_h = int(110 * k)
+    pf = F("Bold", int(48 * k))
+    tw = d.textlength(kw, font=pf, language=lang)
+    pw = int(tw + 120 * k)
+    py = int(230 * k)
+    d.rounded_rectangle(((W - pw) / 2, py, (W + pw) / 2, py + pill_h), pill_h // 2, fill=GOLD)
+    d.text(((W - tw) / 2, py + int(18 * k)), kw, font=pf, fill=INK, language=lang)
+    shot = Image.open(f"{ROOT}/test/goldens/ipad_{lang}_{key}.png").convert("RGB")
+    bez = 22
+    top = int(470 * k)
+    iw = int(W * 0.84)
+    ih = int(iw * shot.height / shot.width)
+    shot = shot.resize((iw, ih), Image.LANCZOS)
+    pw2, ph2 = iw + 2 * bez, ih + 2 * bez
+    body = Image.new("RGBA", (pw2, ph2), (0, 0, 0, 0))
+    ImageDraw.Draw(body).rounded_rectangle((0, 0, pw2 - 1, ph2 - 1), 60, fill=(22, 26, 24, 255))
+    m = Image.new("L", shot.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, iw, ih), 44, fill=255)
+    body.paste(shot, (bez, bez), m)
+    x = (W - pw2) // 2
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((x, top + 18, x + pw2, top + ph2 + 18), 60, fill=(0, 0, 0, 150))
+    img = Image.alpha_composite(img.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(26)))
+    img.paste(body, (x, top), body)
+    out = f"{ROOT}/store/apple/{lang}/ipad"
+    os.makedirs(out, exist_ok=True)
+    img.convert("RGB").save(f"{out}/{idx:02d}_{key}_2064x2752.png")
+
 import sys
 mode = sys.argv[1] if len(sys.argv) > 1 else "google"
+only = sys.argv[2].split(",") if len(sys.argv) > 2 else list(FRAMES)
 for lang, items in FRAMES.items():
-    if mode == "google":
+    if lang not in only:
+        continue
+    _LANG[0] = lang
+    if mode == "ipad":
+        for i, (key, hl, kw) in enumerate(items[:8], 1):
+            ipad_frame(lang, i, key, hl, kw)
+    elif mode == "google":
         for i, (key, hl, kw) in enumerate(items[:8], 1):
             frame(lang, i, key, hl, kw)
         feature(lang)

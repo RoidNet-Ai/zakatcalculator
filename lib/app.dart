@@ -9,11 +9,13 @@ import 'core/store/app_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/calculator/calculator_page.dart';
 import 'features/onboarding/onboarding_page.dart';
+import 'features/paywall/paywall_page.dart';
 import 'features/result/result_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/splash/splash_page.dart';
 import 'features/tools/crops_page.dart';
 import 'features/tools/distribution_page.dart';
+import 'features/tools/business_page.dart';
 import 'features/tools/fitr_page.dart';
 import 'features/tools/learn_page.dart';
 import 'features/tools/tools_page.dart';
@@ -26,8 +28,13 @@ final _router = GoRouter(
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
     GoRoute(path: '/result', builder: (_, _) => const ResultPage()),
     GoRoute(path: '/fitr', builder: (_, _) => const FitrPage()),
+    GoRoute(path: '/business', builder: (_, _) => const BusinessPage()),
     GoRoute(path: '/crops', builder: (_, _) => const CropsPage()),
     GoRoute(path: '/learn', builder: (_, _) => const LearnPage()),
+    GoRoute(
+      path: '/paywall',
+      builder: (_, s) => PaywallPage(welcome: s.extra == true),
+    ),
     GoRoute(path: '/distribution', builder: (_, _) => const DistributionPage()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
@@ -76,12 +83,28 @@ class ZakatApp extends ConsumerWidget {
       darkTheme: AppTheme.build(Brightness.dark),
       themeMode: mode,
       locale: app.langCode == 'system' ? null : Locale(app.langCode),
-      supportedLocales: const [Locale('en'), Locale('ar')],
+      supportedLocales: [for (final c in supportedLangCodes) Locale(c)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(app.textScale)),
-        child: child!,
+        child: Theme(
+          data: AppTheme.forLang(
+            Theme.of(context),
+            context.lang,
+            nastaliq: app.nastaliq,
+          ),
+          child: ColoredBox(
+            color: Theme.of(context).colorScheme.surface,
+            child: Center(
+              child: ConstrainedBox(
+                // Keeps phone-style layouts readable on tablets and iPad.
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: child!,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

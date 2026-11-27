@@ -2,7 +2,7 @@
 # Limits: name 30, subtitle 30, keyword field 100 (commas, no spaces, words already in name/subtitle not repeated)
 
 == EN ==
-Name (28/30): Zakat Calculator: Nisab Gold
+Name (30/30): Zakat Calculator: Nisab & Gold
 Subtitle (29/30): Islamic zakat, gold & savings
 Keywords (90/100): muslim,fitr,jewellery,silver,hijri,ramadan,eid,charity,sadaqah,wealth,tracker,reminder,mal
 

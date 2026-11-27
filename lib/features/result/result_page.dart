@@ -5,9 +5,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../paywall/paywall_page.dart';
+import '../../core/services/purchase_service.dart';
+
 import '../../core/config/app_config.dart';
+import '../../core/services/ad_service.dart';
+import '../../core/widgets_banner.dart';
 import '../../core/format.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/store/app_store.dart';
@@ -26,6 +33,36 @@ Future<void> _shareImage(BuildContext context) async {
   final dir = await Directory.systemTemp.createTemp('zakat');
   final f = File('${dir.path}/zakat-summary.png')
     ..writeAsBytesSync(data.buffer.asUint8List());
+  await SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));
+}
+
+Future<void> _sharePdf(BuildContext context) async {
+  if (!PurchaseService.proUnlocked) {
+    await openPaywall(context);
+    return;
+  }
+  final ro = _cardKey.currentContext?.findRenderObject();
+  if (ro is! RenderRepaintBoundary) return;
+  final img = await ro.toImage(pixelRatio: 3);
+  final data = await img.toByteData(format: ui.ImageByteFormat.png);
+  if (data == null) return;
+  // The summary is drawn as an image, so Arabic, Urdu and Bengali keep their
+  // correct letter shapes in the PDF.
+  final doc = pw.Document(title: 'Zakat');
+  final image = pw.MemoryImage(data.buffer.asUint8List());
+  doc.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(32),
+      build: (_) => pw.Align(
+        alignment: pw.Alignment.topCenter,
+        child: pw.Image(image, fit: pw.BoxFit.contain),
+      ),
+    ),
+  );
+  final dir = await Directory.systemTemp.createTemp('zakat');
+  final f = File('${dir.path}/zakat-summary.pdf')
+    ..writeAsBytesSync(await doc.save());
   await SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));
 }
 
@@ -71,6 +108,7 @@ class ResultPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.t('resultTitle'))),
+      bottomNavigationBar: const BannerAdBox(),
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         children: [
@@ -180,6 +218,9 @@ class ResultPage extends ConsumerWidget {
               ScaffoldMessenger.of(context)
                 ..clearSnackBars()
                 ..showSnackBar(SnackBar(content: Text(context.t('savedCalc'))));
+              maybeSoftOffer(context).then((shown) {
+                if (!shown) AdService.maybeShowInterstitial();
+              });
             },
             icon: const Icon(Icons.bookmark_add_outlined),
             label: Text(context.t('saveCalc')),
@@ -189,6 +230,12 @@ class ResultPage extends ConsumerWidget {
             onPressed: () => _shareImage(context),
             icon: const Icon(Icons.image_outlined),
             label: Text(context.t('shareImage')),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => _sharePdf(context),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: Text(context.t('pdfSave')),
           ),
           const SizedBox(height: 10),
           Row(

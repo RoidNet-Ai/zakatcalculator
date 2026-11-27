@@ -6,6 +6,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/services/ad_service.dart';
+import '../../core/services/purchase_service.dart';
+import '../paywall/paywall_page.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/pickers.dart';
 import '../../core/reminder_sync.dart';
@@ -109,6 +112,10 @@ class SettingsPage extends ConsumerWidget {
                   await ZakatReminders.cancel();
                   return;
                 }
+                if (!PurchaseService.proUnlocked) {
+                  await openPaywall(context);
+                  return;
+                }
                 if (app.hawlStart == null) {
                   msg
                     ..clearSnackBars()
@@ -181,6 +188,12 @@ class SettingsPage extends ConsumerWidget {
             selected: {app.themeCode},
             onSelectionChanged: (s) => store.setTheme(s.first),
           ),
+          if (context.lang == 'ur')
+            SwitchListTile(
+              title: Text(context.t('nastaliq')),
+              value: app.nastaliq,
+              onChanged: store.setNastaliq,
+            ),
           header(context.t('textSize')),
           Slider(
             min: 0.9,
@@ -220,6 +233,46 @@ class SettingsPage extends ConsumerWidget {
                   leading: const Icon(Icons.apps),
                   title: Text(context.t('moreApps')),
                   onTap: () => _open(AppConfig.ourAppsUrl),
+                ),
+                if (PurchaseService.available) ...[
+                  ValueListenableBuilder<ProState>(
+                    valueListenable: PurchaseService.state,
+                    builder: (context, s, _) => ListTile(
+                      leading: const Icon(Icons.workspace_premium_outlined),
+                      title: Text(
+                        s.pro ? context.t('proActive') : context.t('proTile'),
+                      ),
+                      onTap: s.pro ? null : () => openPaywall(context),
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.restore),
+                    title: Text(context.t('restore')),
+                    onTap: () async {
+                      final msg = ScaffoldMessenger.of(context);
+                      final ok = context.t('restoreDone');
+                      final none = context.t('restoreNone');
+                      final un = context.t('storeUnavailable');
+                      final r = await PurchaseService.restore();
+                      msg
+                        ..clearSnackBars()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(r == null ? un : (r ? ok : none)),
+                          ),
+                        );
+                    },
+                  ),
+                ],
+                FutureBuilder<bool>(
+                  future: AdService.privacyOptionsRequired(),
+                  builder: (context, snap) => snap.data == true
+                      ? ListTile(
+                          leading: const Icon(Icons.tune),
+                          title: Text(context.t('adPrivacy')),
+                          onTap: AdService.showPrivacyOptions,
+                        )
+                      : const SizedBox.shrink(),
                 ),
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),

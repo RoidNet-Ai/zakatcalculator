@@ -134,7 +134,26 @@ void main() {
     });
   });
 
-  test('English and Arabic strings have identical keys', () {
-    expect(arStrings.keys.toSet(), enStrings.keys.toSet());
+  group('translations', () {
+    final ph = RegExp(r'\{[a-zA-Z]+\}');
+    for (final e in allStrings.entries) {
+      test('${e.key}: same keys, placeholders, no empty values', () {
+        expect(e.value.keys.toSet(), enStrings.keys.toSet());
+        for (final k in enStrings.keys) {
+          final v = e.value[k]!;
+          expect(v.trim(), isNotEmpty, reason: '${e.key}.$k');
+          expect(
+            ph.allMatches(v).map((m) => m.group(0)).toSet(),
+            ph.allMatches(enStrings[k]!).map((m) => m.group(0)).toSet(),
+            reason: '${e.key}.$k placeholders',
+          );
+        }
+      });
+      test('${e.key}: no "no ads" claim', () {
+        final all = e.value.values.join(' ').toLowerCase();
+        expect(all.contains('ad-free'), isFalse);
+        expect(all.contains('no ads'), isFalse);
+      });
+    }
   });
 }
