@@ -50,7 +50,6 @@ test/failures/
 
 # Firebase config is fetched in CI, never committed
 android/app/google-services.json
-ios/Runner/GoogleService-Info.plist
 test/goldens/
 
 # Generated store art for new languages and fastlane copies stay out of git
