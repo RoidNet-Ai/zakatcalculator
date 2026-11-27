@@ -25,6 +25,7 @@ import '../../core/zakat/zakat_engine.dart';
 final _cardKey = GlobalKey();
 
 Future<void> _shareImage(BuildContext context) async {
+  final origin = shareOrigin(context);
   final ro = _cardKey.currentContext?.findRenderObject();
   if (ro is! RenderRepaintBoundary) return;
   final img = await ro.toImage(pixelRatio: 3);
@@ -33,10 +34,11 @@ Future<void> _shareImage(BuildContext context) async {
   final dir = await Directory.systemTemp.createTemp('zakat');
   final f = File('${dir.path}/zakat-summary.png')
     ..writeAsBytesSync(data.buffer.asUint8List());
-  await SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));
+  await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin));
 }
 
 Future<void> _sharePdf(BuildContext context) async {
+  final origin = shareOrigin(context);
   if (!PurchaseService.proUnlocked) {
     await openPaywall(context);
     return;
@@ -63,7 +65,7 @@ Future<void> _sharePdf(BuildContext context) async {
   final dir = await Directory.systemTemp.createTemp('zakat');
   final f = File('${dir.path}/zakat-summary.pdf')
     ..writeAsBytesSync(await doc.save());
-  await SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));
+  await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin));
 }
 
 class ResultPage extends ConsumerWidget {
@@ -244,6 +246,7 @@ class ResultPage extends ConsumerWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => SharePlus.instance.share(
                     ShareParams(
+                      sharePositionOrigin: shareOrigin(context),
                       text: context.t('shareText', {
                         'net': money(r.net, cur),
                         'nisab': r.priceMissing ? '-' : money(r.nisab, cur),

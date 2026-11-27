@@ -167,3 +167,13 @@ class StatusChip extends StatelessWidget {
     );
   }
 }
+
+/// Share origin rect for iPad share sheets (a valid global rect is required).
+Rect shareOrigin(BuildContext context) {
+  final box = context.findRenderObject();
+  if (box is RenderBox && box.hasSize) {
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+  final s = MediaQuery.sizeOf(context);
+  return Rect.fromLTWH(s.width / 2, s.height / 2, 1, 1);
+}

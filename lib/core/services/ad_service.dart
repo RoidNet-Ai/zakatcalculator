@@ -89,7 +89,7 @@ class AdService {
       var s = await AppTrackingTransparency.trackingAuthorizationStatus;
       if (s == TrackingStatus.notDetermined) {
         // The system ignores the prompt if the app is not active yet.
-        await Future<void>.delayed(const Duration(milliseconds: 400));
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
         s = await AppTrackingTransparency.requestTrackingAuthorization();
       }
       _trackingDenied =

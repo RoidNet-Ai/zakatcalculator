@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/widgets.dart';
 import '../../core/config/app_config.dart';
 import '../../core/services/ad_service.dart';
 import '../../core/services/purchase_service.dart';
@@ -223,6 +224,7 @@ class SettingsPage extends ConsumerWidget {
                   title: Text(context.t('shareApp')),
                   onTap: () => SharePlus.instance.share(
                     ShareParams(
+                      sharePositionOrigin: shareOrigin(context),
                       text: context.t('shareAppText', {
                         'url': AppConfig.playStoreUrl,
                       }),
