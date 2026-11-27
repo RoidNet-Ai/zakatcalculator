@@ -62,20 +62,20 @@ class TrackerPage extends ConsumerWidget {
               children: [
                 Text(context.t('hawlTitle'),
                     style: theme.textTheme.labelLarge
-                        ?.copyWith(color: Colors.white70)),
+                        ?.copyWith(color: AppColors.heroSub)),
                 const SizedBox(height: 6),
                 if (app.hawlStart == null)
                   Text(context.t('hawlSub'),
                       style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: Colors.white))
+                          ?.copyWith(color: AppColors.heroText))
                 else ...[
                   Text(hawlText(),
                       style: theme.textTheme.titleLarge?.copyWith(
                           color: AppColors.goldSoft,
                           fontWeight: FontWeight.w800)),
-                  Text(ymd(app.hawlStart!),
+                  Text(ymd(nextHawlDate(app.hawlStart!, DateTime.now())),
                       style: theme.textTheme.bodySmall
-                          ?.copyWith(color: Colors.white60)),
+                          ?.copyWith(color: AppColors.heroSub)),
                 ],
                 const SizedBox(height: 12),
                 FilledButton.tonal(
@@ -257,10 +257,15 @@ class _PaymentSheetState extends State<_PaymentSheet> {
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: _amount > 0
-                  ? () => Navigator.pop(context,
-                      Payment(amount: _amount, date: _date, note: _note))
-                  : null,
+              onPressed: () {
+                if (_amount <= 0) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(context.t('invalidAmount'))));
+                  return;
+                }
+                Navigator.pop(context,
+                    Payment(amount: _amount, date: _date, note: _note));
+              },
               child: Text(context.t('save')),
             ),
           ),

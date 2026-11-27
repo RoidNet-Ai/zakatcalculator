@@ -8,6 +8,20 @@ class AppColors {
   static const Color success = Color(0xFF1F8A4C);
   static const Color deep = Color(0xFF083D2D);
   static const Color deeper = Color(0xFF052A1F);
+
+  // Text on the emerald hero gradient. Solid colors (no alpha) so contrast
+  // is the same everywhere; tested in test/contrast_test.dart.
+  static const Color heroText = Color(0xFFF4F9F6);
+  static const Color heroSub = Color(0xFFD0E6DB);
+  static const Color chipNeutral = Color(0xFFDDEDE5);
+
+  // Gold that is dark enough for graphics on light tracks (3:1 or more).
+  static const Color goldDark = Color(0xFF8A6100);
+
+  /// Soft gold panel that keeps default text readable in both themes.
+  static Color goldTint(Brightness b) => b == Brightness.light
+      ? const Color(0xFFFBF3DC)
+      : const Color(0xFF3A3220);
 }
 
 class AppTheme {

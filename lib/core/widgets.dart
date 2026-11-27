@@ -146,14 +146,14 @@ class StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: good ? AppColors.goldSoft : Colors.white24,
+        color: good ? AppColors.goldSoft : AppColors.chipNeutral,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(text,
           style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: good ? AppColors.deep : Colors.white)),
+              color: AppColors.deep)),
     );
   }
 }

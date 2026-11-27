@@ -228,7 +228,7 @@ class _Summary extends StatelessWidget {
         children: [
           Text(context.t('liveDue'),
               style: theme.textTheme.labelLarge
-                  ?.copyWith(color: Colors.white70)),
+                  ?.copyWith(color: AppColors.heroSub)),
           const SizedBox(height: 4),
           Text(money(result.due, currency),
               style: theme.textTheme.headlineMedium?.copyWith(
@@ -270,10 +270,10 @@ class _Mini extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: theme.textTheme.bodySmall?.copyWith(color: Colors.white60)),
+            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.heroSub)),
         Text(value,
             style: theme.textTheme.titleSmall?.copyWith(
-                color: Colors.white, fontWeight: FontWeight.w700)),
+                color: AppColors.heroText, fontWeight: FontWeight.w700)),
       ],
     );
   }
@@ -290,7 +290,7 @@ class _GoldTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
       decoration: BoxDecoration(
-        color: AppColors.goldSoft.withValues(alpha: 0.35),
+        color: AppColors.goldTint(theme.brightness),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -375,12 +375,17 @@ class _GoldSheetState extends State<_GoldSheet> {
           ),
           const SizedBox(height: 8),
           FilledButton(
-            onPressed: _grams > 0
-                ? () => Navigator.pop(
-                    context,
-                    GoldItem(
-                        grams: _grams, karat: _karat, personalUse: _personal))
-                : null,
+            onPressed: () {
+              if (_grams <= 0) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.t('invalidAmount'))));
+                return;
+              }
+              Navigator.pop(
+                  context,
+                  GoldItem(
+                      grams: _grams, karat: _karat, personalUse: _personal));
+            },
             child: Text(context.t('add')),
           ),
         ],

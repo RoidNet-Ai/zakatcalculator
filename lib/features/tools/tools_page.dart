@@ -44,10 +44,10 @@ class ToolsPage extends ConsumerWidget {
             children: [
               Expanded(
                   child: Text('$label  (${number(grams)} g)',
-                      style: const TextStyle(color: Colors.white70))),
+                      style: const TextStyle(color: AppColors.heroSub))),
               Text(price > 0 ? money(grams * price, app.currency) : '-',
                   style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w700)),
+                      color: AppColors.heroText, fontWeight: FontWeight.w700)),
             ],
           ),
         );
@@ -67,7 +67,7 @@ class ToolsPage extends ConsumerWidget {
                         fontWeight: FontWeight.w800)),
                 Text(context.t('nisabCardSub'),
                     style: theme.textTheme.bodySmall
-                        ?.copyWith(color: Colors.white60)),
+                        ?.copyWith(color: AppColors.heroSub)),
                 const SizedBox(height: 10),
                 nisabRow(context.t('basisSilverShort'), silverNisabGrams,
                     i.silverPrice),
@@ -82,6 +82,21 @@ class ToolsPage extends ConsumerWidget {
           tile(Icons.grass, 'crops', 'cropsSub', '/crops'),
           const SizedBox(height: 10),
           tile(Icons.menu_book_outlined, 'learn', 'learnSub', '/learn'),
+          const SizedBox(height: 14),
+          SectionCard(
+            icon: Icons.bookmark_border,
+            title: context.t('quickRef'),
+            children: [
+              for (final k in const ['qrRate', 'qrHawl', 'qrCrop', 'qrFitr'])
+                Row(
+                  children: [
+                    Expanded(child: Text(context.t(k))),
+                    Text(context.t('${k}V'),
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ],
+                ),
+            ],
+          ),
         ],
       ),
     );

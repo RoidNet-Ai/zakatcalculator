@@ -33,7 +33,7 @@ class _CropsPageState extends State<CropsPage> {
               children: [
                 Text(context.t('cropDue'),
                     style: theme.textTheme.labelLarge
-                        ?.copyWith(color: Colors.white70)),
+                        ?.copyWith(color: AppColors.heroSub)),
                 const SizedBox(height: 4),
                 Text('${number(r.due)} $kg',
                     style: theme.textTheme.headlineMedium?.copyWith(
@@ -43,7 +43,7 @@ class _CropsPageState extends State<CropsPage> {
                   const SizedBox(height: 8),
                   Text(context.t('cropNotReached'),
                       style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: Colors.white70)),
+                          ?.copyWith(color: AppColors.heroSub)),
                 ],
               ],
             ),

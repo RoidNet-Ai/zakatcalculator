@@ -53,7 +53,7 @@ class ResultPage extends ConsumerWidget {
                 Text(
                     context.t(r.nisabReached ? 'zakatDue' : 'notDueTitle'),
                     style: theme.textTheme.labelLarge
-                        ?.copyWith(color: Colors.white70)),
+                        ?.copyWith(color: AppColors.heroSub)),
                 const SizedBox(height: 6),
                 Text(money(r.due, cur),
                     style: theme.textTheme.headlineLarge?.copyWith(
@@ -67,7 +67,7 @@ class ResultPage extends ConsumerWidget {
                           ? context.t('resultNote')
                           : context.t('notDueBody'),
                   style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: Colors.white70),
+                      ?.copyWith(color: AppColors.heroSub),
                 ),
               ],
             ),
@@ -198,7 +198,7 @@ class _BreakdownBar extends StatelessWidget {
             value: frac,
             minHeight: 8,
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
-            color: AppColors.gold,
+            color: AppColors.goldDark,
           ),
         ),
       ],

@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zakat_calculator/app.dart';
+import 'package:zakat_calculator/core/l10n/strings.dart';
 import 'package:zakat_calculator/core/store/app_store.dart';
 
 /// Store screenshots. Run locally with:
@@ -82,8 +83,8 @@ Map<String, Object> _seed({required bool ar}) {
 }
 
 Future<void> _pump(WidgetTester tester, {required bool ar}) async {
-  tester.view.physicalSize = const Size(1080, 1920);
-  tester.view.devicePixelRatio = 2.0;
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues(_seed(ar: ar));
   final prefs = await SharedPreferences.getInstance();
@@ -126,7 +127,15 @@ void main() {
       await _shot(tester, '/result', '${l}_result');
       await _shot(tester, '/tracker', '${l}_tracker');
       await _shot(tester, '/tools', '${l}_tools');
-      await _shot(tester, '/learn', '${l}_learn');
+      _go(tester, '/learn');
+      await _settle(tester);
+      final m = ar ? arStrings : enStrings;
+      for (final k in ['learn2t', 'learn3t']) {
+        await tester.tap(find.text(m[k]!));
+        await _settle(tester);
+      }
+      await expectLater(find.byType(RepaintBoundary).first,
+          matchesGoldenFile('goldens/${l}_learn.png'));
       await _shot(tester, '/fitr', '${l}_fitr');
     });
   }

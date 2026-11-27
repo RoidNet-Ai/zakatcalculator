@@ -37,7 +37,7 @@ class _FitrPageState extends ConsumerState<FitrPage> {
               children: [
                 Text(context.t('fitrTotal'),
                     style: theme.textTheme.labelLarge
-                        ?.copyWith(color: Colors.white70)),
+                        ?.copyWith(color: AppColors.heroSub)),
                 const SizedBox(height: 4),
                 Text(money(total, cur),
                     style: theme.textTheme.headlineMedium?.copyWith(

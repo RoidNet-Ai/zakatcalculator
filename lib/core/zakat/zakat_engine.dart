@@ -203,12 +203,17 @@ CropResult zakatOnCrops({required double harvestKg, required double rate}) {
   return CropResult(nisabReached: true, due: harvestKg * rate);
 }
 
+/// The next anniversary of [hawlStart] on or after [from] (date only).
+DateTime nextHawlDate(DateTime hawlStart, DateTime from) {
+  final today = DateTime(from.year, from.month, from.day);
+  final next = _anniversary(hawlStart, today.year);
+  return next.isBefore(today) ? _anniversary(hawlStart, today.year + 1) : next;
+}
+
 /// Whole days from [from] to the next anniversary of [hawlStart] (0 = today).
 int daysUntilHawl(DateTime hawlStart, DateTime from) {
   final today = DateTime(from.year, from.month, from.day);
-  var next = _anniversary(hawlStart, today.year);
-  if (next.isBefore(today)) next = _anniversary(hawlStart, today.year + 1);
-  return next.difference(today).inDays;
+  return nextHawlDate(hawlStart, from).difference(today).inDays;
 }
 
 DateTime _anniversary(DateTime d, int year) {

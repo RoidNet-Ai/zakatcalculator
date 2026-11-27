@@ -111,6 +111,8 @@ void main() {
       expect(daysUntilHawl(DateTime(2020, 12, 1), DateTime(2026, 11, 27)), 4);
       expect(daysUntilHawl(DateTime(2020, 11, 27), DateTime(2026, 11, 27)), 0);
       expect(daysUntilHawl(DateTime(2020, 2, 29), DateTime(2026, 2, 27)), 1);
+      expect(nextHawlDate(DateTime(2026, 1, 7), DateTime(2026, 11, 27)),
+          DateTime(2027, 1, 7));
     });
   });
 

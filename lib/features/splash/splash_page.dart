@@ -56,13 +56,13 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                 const SizedBox(height: 24),
                 Text(context.t('appName'),
                     style: theme.textTheme.headlineMedium?.copyWith(
-                      color: Colors.white,
+                      color: AppColors.heroText,
                       fontWeight: FontWeight.w800,
                     )),
                 const SizedBox(height: 6),
                 Text(context.t('appTagline'),
                     style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: Colors.white70)),
+                        ?.copyWith(color: AppColors.heroSub)),
                 const SizedBox(height: 36),
                 const SizedBox(
                   width: 28,
