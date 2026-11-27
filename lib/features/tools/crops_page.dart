@@ -31,19 +31,28 @@ class _CropsPageState extends State<CropsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.t('cropDue'),
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: AppColors.heroSub)),
+                Text(
+                  context.t('cropDue'),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: AppColors.heroSub,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text('${number(r.due)} $kg',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                        color: AppColors.goldSoft,
-                        fontWeight: FontWeight.w800)),
+                Text(
+                  '${number(r.due)} $kg',
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: AppColors.goldSoft,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 if (_kg > 0 && !r.nisabReached) ...[
                   const SizedBox(height: 8),
-                  Text(context.t('cropNotReached'),
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: AppColors.heroSub)),
+                  Text(
+                    context.t('cropNotReached'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.heroSub,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -59,8 +68,7 @@ class _CropsPageState extends State<CropsPage> {
                 suffix: kg,
                 onChanged: (v) => setState(() => _kg = v),
               ),
-              Text(context.t('irrigation'),
-                  style: theme.textTheme.titleSmall),
+              Text(context.t('irrigation'), style: theme.textTheme.titleSmall),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -86,9 +94,12 @@ class _CropsPageState extends State<CropsPage> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(context.t('cropNote'),
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            context.t('cropNote'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );

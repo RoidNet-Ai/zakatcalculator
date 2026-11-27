@@ -19,9 +19,8 @@ class AppColors {
   static const Color goldDark = Color(0xFF8A6100);
 
   /// Soft gold panel that keeps default text readable in both themes.
-  static Color goldTint(Brightness b) => b == Brightness.light
-      ? const Color(0xFFFBF3DC)
-      : const Color(0xFF3A3220);
+  static Color goldTint(Brightness b) =>
+      b == Brightness.light ? const Color(0xFFFBF3DC) : const Color(0xFF3A3220);
 }
 
 class AppTheme {
@@ -57,8 +56,9 @@ class AppTheme {
         ),
       ),
       appBarTheme: const AppBarTheme(centerTitle: false),
-      snackBarTheme:
-          const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 }

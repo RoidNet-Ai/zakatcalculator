@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/pickers.dart';
+import '../../core/reminder_sync.dart';
+import '../../core/reminders.dart';
 import '../../core/store/app_store.dart';
 import '../../core/zakat/zakat_engine.dart';
 
@@ -24,12 +26,15 @@ class SettingsPage extends ConsumerWidget {
     final store = ref.read(appProvider.notifier);
 
     Widget header(String text) => Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 8),
-          child: Text(text,
-              style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w800)),
-        );
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 8),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(context.t('settingsTitle'))),
@@ -38,10 +43,92 @@ class SettingsPage extends ConsumerWidget {
         children: [
           header(context.t('language')),
           const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: LanguagePicker()),
+            alignment: AlignmentDirectional.centerStart,
+            child: LanguagePicker(),
+          ),
           header(context.t('currency')),
           const CurrencyPicker(),
+          header(context.t('schoolTitle')),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.t('schoolSub')),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final k in const [
+                        'Hanafi',
+                        'Shafii',
+                        'Maliki',
+                        'Hanbali',
+                      ])
+                        ChoiceChip(
+                          label: Text(context.t('school$k')),
+                          selected: k == 'Hanafi'
+                              ? app.input.countPersonalJewelry
+                              : !app.input.countPersonalJewelry,
+                          onSelected: (_) => store.updateInput(
+                            (i) =>
+                                i.copyWith(countPersonalJewelry: k == 'Hanafi'),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    context.t(
+                      app.input.countPersonalJewelry
+                          ? 'schoolHanafiSub'
+                          : 'schoolOtherSub',
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          header(context.t('remTitle')),
+          Card(
+            child: SwitchListTile(
+              title: Text(context.t('remSwitch')),
+              subtitle: Text(context.t('remSwitchSub')),
+              value: app.reminders,
+              onChanged: (v) async {
+                final msg = ScaffoldMessenger.of(context);
+                final noDate = context.t('remNeedDate');
+                final denied = context.t('remDenied');
+                if (!v) {
+                  store.setReminders(false);
+                  await ZakatReminders.cancel();
+                  return;
+                }
+                if (app.hawlStart == null) {
+                  msg
+                    ..clearSnackBars()
+                    ..showSnackBar(SnackBar(content: Text(noDate)));
+                  return;
+                }
+                final ok = await ZakatReminders.requestPermission();
+                if (!ok) {
+                  msg
+                    ..clearSnackBars()
+                    ..showSnackBar(SnackBar(content: Text(denied)));
+                  return;
+                }
+                store.setReminders(true);
+                if (context.mounted) {
+                  await syncReminders(context, ref.read(appProvider));
+                }
+              },
+            ),
+          ),
           header(context.t('calcOptions')),
           Card(
             child: Column(
@@ -70,8 +157,9 @@ class SettingsPage extends ConsumerWidget {
                   title: Text(context.t('countJewelry')),
                   subtitle: Text(context.t('countJewelrySub')),
                   value: app.input.countPersonalJewelry,
-                  onChanged: (v) => store
-                      .updateInput((i) => i.copyWith(countPersonalJewelry: v)),
+                  onChanged: (v) => store.updateInput(
+                    (i) => i.copyWith(countPersonalJewelry: v),
+                  ),
                 ),
               ],
             ),
@@ -81,11 +169,14 @@ class SettingsPage extends ConsumerWidget {
             showSelectedIcon: false,
             segments: [
               ButtonSegment(
-                  value: 'system', label: Text(context.t('themeSystem'))),
+                value: 'system',
+                label: Text(context.t('themeSystem')),
+              ),
               ButtonSegment(
-                  value: 'light', label: Text(context.t('themeLight'))),
-              ButtonSegment(
-                  value: 'dark', label: Text(context.t('themeDark'))),
+                value: 'light',
+                label: Text(context.t('themeLight')),
+              ),
+              ButtonSegment(value: 'dark', label: Text(context.t('themeDark'))),
             ],
             selected: {app.themeCode},
             onSelectionChanged: (s) => store.setTheme(s.first),
@@ -117,9 +208,13 @@ class SettingsPage extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.share_outlined),
                   title: Text(context.t('shareApp')),
-                  onTap: () => SharePlus.instance.share(ShareParams(
-                      text: context.t('shareAppText',
-                          {'url': AppConfig.playStoreUrl}))),
+                  onTap: () => SharePlus.instance.share(
+                    ShareParams(
+                      text: context.t('shareAppText', {
+                        'url': AppConfig.playStoreUrl,
+                      }),
+                    ),
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.apps),
@@ -150,9 +245,11 @@ class SettingsPage extends ConsumerWidget {
             child: FutureBuilder<PackageInfo>(
               future: PackageInfo.fromPlatform(),
               builder: (context, snap) => Text(
-                  context.t('version', {'v': snap.data?.version ?? ''}),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                context.t('version', {'v': snap.data?.version ?? ''}),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
           ),
         ],

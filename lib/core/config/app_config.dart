@@ -5,12 +5,14 @@ class AppConfig {
   static const String appNameAr = 'حاسبة الزكاة: النصاب والذهب';
   static const String packageName = 'com.roidnet.zakatcalculator';
 
-  static String get packageSuffix => packageName.replaceFirst('com.roidnet.', '');
+  static String get packageSuffix =>
+      packageName.replaceFirst('com.roidnet.', '');
 
   // Feature flags (hooks ready; no live third-party keys in this build).
   static const bool supportsHuawei = false;
   static const bool isReligiousApp = true;
-  static const bool firebaseEnabled = false; // add google-services.json to enable
+  static const bool firebaseEnabled =
+      false; // add google-services.json to enable
   static const bool adsEnabled = false; // AdConfig holds the hook points
   static const bool iapEnabled = false; // IAPConfig holds the hook points
 
@@ -32,6 +34,8 @@ class AppConfig {
       'https://play.google.com/store/apps/details?id=$packageName';
 
   // Where users can look up current gold and silver prices.
-  static const String goldPriceUrl = 'https://www.google.com/search?q=gold+price+per+gram';
-  static const String silverPriceUrl = 'https://www.google.com/search?q=silver+price+per+gram';
+  static const String goldPriceUrl =
+      'https://www.google.com/search?q=gold+price+per+gram';
+  static const String silverPriceUrl =
+      'https://www.google.com/search?q=silver+price+per+gram';
 }

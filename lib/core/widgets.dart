@@ -27,7 +27,8 @@ class MoneyField extends StatefulWidget {
 
 class _MoneyFieldState extends State<MoneyField> {
   late final TextEditingController _c = TextEditingController(
-      text: widget.initial > 0 ? _fmt(widget.initial) : '');
+    text: widget.initial > 0 ? _fmt(widget.initial) : '',
+  );
 
   static String _fmt(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
@@ -89,14 +90,20 @@ class SectionCard extends StatelessWidget {
                     color: theme.colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon,
-                      size: 20, color: theme.colorScheme.onPrimaryContainer),
+                  child: Icon(
+                    icon,
+                    size: 20,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(title,
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 ?trailing,
               ],
@@ -149,11 +156,14 @@ class StatusChip extends StatelessWidget {
         color: good ? AppColors.goldSoft : AppColors.chipNeutral,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(text,
-          style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.deep)),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: AppColors.deep,
+        ),
+      ),
     );
   }
 }

@@ -24,9 +24,14 @@ void main() {
   });
 
   test('chips', () {
-    expect(ratio(AppColors.deep, AppColors.goldSoft), greaterThanOrEqualTo(4.5));
-    expect(ratio(AppColors.deep, AppColors.chipNeutral),
-        greaterThanOrEqualTo(4.5));
+    expect(
+      ratio(AppColors.deep, AppColors.goldSoft),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      ratio(AppColors.deep, AppColors.chipNeutral),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 
   for (final b in [Brightness.light, Brightness.dark]) {
@@ -44,24 +49,34 @@ void main() {
           expect(ratio(cs.primary, bg), greaterThanOrEqualTo(4.5));
         }
         expect(ratio(cs.onSurface, field, card), greaterThanOrEqualTo(4.5));
-        expect(ratio(cs.onSurfaceVariant, field, card),
-            greaterThanOrEqualTo(4.5));
+        expect(
+          ratio(cs.onSurfaceVariant, field, card),
+          greaterThanOrEqualTo(4.5),
+        );
       });
 
       test('buttons, containers and gold tiles', () {
         expect(ratio(cs.onPrimary, cs.primary), greaterThanOrEqualTo(4.5));
-        expect(ratio(cs.onPrimaryContainer, cs.primaryContainer),
-            greaterThanOrEqualTo(4.5));
-        expect(ratio(cs.onSecondaryContainer, cs.secondaryContainer),
-            greaterThanOrEqualTo(4.5));
-        expect(ratio(cs.onSurface, AppColors.goldTint(b), card),
-            greaterThanOrEqualTo(4.5));
+        expect(
+          ratio(cs.onPrimaryContainer, cs.primaryContainer),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          ratio(cs.onSecondaryContainer, cs.secondaryContainer),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          ratio(cs.onSurface, AppColors.goldTint(b), card),
+          greaterThanOrEqualTo(4.5),
+        );
       });
 
       test('breakdown bar is visible against its track', () {
         final bar = b == Brightness.light ? AppColors.goldDark : AppColors.gold;
-        expect(ratio(bar, cs.surfaceContainerHighest, card),
-            greaterThanOrEqualTo(3));
+        expect(
+          ratio(bar, cs.surfaceContainerHighest, card),
+          greaterThanOrEqualTo(3),
+        );
       });
     });
   }

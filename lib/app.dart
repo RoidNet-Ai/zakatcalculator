@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/strings.dart';
+import 'core/reminder_sync.dart';
 import 'core/store/app_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/calculator/calculator_page.dart';
@@ -12,6 +13,7 @@ import 'features/result/result_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/splash/splash_page.dart';
 import 'features/tools/crops_page.dart';
+import 'features/tools/distribution_page.dart';
 import 'features/tools/fitr_page.dart';
 import 'features/tools/learn_page.dart';
 import 'features/tools/tools_page.dart';
@@ -26,21 +28,30 @@ final _router = GoRouter(
     GoRoute(path: '/fitr', builder: (_, _) => const FitrPage()),
     GoRoute(path: '/crops', builder: (_, _) => const CropsPage()),
     GoRoute(path: '/learn', builder: (_, _) => const LearnPage()),
+    GoRoute(path: '/distribution', builder: (_, _) => const DistributionPage()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/home', builder: (_, _) => const CalculatorPage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/tools', builder: (_, _) => const ToolsPage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/tracker', builder: (_, _) => const TrackerPage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
-        ]),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/home', builder: (_, _) => const CalculatorPage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/tools', builder: (_, _) => const ToolsPage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/tracker', builder: (_, _) => const TrackerPage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
+          ],
+        ),
       ],
     ),
   ],
@@ -88,6 +99,17 @@ class _ShellState extends State<_Shell> {
   DateTime? _lastBack;
 
   @override
+  void initState() {
+    super.initState();
+    // Re-plan reminders on launch, so next year's date is always queued.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final app = ProviderScope.containerOf(context).read(appProvider);
+      if (app.reminders) syncReminders(context, app);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final shell = widget.shell;
     return PopScope(
@@ -104,10 +126,12 @@ class _ShellState extends State<_Shell> {
           _lastBack = now;
           ScaffoldMessenger.of(context)
             ..clearSnackBars()
-            ..showSnackBar(SnackBar(
-              content: Text(context.t('pressBackAgain')),
-              duration: const Duration(seconds: 2),
-            ));
+            ..showSnackBar(
+              SnackBar(
+                content: Text(context.t('pressBackAgain')),
+                duration: const Duration(seconds: 2),
+              ),
+            );
         } else {
           SystemNavigator.pop();
         }
@@ -120,21 +144,25 @@ class _ShellState extends State<_Shell> {
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
           destinations: [
             NavigationDestination(
-                icon: const Icon(Icons.calculate_outlined),
-                selectedIcon: const Icon(Icons.calculate),
-                label: context.t('navCalc')),
+              icon: const Icon(Icons.calculate_outlined),
+              selectedIcon: const Icon(Icons.calculate),
+              label: context.t('navCalc'),
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.grid_view_outlined),
-                selectedIcon: const Icon(Icons.grid_view_rounded),
-                label: context.t('navTools')),
+              icon: const Icon(Icons.grid_view_outlined),
+              selectedIcon: const Icon(Icons.grid_view_rounded),
+              label: context.t('navTools'),
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.event_note_outlined),
-                selectedIcon: const Icon(Icons.event_note),
-                label: context.t('navTracker')),
+              icon: const Icon(Icons.event_note_outlined),
+              selectedIcon: const Icon(Icons.event_note),
+              label: context.t('navTracker'),
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.settings_outlined),
-                selectedIcon: const Icon(Icons.settings),
-                label: context.t('navSettings')),
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: context.t('navSettings'),
+            ),
           ],
         ),
       ),

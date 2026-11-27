@@ -29,14 +29,13 @@ class GoldItem {
 
   double get pureGrams => grams * karat / 24;
 
-  Map<String, dynamic> toJson() =>
-      {'g': grams, 'k': karat, 'p': personalUse};
+  Map<String, dynamic> toJson() => {'g': grams, 'k': karat, 'p': personalUse};
 
   factory GoldItem.fromJson(Map<String, dynamic> j) => GoldItem(
-        grams: (j['g'] as num).toDouble(),
-        karat: (j['k'] as num).toInt(),
-        personalUse: j['p'] as bool? ?? false,
-      );
+    grams: (j['g'] as num).toDouble(),
+    karat: (j['k'] as num).toInt(),
+    personalUse: j['p'] as bool? ?? false,
+  );
 }
 
 /// Money fields the user types in. Keys are stable (they are persisted).
@@ -80,39 +79,39 @@ class ZakatInput {
     double? silverPrice,
     NisabBasis? basis,
     bool? countPersonalJewelry,
-  }) =>
-      ZakatInput(
-        amounts: amounts ?? this.amounts,
-        goldItems: goldItems ?? this.goldItems,
-        silverGrams: silverGrams ?? this.silverGrams,
-        goldPrice: goldPrice ?? this.goldPrice,
-        silverPrice: silverPrice ?? this.silverPrice,
-        basis: basis ?? this.basis,
-        countPersonalJewelry: countPersonalJewelry ?? this.countPersonalJewelry,
-      );
+  }) => ZakatInput(
+    amounts: amounts ?? this.amounts,
+    goldItems: goldItems ?? this.goldItems,
+    silverGrams: silverGrams ?? this.silverGrams,
+    goldPrice: goldPrice ?? this.goldPrice,
+    silverPrice: silverPrice ?? this.silverPrice,
+    basis: basis ?? this.basis,
+    countPersonalJewelry: countPersonalJewelry ?? this.countPersonalJewelry,
+  );
 
   Map<String, dynamic> toJson() => {
-        'a': amounts,
-        'gi': goldItems.map((e) => e.toJson()).toList(),
-        'sg': silverGrams,
-        'gp': goldPrice,
-        'sp': silverPrice,
-        'b': basis.name,
-        'cj': countPersonalJewelry,
-      };
+    'a': amounts,
+    'gi': goldItems.map((e) => e.toJson()).toList(),
+    'sg': silverGrams,
+    'gp': goldPrice,
+    'sp': silverPrice,
+    'b': basis.name,
+    'cj': countPersonalJewelry,
+  };
 
   factory ZakatInput.fromJson(Map<String, dynamic> j) => ZakatInput(
-        amounts: (j['a'] as Map<String, dynamic>? ?? {})
-            .map((k, v) => MapEntry(k, (v as num).toDouble())),
-        goldItems: (j['gi'] as List? ?? [])
-            .map((e) => GoldItem.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        silverGrams: (j['sg'] as num? ?? 0).toDouble(),
-        goldPrice: (j['gp'] as num? ?? 0).toDouble(),
-        silverPrice: (j['sp'] as num? ?? 0).toDouble(),
-        basis: j['b'] == 'gold' ? NisabBasis.gold : NisabBasis.silver,
-        countPersonalJewelry: j['cj'] as bool? ?? true,
-      );
+    amounts: (j['a'] as Map<String, dynamic>? ?? {}).map(
+      (k, v) => MapEntry(k, (v as num).toDouble()),
+    ),
+    goldItems: (j['gi'] as List? ?? [])
+        .map((e) => GoldItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    silverGrams: (j['sg'] as num? ?? 0).toDouble(),
+    goldPrice: (j['gp'] as num? ?? 0).toDouble(),
+    silverPrice: (j['sp'] as num? ?? 0).toDouble(),
+    basis: j['b'] == 'gold' ? NisabBasis.gold : NisabBasis.silver,
+    countPersonalJewelry: j['cj'] as bool? ?? true,
+  );
 }
 
 class ZakatResult {
@@ -158,14 +157,18 @@ ZakatResult calculateZakat(ZakatInput input) {
     'silver': input.silverGrams * input.silverPrice,
   };
   final totalAssets = parts.values.fold<double>(0, (a, b) => a + b);
-  final deductions =
-      deductionKeys.fold<double>(0, (a, k) => a + input.amount(k));
+  final deductions = deductionKeys.fold<double>(
+    0,
+    (a, k) => a + input.amount(k),
+  );
   final net = (totalAssets - deductions).clamp(0, double.infinity).toDouble();
 
-  final unitPrice =
-      input.basis == NisabBasis.gold ? input.goldPrice : input.silverPrice;
-  final grams =
-      input.basis == NisabBasis.gold ? goldNisabGrams : silverNisabGrams;
+  final unitPrice = input.basis == NisabBasis.gold
+      ? input.goldPrice
+      : input.silverPrice;
+  final grams = input.basis == NisabBasis.gold
+      ? goldNisabGrams
+      : silverNisabGrams;
   final missing = unitPrice <= 0;
   final nisab = missing ? 0.0 : grams * unitPrice;
   final due = (!missing && net >= nisab) ? net * zakatRate : 0.0;
@@ -186,8 +189,7 @@ double zakatAlFitr({
   required int people,
   required double kgPerPerson,
   required double pricePerKg,
-}) =>
-    people * kgPerPerson * pricePerKg;
+}) => people * kgPerPerson * pricePerKg;
 
 class CropResult {
   const CropResult({required this.nisabReached, required this.due});

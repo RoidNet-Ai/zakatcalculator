@@ -25,7 +25,10 @@ class _FitrPageState extends ConsumerState<FitrPage> {
     final cur = ref.watch(appProvider.select((s) => s.currency));
     final theme = Theme.of(context);
     final total = zakatAlFitr(
-        people: _people.floor(), kgPerPerson: _kg, pricePerKg: _price);
+      people: _people.floor(),
+      kgPerPerson: _kg,
+      pricePerKg: _price,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(context.t('fitr'))),
       body: ListView(
@@ -35,14 +38,20 @@ class _FitrPageState extends ConsumerState<FitrPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.t('fitrTotal'),
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: AppColors.heroSub)),
+                Text(
+                  context.t('fitrTotal'),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: AppColors.heroSub,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(money(total, cur),
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                        color: AppColors.goldSoft,
-                        fontWeight: FontWeight.w800)),
+                Text(
+                  money(total, cur),
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: AppColors.goldSoft,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ],
             ),
           ),
@@ -71,9 +80,12 @@ class _FitrPageState extends ConsumerState<FitrPage> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(context.t('fitrNote'),
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            context.t('fitrNote'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );

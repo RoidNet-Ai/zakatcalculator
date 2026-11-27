@@ -50,25 +50,35 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                     color: AppColors.gold,
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  child: const Icon(Icons.nightlight_round,
-                      color: AppColors.deep, size: 52),
+                  child: const Icon(
+                    Icons.nightlight_round,
+                    color: AppColors.deep,
+                    size: 52,
+                  ),
                 ),
                 const SizedBox(height: 24),
-                Text(context.t('appName'),
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: AppColors.heroText,
-                      fontWeight: FontWeight.w800,
-                    )),
+                Text(
+                  context.t('appName'),
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: AppColors.heroText,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text(context.t('appTagline'),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.heroSub)),
+                Text(
+                  context.t('appTagline'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.heroSub,
+                  ),
+                ),
                 const SizedBox(height: 36),
                 const SizedBox(
                   width: 28,
                   height: 28,
                   child: CircularProgressIndicator(
-                      strokeWidth: 3, color: AppColors.gold),
+                    strokeWidth: 3,
+                    color: AppColors.gold,
+                  ),
                 ),
               ],
             ),

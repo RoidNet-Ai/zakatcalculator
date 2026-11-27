@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
+import '../../core/hijri.dart';
+import '../../core/reminder_sync.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
@@ -19,7 +21,9 @@ class TrackerPage extends ConsumerWidget {
       firstDate: DateTime(now.year - 30),
       lastDate: DateTime(now.year + 1, 12, 31),
     );
-    if (d != null) ref.read(appProvider.notifier).setHawl(d);
+    if (d == null) return;
+    ref.read(appProvider.notifier).setHawl(d);
+    if (context.mounted) await syncReminders(context, ref.read(appProvider));
   }
 
   Future<void> _addPayment(BuildContext context, WidgetRef ref) async {
@@ -40,7 +44,9 @@ class TrackerPage extends ConsumerWidget {
     final cur = app.currency;
     final latest = app.history.isEmpty ? null : app.history.first;
     final due = latest?.due ?? 0;
-    final remaining = (due - app.totalPaid).clamp(0, double.infinity).toDouble();
+    final remaining = (due - app.totalPaid)
+        .clamp(0, double.infinity)
+        .toDouble();
 
     String hawlText() {
       final h = app.hawlStart;
@@ -60,28 +66,52 @@ class TrackerPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.t('hawlTitle'),
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: AppColors.heroSub)),
+                Text(
+                  context.t('hawlTitle'),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: AppColors.heroSub,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 if (app.hawlStart == null)
-                  Text(context.t('hawlSub'),
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: AppColors.heroText))
+                  Text(
+                    context.t('hawlSub'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.heroText,
+                    ),
+                  )
                 else ...[
-                  Text(hawlText(),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                          color: AppColors.goldSoft,
-                          fontWeight: FontWeight.w800)),
-                  Text(ymd(nextHawlDate(app.hawlStart!, DateTime.now())),
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: AppColors.heroSub)),
+                  Text(
+                    hawlText(),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: AppColors.goldSoft,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    ymd(nextHawlDate(app.hawlStart!, DateTime.now())),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.heroSub,
+                    ),
+                  ),
+                  Text(
+                    context.t('zakatHijri', {
+                      'd': formatHijri(
+                        toHijri(nextHawlDate(app.hawlStart!, DateTime.now())),
+                        ar: context.isAr,
+                      ),
+                    }),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.heroSub,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 12),
                 FilledButton.tonal(
                   onPressed: () => _pickDate(context, ref),
-                  child: Text(context.t(
-                      app.hawlStart == null ? 'setDate' : 'changeDate')),
+                  child: Text(
+                    context.t(app.hawlStart == null ? 'setDate' : 'changeDate'),
+                  ),
                 ),
               ],
             ),
@@ -95,8 +125,11 @@ class TrackerPage extends ConsumerWidget {
                   _Line(context.t('thisYear'), money(due, cur)),
                   _Line(context.t('paidSoFar'), money(app.totalPaid, cur)),
                   const Divider(),
-                  _Line(context.t('remaining'), money(remaining, cur),
-                      bold: true),
+                  _Line(
+                    context.t('remaining'),
+                    money(remaining, cur),
+                    bold: true,
+                  ),
                 ],
               ),
             ),
@@ -112,9 +145,12 @@ class TrackerPage extends ConsumerWidget {
             ),
             children: [
               if (app.payments.isEmpty)
-                Text(context.t('noPayments'),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
+                Text(
+                  context.t('noPayments'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               for (var i = 0; i < app.payments.length; i++)
                 _PaymentTile(
                   payment: app.payments[i],
@@ -129,24 +165,31 @@ class TrackerPage extends ConsumerWidget {
             title: context.t('history'),
             children: [
               if (app.history.isEmpty)
-                Text(context.t('noHistory'),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
+                Text(
+                  context.t('noHistory'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               for (var i = 0; i < app.history.length; i++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(ymd(app.history[i].date)),
                   subtitle: Text(
-                      '${context.t('netWealth')}: ${money(app.history[i].net, app.history[i].currency)}'),
+                    '${context.t('netWealth')}: ${money(app.history[i].net, app.history[i].currency)}',
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                          context.t('zakatDueShort', {
-                            'v': money(
-                                app.history[i].due, app.history[i].currency)
-                          }),
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                        context.t('zakatDueShort', {
+                          'v': money(
+                            app.history[i].due,
+                            app.history[i].currency,
+                          ),
+                        }),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       IconButton(
                         onPressed: () => store.removeHistory(i),
                         icon: const Icon(Icons.delete_outline),
@@ -170,23 +213,26 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context)
-        .textTheme
-        .bodyMedium
+    final style = Theme.of(context).textTheme.bodyMedium
         ?.copyWith(fontWeight: bold ? FontWeight.w800 : FontWeight.w600);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(children: [
-        Expanded(child: Text(label, style: style)),
-        Text(value, style: style),
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text(value, style: style),
+        ],
+      ),
     );
   }
 }
 
 class _PaymentTile extends StatelessWidget {
-  const _PaymentTile(
-      {required this.payment, required this.currency, required this.onDelete});
+  const _PaymentTile({
+    required this.payment,
+    required this.currency,
+    required this.onDelete,
+  });
   final Payment payment;
   final String currency;
   final VoidCallback onDelete;
@@ -196,12 +242,19 @@ class _PaymentTile extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.check_circle, color: AppColors.success),
-      title: Text(money(payment.amount, currency),
-          style: const TextStyle(fontWeight: FontWeight.w700)),
+      title: Text(
+        money(payment.amount, currency),
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
       subtitle: Text(
-          payment.note.isEmpty ? ymd(payment.date) : '${ymd(payment.date)}  ·  ${payment.note}'),
-      trailing:
-          IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline)),
+        payment.note.isEmpty
+            ? ymd(payment.date)
+            : '${ymd(payment.date)}  ·  ${payment.note}',
+      ),
+      trailing: IconButton(
+        onPressed: onDelete,
+        icon: const Icon(Icons.delete_outline),
+      ),
     );
   }
 }
@@ -260,11 +313,14 @@ class _PaymentSheetState extends State<_PaymentSheet> {
               onPressed: () {
                 if (_amount <= 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.t('invalidAmount'))));
+                    SnackBar(content: Text(context.t('invalidAmount'))),
+                  );
                   return;
                 }
-                Navigator.pop(context,
-                    Payment(amount: _amount, date: _date, note: _note));
+                Navigator.pop(
+                  context,
+                  Payment(amount: _amount, date: _date, note: _note),
+                );
               },
               child: Text(context.t('save')),
             ),

@@ -23,8 +23,7 @@ const Map<String, String> enStrings = {
   'navSettings': 'Settings',
   // Onboarding
   'welcomeTitle': 'Calculate your zakat with confidence',
-  'welcomeBody':
-      'Cash, gold, silver, investments and business, with the nisab worked out for you. Everything stays on your phone.',
+  'welcomeBody': 'Cash, gold, silver, investments and business, with the nisab worked out for you. Everything stays on your phone.',
   'chooseLanguage': 'Language',
   'chooseCurrency': 'Your currency',
   'nisabBasis': 'Nisab standard',
@@ -33,8 +32,7 @@ const Map<String, String> enStrings = {
   'basisGold': 'Gold (87.48 g)',
   'basisGoldSub': 'Higher threshold. The classic gold-based view.',
   'getStarted': 'Get started',
-  'disclaimer':
-      'This calculator is an aid, not a fatwa. For your own case, ask a trusted scholar.',
+  'disclaimer': 'This calculator is an aid, not a fatwa. For your own case, ask a trusted scholar.',
   // Calculator
   'calcTitle': 'Zakat calculator',
   'liveDue': 'Zakat due',
@@ -44,7 +42,8 @@ const Map<String, String> enStrings = {
   'aboveNisab': 'Above nisab, zakat is due',
   'pricesNeeded': 'Enter today\'s gold or silver price to check the nisab',
   'pricesTitle': 'Metal prices',
-  'pricesHint': 'Prices per gram in {cur}. Check a live price, then type it in.',
+  'pricesHint':
+      'Prices per gram in {cur}. Check a live price, then type it in.',
   'goldPrice': 'Gold price (24k)',
   'silverPrice': 'Silver price',
   'perGram': '{cur} / g',
@@ -92,10 +91,8 @@ const Map<String, String> enStrings = {
   'basisGoldShort': 'gold',
   'zakatDue': 'Zakat due (2.5%)',
   'notDueTitle': 'No zakat is due',
-  'notDueBody':
-      'Your net wealth is below the nisab. Check again when your savings grow or the year passes.',
-  'priceMissingBody':
-      'Add the {basis} price per gram so the nisab can be checked. Go back to the calculator and fill in the metal prices.',
+  'notDueBody': 'Your net wealth is below the nisab. Check again when your savings grow or the year passes.',
+  'priceMissingBody': 'Add the {basis} price per gram so the nisab can be checked. Go back to the calculator and fill in the metal prices.',
   'breakdown': 'Breakdown',
   'part_cash': 'Cash on hand',
   'part_bank': 'Bank and savings',
@@ -110,9 +107,9 @@ const Map<String, String> enStrings = {
   'savedCalc': 'Saved to your tracker',
   'shareResult': 'Share summary',
   'recordPayment': 'Record a payment',
-  'exemptJewelry': '{g} g of pure gold in worn jewelry was left out, as set in Settings.',
-  'shareText':
-      'Zakat summary\nNet wealth: {net}\nNisab: {nisab}\nZakat due: {due}\n\nCalculated with {app}',
+  'exemptJewelry':
+      '{g} g of pure gold in worn jewelry was left out, as set in Settings.',
+  'shareText': 'Zakat summary\nNet wealth: {net}\nNisab: {nisab}\nZakat due: {due}\n\nCalculated with {app}',
   'resultNote': 'Pay zakat once your wealth has stayed above the nisab for a full lunar year.',
   // Tools
   'toolsTitle': 'Tools',
@@ -137,8 +134,7 @@ const Map<String, String> enStrings = {
   'kgPerPerson': 'Staple food per person (kg)',
   'pricePerKg': 'Price per kg',
   'fitrTotal': 'Zakat al-Fitr total',
-  'fitrNote':
-      'One sa\' of staple food per person, about 2.5 to 3 kg depending on the school. Pay before the Eid prayer.',
+  'fitrNote': 'One sa\' of staple food per person, about 2.5 to 3 kg depending on the school. Pay before the Eid prayer.',
   'harvestKg': 'Harvest (kg)',
   'irrigation': 'How was it watered?',
   'irrRain': 'Rain or rivers (10%)',
@@ -184,8 +180,7 @@ const Map<String, String> enStrings = {
   'textSize': 'Text size',
   'calcOptions': 'Calculation',
   'countJewelry': 'Count jewelry I wear',
-  'countJewelrySub':
-      'Hanafi scholars count it. Maliki, Shafi\'i and Hanbali scholars mostly do not. Ask your scholar if unsure.',
+  'countJewelrySub': 'Hanafi scholars count it. Maliki, Shafi\'i and Hanbali scholars mostly do not. Ask your scholar if unsure.',
   'rateApp': 'Rate the app',
   'shareApp': 'Share the app',
   'moreApps': 'More apps from RoidNet',
@@ -199,31 +194,68 @@ const Map<String, String> enStrings = {
   // Learn
   'learnTitle': 'Zakat guide',
   'learn1t': 'What is zakat',
-  'learn1b':
-      'Zakat is the third pillar of Islam. It is a yearly duty to give 2.5% of your net savings to people in need, once your wealth has reached the nisab and stayed there for a full lunar year (hawl).',
+  'learn1b': 'Zakat is the third pillar of Islam. It is a yearly duty to give 2.5% of your net savings to people in need, once your wealth has reached the nisab and stayed there for a full lunar year (hawl).',
   'learn2t': 'Who must pay',
-  'learn2b':
-      'A Muslim who owns wealth above their basic needs and debts, at or above the nisab, for one full lunar year.',
+  'learn2b': 'A Muslim who owns wealth above their basic needs and debts, at or above the nisab, for one full lunar year.',
   'learn3t': 'The nisab',
-  'learn3b':
-      'The nisab is 87.48 g of gold or 612.36 g of silver. Many scholars today advise silver, because it protects the right of the poor more. Others use gold. You can pick either in the app.',
+  'learn3b': 'The nisab is 87.48 g of gold or 612.36 g of silver. Many scholars today advise silver, because it protects the right of the poor more. Others use gold. You can pick either in the app.',
   'learn4t': 'What counts',
-  'learn4b':
-      'Cash and bank savings, gold and silver, goods you hold for trade, shares and funds held for trade, loans you expect to be repaid, and crypto held as an investment (scholars differ on crypto).',
+  'learn4b': 'Cash and bank savings, gold and silver, goods you hold for trade, shares and funds held for trade, loans you expect to be repaid, and crypto held as an investment (scholars differ on crypto).',
   'learn5t': 'What does not count',
-  'learn5b':
-      'The home you live in, a car for personal use, clothes, furniture and tools you need for work. Jewelry worn regularly is counted by the Hanafi school and not counted by most other schools. The app lets you choose.',
+  'learn5b': 'The home you live in, a car for personal use, clothes, furniture and tools you need for work. Jewelry worn regularly is counted by the Hanafi school and not counted by most other schools. The app lets you choose.',
   'learn6t': 'Debts',
-  'learn6b':
-      'Debts that are due now, and bills you must pay, are taken off your wealth. For long loans, many scholars deduct only the payments due within the year. Enter what applies to you.',
+  'learn6b': 'Debts that are due now, and bills you must pay, are taken off your wealth. For long loans, many scholars deduct only the payments due within the year. Enter what applies to you.',
   'learn7t': 'Who receives zakat',
-  'learn7b':
-      'Eight groups, from the Quran (9:60): the poor, the needy, those who collect and distribute zakat, those whose hearts are to be reconciled, freeing captives, people in debt, in the cause of Allah, and the stranded traveler. A giver does not pay zakat to their own parents, children or spouse.',
+  'learn7b': 'Eight groups, from the Quran (9:60): the poor, the needy, those who collect and distribute zakat, those whose hearts are to be reconciled, freeing captives, people in debt, in the cause of Allah, and the stranded traveler. A giver does not pay zakat to their own parents, children or spouse.',
   'learn8t': 'How and when',
-  'learn8b':
-      'Make the intention, then pay on your zakat date, or earlier if you wish. Give directly to people who qualify or through a trusted organization.',
-  'learnDisclaimer':
-      'Opinions differ between schools of thought. This guide is general information, not a fatwa.',
+  'learn8b': 'Make the intention, then pay on your zakat date, or earlier if you wish. Give directly to people who qualify or through a trusted organization.',
+  'learnDisclaimer': 'Opinions differ between schools of thought. This guide is general information, not a fatwa.',
+  'remTitle': 'Zakat date reminder',
+  'remBodyWeek':
+      'Your zakat date is in 7 days. Review your wealth and plan your payment.',
+  'remBodyDay': 'Today is your zakat date. Calculate and pay your zakat.',
+  'remSwitch': 'Remind me before my zakat date',
+  'remSwitchSub': 'Notices 7 days before and on the day. Stays on your phone.',
+  'remNeedDate': 'Set your zakat date in the tracker first.',
+  'remDenied':
+      'Notifications are off for this app. Allow them in system settings.',
+  'remOn': 'Reminder is on',
+  'hijriToday': 'Today (Hijri, approximate)',
+  'ramadanIn': '{n} days to Ramadan',
+  'ramadanToday': 'Ramadan starts today',
+  'zakatHijri': 'Hijri: {d}',
+  'distTitle': 'Who receives zakat',
+  'distSub': 'The eight categories',
+  'distIntro':
+      'The Quran names eight groups who may receive zakat (At-Tawbah 9:60).',
+  'd1t': 'The poor (fuqara)',
+  'd1b': 'People with little or no income, below what they need to live.',
+  'd2t': 'The needy (masakin)',
+  'd2b': 'People who earn something but not enough to cover basic needs.',
+  'd3t': 'Zakat workers (amilin)',
+  'd3b': 'Those who collect, keep and distribute zakat for a trusted body.',
+  'd4t': 'Hearts to reconcile',
+  'd4b': 'People whose hearts are to be won, such as new Muslims who need support.',
+  'd5t': 'Freeing people in bondage',
+  'd5b': 'Helping free people held in slavery or bonded labor.',
+  'd6t': 'People in debt (gharimin)',
+  'd6b': 'People who cannot repay a lawful debt, or who took on debt to settle a dispute.',
+  'd7t': 'In the cause of Allah',
+  'd7b': "Work done for Allah's sake, as scholars define it in your place.",
+  'd8t': 'The stranded traveler',
+  'd8b': 'A traveler cut off from their money, even if rich at home.',
+  'distNote': 'Not eligible: your parents, grandparents, children and grandchildren, and your spouse. Give to a trusted person or charity, and ask a scholar about your case.',
+  'schoolTitle': 'School of thought',
+  'schoolSub':
+      'Pick one to set the jewellery rule. You can still change it below.',
+  'schoolHanafi': 'Hanafi',
+  'schoolShafii': "Shafi'i",
+  'schoolMaliki': 'Maliki',
+  'schoolHanbali': 'Hanbali',
+  'schoolHanafiSub': 'Jewellery is counted, even when worn.',
+  'schoolOtherSub': 'Jewellery worn for personal use is not counted.',
+  'shareImage': 'Share as image',
+  'shareImageSub': 'Image card',
 };
 
 const Map<String, String> arStrings = {
@@ -235,8 +267,7 @@ const Map<String, String> arStrings = {
   'navTracker': 'المتابعة',
   'navSettings': 'الإعدادات',
   'welcomeTitle': 'احسب زكاتك باطمئنان',
-  'welcomeBody':
-      'النقد والذهب والفضة والاستثمارات والتجارة، مع حساب النصاب لك. كل بياناتك تبقى على هاتفك.',
+  'welcomeBody': 'النقد والذهب والفضة والاستثمارات والتجارة، مع حساب النصاب لك. كل بياناتك تبقى على هاتفك.',
   'chooseLanguage': 'اللغة',
   'chooseCurrency': 'عملتك',
   'nisabBasis': 'معيار النصاب',
@@ -304,8 +335,7 @@ const Map<String, String> arStrings = {
   'notDueTitle': 'لا زكاة عليك',
   'notDueBody':
       'صافي مالك أقل من النصاب. أعد الحساب عندما تزيد مدخراتك أو يمضي الحول.',
-  'priceMissingBody':
-      'أضف سعر {basis} لكل غرام حتى نتحقق من النصاب. ارجع إلى الحاسبة واكتب أسعار المعادن.',
+  'priceMissingBody': 'أضف سعر {basis} لكل غرام حتى نتحقق من النصاب. ارجع إلى الحاسبة واكتب أسعار المعادن.',
   'breakdown': 'التفصيل',
   'part_cash': 'النقد في اليد',
   'part_bank': 'البنك والمدخرات',
@@ -320,9 +350,9 @@ const Map<String, String> arStrings = {
   'savedCalc': 'تم الحفظ في المتابعة',
   'shareResult': 'شارك الملخص',
   'recordPayment': 'سجّل دفعة',
-  'exemptJewelry': 'تم استثناء {g} غرام من الذهب الخالص في حلي تلبسها، حسب إعداداتك.',
-  'shareText':
-      'ملخص الزكاة\nصافي المال: {net}\nالنصاب: {nisab}\nالزكاة المستحقة: {due}\n\nحُسبت بتطبيق {app}',
+  'exemptJewelry':
+      'تم استثناء {g} غرام من الذهب الخالص في حلي تلبسها، حسب إعداداتك.',
+  'shareText': 'ملخص الزكاة\nصافي المال: {net}\nالنصاب: {nisab}\nالزكاة المستحقة: {due}\n\nحُسبت بتطبيق {app}',
   'resultNote': 'تُخرج الزكاة إذا بقي مالك فوق النصاب حولًا قمريًا كاملًا.',
   'toolsTitle': 'أدوات',
   'fitr': 'زكاة الفطر',
@@ -346,8 +376,7 @@ const Map<String, String> arStrings = {
   'kgPerPerson': 'الطعام عن كل فرد (كغ)',
   'pricePerKg': 'سعر الكيلو',
   'fitrTotal': 'مجموع زكاة الفطر',
-  'fitrNote':
-      'صاع من غالب قوت البلد عن كل فرد، نحو 2.5 إلى 3 كغ حسب المذهب. تُخرج قبل صلاة العيد.',
+  'fitrNote': 'صاع من غالب قوت البلد عن كل فرد، نحو 2.5 إلى 3 كغ حسب المذهب. تُخرج قبل صلاة العيد.',
   'harvestKg': 'المحصول (كغ)',
   'irrigation': 'كيف سُقي الزرع؟',
   'irrRain': 'بالمطر أو الأنهار (10%)',
@@ -359,7 +388,8 @@ const Map<String, String> arStrings = {
   'kg': 'كغ',
   'trackerTitle': 'المتابعة',
   'hawlTitle': 'تاريخ زكاتك',
-  'hawlSub': 'اختر اليوم الذي بلغ فيه مالك النصاب أول مرة، أو أي تاريخ سنوي تحدده.',
+  'hawlSub':
+      'اختر اليوم الذي بلغ فيه مالك النصاب أول مرة، أو أي تاريخ سنوي تحدده.',
   'setDate': 'حدد التاريخ',
   'changeDate': 'غيّر التاريخ',
   'daysLeft': 'باقٍ {n} يومًا على تاريخ زكاتك',
@@ -391,8 +421,7 @@ const Map<String, String> arStrings = {
   'textSize': 'حجم الخط',
   'calcOptions': 'الحساب',
   'countJewelry': 'احسب الحلي التي ألبسها',
-  'countJewelrySub':
-      'الحنفية يوجبون الزكاة فيه. والمالكية والشافعية والحنابلة في الغالب لا يوجبونها. اسأل عالمًا إن شككت.',
+  'countJewelrySub': 'الحنفية يوجبون الزكاة فيه. والمالكية والشافعية والحنابلة في الغالب لا يوجبونها. اسأل عالمًا إن شككت.',
   'rateApp': 'قيّم التطبيق',
   'shareApp': 'شارك التطبيق',
   'moreApps': 'المزيد من تطبيقات RoidNet',
@@ -405,29 +434,62 @@ const Map<String, String> arStrings = {
   'shareAppText': 'حاسبة الزكاة: {url}',
   'learnTitle': 'دليل الزكاة',
   'learn1t': 'ما هي الزكاة',
-  'learn1b':
-      'الزكاة الركن الثالث من أركان الإسلام. هي واجب سنوي بإخراج 2.5% من صافي مدخراتك لمن يستحقها، إذا بلغ مالك النصاب وبقي عندك حولًا قمريًا كاملًا.',
+  'learn1b': 'الزكاة الركن الثالث من أركان الإسلام. هي واجب سنوي بإخراج 2.5% من صافي مدخراتك لمن يستحقها، إذا بلغ مالك النصاب وبقي عندك حولًا قمريًا كاملًا.',
   'learn2t': 'على من تجب',
-  'learn2b':
-      'على المسلم الذي يملك مالًا فاضلًا عن حاجاته الأساسية وديونه، وقد بلغ النصاب، ومضى عليه حول قمري كامل.',
+  'learn2b': 'على المسلم الذي يملك مالًا فاضلًا عن حاجاته الأساسية وديونه، وقد بلغ النصاب، ومضى عليه حول قمري كامل.',
   'learn3t': 'النصاب',
-  'learn3b':
-      'النصاب 87.48 غرام من الذهب أو 612.36 غرام من الفضة. يرى كثير من العلماء اليوم الأخذ بالفضة لأنها أحوط لحق الفقراء، ويأخذ آخرون بالذهب. يمكنك اختيار أحدهما في التطبيق.',
+  'learn3b': 'النصاب 87.48 غرام من الذهب أو 612.36 غرام من الفضة. يرى كثير من العلماء اليوم الأخذ بالفضة لأنها أحوط لحق الفقراء، ويأخذ آخرون بالذهب. يمكنك اختيار أحدهما في التطبيق.',
   'learn4t': 'ما الذي يُزكّى',
-  'learn4b':
-      'النقد والمدخرات البنكية، والذهب والفضة، وعروض التجارة، والأسهم والصناديق المقتناة للمتاجرة، والديون التي ترجو سدادها، والعملات الرقمية المقتناة للاستثمار (وللعلماء فيها خلاف).',
+  'learn4b': 'النقد والمدخرات البنكية، والذهب والفضة، وعروض التجارة، والأسهم والصناديق المقتناة للمتاجرة، والديون التي ترجو سدادها، والعملات الرقمية المقتناة للاستثمار (وللعلماء فيها خلاف).',
   'learn5t': 'ما لا يُزكّى',
-  'learn5b':
-      'بيتك الذي تسكنه، وسيارتك للاستعمال الشخصي، والملابس والأثاث وأدوات عملك. أما الحلي المستعملة فيزكيها الحنفية ولا يزكيها أكثر المذاهب الأخرى. وفي التطبيق تختار ما تأخذ به.',
+  'learn5b': 'بيتك الذي تسكنه، وسيارتك للاستعمال الشخصي، والملابس والأثاث وأدوات عملك. أما الحلي المستعملة فيزكيها الحنفية ولا يزكيها أكثر المذاهب الأخرى. وفي التطبيق تختار ما تأخذ به.',
   'learn6t': 'الديون',
-  'learn6b':
-      'الديون الحالّة والفواتير الواجبة تُخصم من مالك. وفي الديون الطويلة يخصم كثير من العلماء الأقساط المستحقة خلال السنة فقط. أدخل ما ينطبق عليك.',
+  'learn6b': 'الديون الحالّة والفواتير الواجبة تُخصم من مالك. وفي الديون الطويلة يخصم كثير من العلماء الأقساط المستحقة خلال السنة فقط. أدخل ما ينطبق عليك.',
   'learn7t': 'من يستحق الزكاة',
-  'learn7b':
-      'ثمانية أصناف في القرآن (التوبة: 60): الفقراء والمساكين والعاملون عليها والمؤلفة قلوبهم وفي الرقاب والغارمون وفي سبيل الله وابن السبيل. ولا يدفع المزكّي زكاته لوالديه ولا لأولاده ولا لزوجته.',
+  'learn7b': 'ثمانية أصناف في القرآن (التوبة: 60): الفقراء والمساكين والعاملون عليها والمؤلفة قلوبهم وفي الرقاب والغارمون وفي سبيل الله وابن السبيل. ولا يدفع المزكّي زكاته لوالديه ولا لأولاده ولا لزوجته.',
   'learn8t': 'كيف ومتى',
-  'learn8b':
-      'انوِ الزكاة ثم أخرجها في تاريخ زكاتك، أو قبله إن شئت. أعطها لمن يستحقها مباشرة أو عبر جهة موثوقة.',
-  'learnDisclaimer':
-      'تختلف آراء المذاهب. هذا الدليل معلومات عامة وليس فتوى.',
+  'learn8b': 'انوِ الزكاة ثم أخرجها في تاريخ زكاتك، أو قبله إن شئت. أعطها لمن يستحقها مباشرة أو عبر جهة موثوقة.',
+  'learnDisclaimer': 'تختلف آراء المذاهب. هذا الدليل معلومات عامة وليس فتوى.',
+  'remTitle': 'تذكير بتاريخ الزكاة',
+  'remBodyWeek': 'يحل تاريخ زكاتك بعد 7 أيام. راجع مالك وخطط لإخراجها.',
+  'remBodyDay': 'اليوم تاريخ زكاتك. احسب زكاتك وأخرجها.',
+  'remSwitch': 'ذكّرني قبل تاريخ زكاتي',
+  'remSwitchSub': 'إشعار قبل 7 أيام وفي اليوم نفسه. يبقى على هاتفك.',
+  'remNeedDate': 'حدد تاريخ زكاتك في المتابعة أولًا.',
+  'remDenied': 'الإشعارات متوقفة لهذا التطبيق. فعّلها من إعدادات النظام.',
+  'remOn': 'التذكير مفعّل',
+  'hijriToday': 'اليوم (هجري، تقريبي)',
+  'ramadanIn': 'باقي {n} يومًا على رمضان',
+  'ramadanToday': 'يبدأ رمضان اليوم',
+  'zakatHijri': 'هجري: {d}',
+  'distTitle': 'من يستحق الزكاة',
+  'distSub': 'الأصناف الثمانية',
+  'distIntro': 'ذكر القرآن ثمانية أصناف تُصرف لهم الزكاة (التوبة 9:60).',
+  'd1t': 'الفقراء',
+  'd1b': 'من لا دخل لهم أو دخلهم أقل من حاجتهم.',
+  'd2t': 'المساكين',
+  'd2b': 'من يكسبون شيئًا لا يكفي حاجاتهم الأساسية.',
+  'd3t': 'العاملون عليها',
+  'd3b': 'من يجمعون الزكاة ويحفظونها ويوزعونها لجهة موثوقة.',
+  'd4t': 'المؤلفة قلوبهم',
+  'd4b': 'من يُراد تأليف قلوبهم، مثل حديثي الإسلام المحتاجين للدعم.',
+  'd5t': 'في الرقاب',
+  'd5b': 'المساعدة في تحرير من هم في الرق أو العمل القسري.',
+  'd6t': 'الغارمون',
+  'd6b': 'من عجزوا عن سداد دين مباح، أو تحملوا دينًا لإصلاح ذات البين.',
+  'd7t': 'في سبيل الله',
+  'd7b': 'ما يقوم به أهل العلم في بلدك من أعمال في سبيل الله.',
+  'd8t': 'ابن السبيل',
+  'd8b': 'مسافر انقطع عن ماله، ولو كان غنيًا في بلده.',
+  'distNote': 'لا تُعطى لوالديك وأجدادك ولأولادك وأحفادك ولا لزوجك. أعطها لثقة أو جهة موثوقة، واسأل عالمًا عن حالتك.',
+  'schoolTitle': 'المذهب',
+  'schoolSub': 'اختر مذهبًا لضبط حكم الحلي. يمكنك تعديله أدناه.',
+  'schoolHanafi': 'حنفي',
+  'schoolShafii': 'شافعي',
+  'schoolMaliki': 'مالكي',
+  'schoolHanbali': 'حنبلي',
+  'schoolHanafiSub': 'يُحتسب الحلي ولو كان للزينة.',
+  'schoolOtherSub': 'لا يُحتسب الحلي المستعمل للزينة.',
+  'shareImage': 'شارك كصورة',
+  'shareImageSub': 'بطاقة صورة',
 };

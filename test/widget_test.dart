@@ -6,14 +6,17 @@ import 'package:zakat_calculator/app.dart';
 import 'package:zakat_calculator/core/store/app_store.dart';
 
 void main() {
-  testWidgets('first run goes from splash to setup, then to the calculator',
-      (tester) async {
+  testWidgets('first run goes from splash to setup, then to the calculator', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [prefsProvider.overrideWithValue(prefs)],
-      child: const ZakatApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [prefsProvider.overrideWithValue(prefs)],
+        child: const ZakatApp(),
+      ),
+    );
     await tester.pump();
     expect(find.text('Zakat Calculator'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
@@ -31,15 +34,19 @@ void main() {
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({'onboarded': true});
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [prefsProvider.overrideWithValue(prefs)],
-      child: const ZakatApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [prefsProvider.overrideWithValue(prefs)],
+        child: const ZakatApp(),
+      ),
+    );
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Silver price'), '1');
     await tester.enterText(
-        find.widgetWithText(TextField, 'Cash on hand'), '10000');
+      find.widgetWithText(TextField, 'Cash on hand'),
+      '10000',
+    );
     await tester.pump();
     expect(find.text('250.00 USD'), findsWidgets);
     expect(find.text('Above nisab, zakat is due'), findsOneWidget);

@@ -27,7 +27,9 @@ void main() {
 
     test('exactly at nisab is due', () {
       final input = ZakatInput(
-          amounts: {'cash': silverNisabGrams * 2}, silverPrice: 2);
+        amounts: {'cash': silverNisabGrams * 2},
+        silverPrice: 2,
+      );
       expect(calculateZakat(input).nisabReached, isTrue);
     });
 
@@ -73,7 +75,9 @@ void main() {
 
     test('debts larger than assets never go negative', () {
       const input = ZakatInput(
-          amounts: {'cash': 100, 'debts': 500}, silverPrice: 1);
+        amounts: {'cash': 100, 'debts': 500},
+        silverPrice: 1,
+      );
       expect(calculateZakat(input).net, 0);
     });
 
@@ -101,8 +105,10 @@ void main() {
     });
 
     test('crops: below nisab nothing, above uses the rate', () {
-      expect(zakatOnCrops(harvestKg: 600, rate: cropRateRain).nisabReached,
-          isFalse);
+      expect(
+        zakatOnCrops(harvestKg: 600, rate: cropRateRain).nisabReached,
+        isFalse,
+      );
       expect(zakatOnCrops(harvestKg: 1000, rate: cropRateRain).due, 100);
       expect(zakatOnCrops(harvestKg: 1000, rate: cropRateIrrigated).due, 50);
     });
@@ -111,8 +117,10 @@ void main() {
       expect(daysUntilHawl(DateTime(2020, 12, 1), DateTime(2026, 11, 27)), 4);
       expect(daysUntilHawl(DateTime(2020, 11, 27), DateTime(2026, 11, 27)), 0);
       expect(daysUntilHawl(DateTime(2020, 2, 29), DateTime(2026, 2, 27)), 1);
-      expect(nextHawlDate(DateTime(2026, 1, 7), DateTime(2026, 11, 27)),
-          DateTime(2027, 1, 7));
+      expect(
+        nextHawlDate(DateTime(2026, 1, 7), DateTime(2026, 11, 27)),
+        DateTime(2027, 1, 7),
+      );
     });
   });
 

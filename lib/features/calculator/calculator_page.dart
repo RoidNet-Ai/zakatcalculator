@@ -29,11 +29,13 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
         content: Text(ctx.t('clearConfirm')),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(ctx.t('cancel'))),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.t('cancel')),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(ctx.t('clear'))),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.t('clear')),
+          ),
         ],
       ),
     );
@@ -62,12 +64,12 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     final result = calculateZakat(input);
 
     Widget amount(String key, String label) => MoneyField(
-          key: ValueKey('f_${key}_$_gen'),
-          label: context.t(label),
-          initial: input.amount(key),
-          suffix: cur,
-          onChanged: (v) => store.setAmount(key, v),
-        );
+      key: ValueKey('f_${key}_$_gen'),
+      label: context.t(label),
+      initial: input.amount(key),
+      suffix: cur,
+      onChanged: (v) => store.setAmount(key, v),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -89,8 +91,10 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
             icon: Icons.sell_outlined,
             title: context.t('pricesTitle'),
             children: [
-              Text(context.t('pricesHint', {'cur': cur}),
-                  style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                context.t('pricesHint', {'cur': cur}),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
               MoneyField(
                 key: ValueKey('f_gp_$_gen'),
                 label: context.t('goldPrice'),
@@ -114,15 +118,17 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
                     avatar: const Icon(Icons.open_in_new, size: 16),
                     label: Text(context.t('lookupGold')),
                     onPressed: () => launchUrl(
-                        Uri.parse(AppConfig.goldPriceUrl),
-                        mode: LaunchMode.externalApplication),
+                      Uri.parse(AppConfig.goldPriceUrl),
+                      mode: LaunchMode.externalApplication,
+                    ),
                   ),
                   ActionChip(
                     avatar: const Icon(Icons.open_in_new, size: 16),
                     label: Text(context.t('lookupSilver')),
                     onPressed: () => launchUrl(
-                        Uri.parse(AppConfig.silverPriceUrl),
-                        mode: LaunchMode.externalApplication),
+                      Uri.parse(AppConfig.silverPriceUrl),
+                      mode: LaunchMode.externalApplication,
+                    ),
                   ),
                 ],
               ),
@@ -145,9 +151,12 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
             ),
             children: [
               if (input.goldItems.isEmpty)
-                Text(context.t('goldEmpty'),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                Text(
+                  context.t('goldEmpty'),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               for (var i = 0; i < input.goldItems.length; i++)
                 _GoldTile(
                   item: input.goldItems[i],
@@ -226,13 +235,20 @@ class _Summary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.t('liveDue'),
-              style: theme.textTheme.labelLarge
-                  ?.copyWith(color: AppColors.heroSub)),
+          Text(
+            context.t('liveDue'),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: AppColors.heroSub,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(money(result.due, currency),
-              style: theme.textTheme.headlineMedium?.copyWith(
-                  color: AppColors.goldSoft, fontWeight: FontWeight.w800)),
+          Text(
+            money(result.due, currency),
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: AppColors.goldSoft,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 12),
           StatusChip(text: status, good: good),
           const SizedBox(height: 14),
@@ -240,15 +256,17 @@ class _Summary extends StatelessWidget {
             children: [
               Expanded(
                 child: _Mini(
-                    label: context.t('netWealth'),
-                    value: money(result.net, currency)),
+                  label: context.t('netWealth'),
+                  value: money(result.net, currency),
+                ),
               ),
               Expanded(
                 child: _Mini(
-                    label: context.t('nisabLabel'),
-                    value: result.priceMissing
-                        ? '-'
-                        : money(result.nisab, currency)),
+                  label: context.t('nisabLabel'),
+                  value: result.priceMissing
+                      ? '-'
+                      : money(result.nisab, currency),
+                ),
               ),
             ],
           ),
@@ -269,11 +287,17 @@ class _Mini extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.heroSub)),
-        Text(value,
-            style: theme.textTheme.titleSmall?.copyWith(
-                color: AppColors.heroText, fontWeight: FontWeight.w700)),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.heroSub),
+        ),
+        Text(
+          value,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: AppColors.heroText,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ],
     );
   }
@@ -302,22 +326,27 @@ class _GoldTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    context.t('goldItemTitle', {
-                      'g': number(item.grams),
-                      'k': '${item.karat}',
-                    }),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                  context.t('goldItemTitle', {
+                    'g': number(item.grams),
+                    'k': '${item.karat}',
+                  }),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 Text(
-                    context.t(item.personalUse
-                        ? 'personalJewelry'
-                        : 'investmentGold'),
-                    style: theme.textTheme.bodySmall),
+                  context.t(
+                    item.personalUse ? 'personalJewelry' : 'investmentGold',
+                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ),
           IconButton(
-              onPressed: onDelete, icon: const Icon(Icons.delete_outline)),
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline),
+          ),
         ],
       ),
     );
@@ -352,7 +381,10 @@ class _GoldSheetState extends State<_GoldSheet> {
             onChanged: (v) => setState(() => _grams = v),
           ),
           const SizedBox(height: 14),
-          Text(context.t('karat'), style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            context.t('karat'),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -378,13 +410,14 @@ class _GoldSheetState extends State<_GoldSheet> {
             onPressed: () {
               if (_grams <= 0) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.t('invalidAmount'))));
+                  SnackBar(content: Text(context.t('invalidAmount'))),
+                );
                 return;
               }
               Navigator.pop(
-                  context,
-                  GoldItem(
-                      grams: _grams, karat: _karat, personalUse: _personal));
+                context,
+                GoldItem(grams: _grams, karat: _karat, personalUse: _personal),
+              );
             },
             child: Text(context.t('add')),
           ),

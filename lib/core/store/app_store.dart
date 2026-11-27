@@ -15,14 +15,17 @@ class Payment {
   final DateTime date;
   final String note;
 
-  Map<String, dynamic> toJson() =>
-      {'amount': amount, 'date': date.toIso8601String(), 'note': note};
+  Map<String, dynamic> toJson() => {
+    'amount': amount,
+    'date': date.toIso8601String(),
+    'note': note,
+  };
 
   factory Payment.fromJson(Map<String, dynamic> j) => Payment(
-        amount: (j['amount'] as num).toDouble(),
-        date: DateTime.parse(j['date'] as String),
-        note: j['note'] as String? ?? '',
-      );
+    amount: (j['amount'] as num).toDouble(),
+    date: DateTime.parse(j['date'] as String),
+    note: j['note'] as String? ?? '',
+  );
 }
 
 class SavedCalc {
@@ -40,20 +43,20 @@ class SavedCalc {
   final double due;
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'currency': currency,
-        'net': net,
-        'nisab': nisab,
-        'due': due,
-      };
+    'date': date.toIso8601String(),
+    'currency': currency,
+    'net': net,
+    'nisab': nisab,
+    'due': due,
+  };
 
   factory SavedCalc.fromJson(Map<String, dynamic> j) => SavedCalc(
-        date: DateTime.parse(j['date'] as String),
-        currency: j['currency'] as String,
-        net: (j['net'] as num).toDouble(),
-        nisab: (j['nisab'] as num).toDouble(),
-        due: (j['due'] as num).toDouble(),
-      );
+    date: DateTime.parse(j['date'] as String),
+    currency: j['currency'] as String,
+    net: (j['net'] as num).toDouble(),
+    nisab: (j['nisab'] as num).toDouble(),
+    due: (j['due'] as num).toDouble(),
+  );
 }
 
 class AppState {
@@ -67,6 +70,7 @@ class AppState {
     this.hawlStart,
     this.payments = const [],
     this.history = const [],
+    this.reminders = false,
   });
 
   final bool onboarded;
@@ -78,6 +82,7 @@ class AppState {
   final DateTime? hawlStart;
   final List<Payment> payments;
   final List<SavedCalc> history;
+  final bool reminders;
 
   double get totalPaid => payments.fold(0, (a, p) => a + p.amount);
 
@@ -91,22 +96,22 @@ class AppState {
     DateTime? hawlStart,
     List<Payment>? payments,
     List<SavedCalc>? history,
-  }) =>
-      AppState(
-        onboarded: onboarded ?? this.onboarded,
-        langCode: langCode ?? this.langCode,
-        themeCode: themeCode ?? this.themeCode,
-        textScale: textScale ?? this.textScale,
-        currency: currency ?? this.currency,
-        input: input ?? this.input,
-        hawlStart: hawlStart ?? this.hawlStart,
-        payments: payments ?? this.payments,
-        history: history ?? this.history,
-      );
+    bool? reminders,
+  }) => AppState(
+    onboarded: onboarded ?? this.onboarded,
+    langCode: langCode ?? this.langCode,
+    themeCode: themeCode ?? this.themeCode,
+    textScale: textScale ?? this.textScale,
+    currency: currency ?? this.currency,
+    input: input ?? this.input,
+    hawlStart: hawlStart ?? this.hawlStart,
+    payments: payments ?? this.payments,
+    history: history ?? this.history,
+    reminders: reminders ?? this.reminders,
+  );
 }
 
-final appProvider =
-    NotifierProvider<AppStore, AppState>(AppStore.new);
+final appProvider = NotifierProvider<AppStore, AppState>(AppStore.new);
 
 class AppStore extends Notifier<AppState> {
   late SharedPreferences _prefs;
@@ -148,6 +153,7 @@ class AppStore extends Notifier<AppState> {
       hawlStart: hawl == null ? null : DateTime.tryParse(hawl),
       payments: list('payments', Payment.fromJson),
       history: list('history', SavedCalc.fromJson),
+      reminders: _prefs.getBool('reminders') ?? false,
     );
   }
 
@@ -189,30 +195,37 @@ class AppStore extends Notifier<AppState> {
   }
 
   void setAmount(String key, double v) => updateInput((i) {
-        final m = Map<String, double>.from(i.amounts);
-        if (v <= 0) {
-          m.remove(key);
-        } else {
-          m[key] = v;
-        }
-        return i.copyWith(amounts: m);
-      });
+    final m = Map<String, double>.from(i.amounts);
+    if (v <= 0) {
+      m.remove(key);
+    } else {
+      m[key] = v;
+    }
+    return i.copyWith(amounts: m);
+  });
 
   void addGold(GoldItem item) =>
       updateInput((i) => i.copyWith(goldItems: [...i.goldItems, item]));
 
   void removeGold(int index) => updateInput((i) {
-        final l = [...i.goldItems]..removeAt(index);
-        return i.copyWith(goldItems: l);
-      });
+    final l = [...i.goldItems]..removeAt(index);
+    return i.copyWith(goldItems: l);
+  });
 
   /// Clears typed amounts and gold items; keeps prices and options.
-  void clearAmounts() => updateInput((i) => ZakatInput(
-        goldPrice: i.goldPrice,
-        silverPrice: i.silverPrice,
-        basis: i.basis,
-        countPersonalJewelry: i.countPersonalJewelry,
-      ));
+  void clearAmounts() => updateInput(
+    (i) => ZakatInput(
+      goldPrice: i.goldPrice,
+      silverPrice: i.silverPrice,
+      basis: i.basis,
+      countPersonalJewelry: i.countPersonalJewelry,
+    ),
+  );
+
+  void setReminders(bool v) {
+    _set(state.copyWith(reminders: v));
+    _prefs.setBool('reminders', v);
+  }
 
   void setHawl(DateTime d) {
     _set(state.copyWith(hawlStart: d));
@@ -232,7 +245,9 @@ class AppStore extends Notifier<AppState> {
   }
 
   void _savePayments() => _prefs.setStringList(
-      'payments', state.payments.map((e) => jsonEncode(e.toJson())).toList());
+    'payments',
+    state.payments.map((e) => jsonEncode(e.toJson())).toList(),
+  );
 
   void addHistory(SavedCalc c) {
     _set(state.copyWith(history: [c, ...state.history]));
@@ -246,5 +261,7 @@ class AppStore extends Notifier<AppState> {
   }
 
   void _saveHistory() => _prefs.setStringList(
-      'history', state.history.map((e) => jsonEncode(e.toJson())).toList());
+    'history',
+    state.history.map((e) => jsonEncode(e.toJson())).toList(),
+  );
 }

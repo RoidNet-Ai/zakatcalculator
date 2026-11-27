@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +15,20 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets.dart';
 import '../../core/zakat/zakat_engine.dart';
 
+final _cardKey = GlobalKey();
+
+Future<void> _shareImage(BuildContext context) async {
+  final ro = _cardKey.currentContext?.findRenderObject();
+  if (ro is! RenderRepaintBoundary) return;
+  final img = await ro.toImage(pixelRatio: 3);
+  final data = await img.toByteData(format: ui.ImageByteFormat.png);
+  if (data == null) return;
+  final dir = await Directory.systemTemp.createTemp('zakat');
+  final f = File('${dir.path}/zakat-summary.png')
+    ..writeAsBytesSync(data.buffer.asUint8List());
+  await SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));
+}
+
 class ResultPage extends ConsumerWidget {
   const ResultPage({super.key});
 
@@ -21,55 +39,85 @@ class ResultPage extends ConsumerWidget {
     final cur = app.currency;
     final r = calculateZakat(app.input);
     final basisName = context.t(
-        app.input.basis == NisabBasis.gold ? 'basisGoldShort' : 'basisSilverShort');
+      app.input.basis == NisabBasis.gold
+          ? 'basisGoldShort'
+          : 'basisSilverShort',
+    );
 
     final parts = r.parts.entries.where((e) => e.value > 0).toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
     Widget row(String label, String value, {bool bold = false}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            children: [
-              Expanded(
-                  child: Text(label,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: bold ? FontWeight.w800 : null))),
-              Text(value,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
-            ],
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: bold ? FontWeight.w800 : null,
+              ),
+            ),
           ),
-        );
+          Text(
+            value,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(context.t('resultTitle'))),
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         children: [
-          HeroCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                    context.t(r.nisabReached ? 'zakatDue' : 'notDueTitle'),
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: AppColors.heroSub)),
-                const SizedBox(height: 6),
-                Text(money(r.due, cur),
-                    style: theme.textTheme.headlineLarge?.copyWith(
+          RepaintBoundary(
+            key: _cardKey,
+            child: Container(
+              color: theme.scaffoldBackgroundColor,
+              padding: const EdgeInsets.all(12),
+              child: HeroCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.t(r.nisabReached ? 'zakatDue' : 'notDueTitle'),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: AppColors.heroSub,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      money(r.due, cur),
+                      style: theme.textTheme.headlineLarge?.copyWith(
                         color: AppColors.goldSoft,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                Text(
-                  r.priceMissing
-                      ? context.t('priceMissingBody', {'basis': basisName})
-                      : r.nisabReached
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      r.priceMissing
+                          ? context.t('priceMissingBody', {'basis': basisName})
+                          : r.nisabReached
                           ? context.t('resultNote')
                           : context.t('notDueBody'),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.heroSub),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.heroSub,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      AppConfig.appNameEn,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: AppColors.goldSoft,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -83,8 +131,9 @@ class ResultPage extends ConsumerWidget {
                   const Divider(),
                   row(context.t('netZakatable'), money(r.net, cur), bold: true),
                   row(
-                      context.t('nisabBasisValue', {'basis': basisName}),
-                      r.priceMissing ? '-' : money(r.nisab, cur)),
+                    context.t('nisabBasisValue', {'basis': basisName}),
+                    r.priceMissing ? '-' : money(r.nisab, cur),
+                  ),
                 ],
               ),
             ),
@@ -108,42 +157,54 @@ class ResultPage extends ConsumerWidget {
           if (r.exemptJewelryGrams > 0) ...[
             const SizedBox(height: 12),
             Text(
-                context.t('exemptJewelry',
-                    {'g': number(r.exemptJewelryGrams)}),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              context.t('exemptJewelry', {'g': number(r.exemptJewelryGrams)}),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
           const SizedBox(height: 18),
           FilledButton.icon(
             onPressed: () {
-              ref.read(appProvider.notifier).addHistory(SavedCalc(
-                    date: DateTime.now(),
-                    currency: cur,
-                    net: r.net,
-                    nisab: r.nisab,
-                    due: r.due,
-                  ));
+              ref
+                  .read(appProvider.notifier)
+                  .addHistory(
+                    SavedCalc(
+                      date: DateTime.now(),
+                      currency: cur,
+                      net: r.net,
+                      nisab: r.nisab,
+                      due: r.due,
+                    ),
+                  );
               ScaffoldMessenger.of(context)
                 ..clearSnackBars()
-                ..showSnackBar(
-                    SnackBar(content: Text(context.t('savedCalc'))));
+                ..showSnackBar(SnackBar(content: Text(context.t('savedCalc'))));
             },
             icon: const Icon(Icons.bookmark_add_outlined),
             label: Text(context.t('saveCalc')),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => _shareImage(context),
+            icon: const Icon(Icons.image_outlined),
+            label: Text(context.t('shareImage')),
           ),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => SharePlus.instance.share(ShareParams(
-                    text: context.t('shareText', {
-                      'net': money(r.net, cur),
-                      'nisab': r.priceMissing ? '-' : money(r.nisab, cur),
-                      'due': money(r.due, cur),
-                      'app': AppConfig.appNameEn,
-                    }),
-                  )),
+                  onPressed: () => SharePlus.instance.share(
+                    ShareParams(
+                      text: context.t('shareText', {
+                        'net': money(r.net, cur),
+                        'nisab': r.priceMissing ? '-' : money(r.nisab, cur),
+                        'due': money(r.due, cur),
+                        'app': AppConfig.appNameEn,
+                      }),
+                    ),
+                  ),
                   icon: const Icon(Icons.share_outlined),
                   label: Text(context.t('shareResult')),
                 ),
@@ -186,9 +247,12 @@ class _BreakdownBar extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
-            Text(money(value, currency),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              money(value, currency),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 6),

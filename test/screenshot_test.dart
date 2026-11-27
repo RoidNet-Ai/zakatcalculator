@@ -22,7 +22,8 @@ import 'package:zakat_calculator/core/store/app_store.dart';
 /// Output lands in test/goldens/ (excluded from CI).
 
 Future<void> _loadIcons() async {
-  final icons = await File('test/fonts/MaterialIcons-Regular.otf').readAsBytes();
+  final icons = await File('test/fonts/MaterialIcons-Regular.otf')
+      .readAsBytes();
   final loader = FontLoader('MaterialIcons')
     ..addFont(Future.value(ByteData.sublistView(icons)));
   await loader.load();
@@ -60,7 +61,10 @@ Map<String, Object> _seed({required bool ar}) {
     'currency': ar ? 'SAR' : 'USD',
     'themeCode': 'light',
     'input': jsonEncode(input),
-    'hawlStart': now.add(const Duration(days: 41)).subtract(const Duration(days: 365)).toIso8601String(),
+    'hawlStart': now
+        .add(const Duration(days: 41))
+        .subtract(const Duration(days: 365))
+        .toIso8601String(),
     'payments': [
       jsonEncode({
         'amount': ar ? 1500.0 : 400.0,
@@ -91,10 +95,12 @@ Future<void> _pump(WidgetTester tester, {required bool ar}) async {
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues(_seed(ar: ar));
   final prefs = await SharedPreferences.getInstance();
-  await tester.pumpWidget(ProviderScope(
-    overrides: [prefsProvider.overrideWithValue(prefs)],
-    child: const ZakatApp(),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+      child: const ZakatApp(),
+    ),
+  );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 1800));
   await _settle(tester);
@@ -118,8 +124,9 @@ Future<void> _shot(WidgetTester tester, String path, String name) async {
 }
 
 Future<void> _save(WidgetTester tester, String name) async {
-  final ro = tester.renderObject(find.byType(RepaintBoundary).first)
-      as RenderRepaintBoundary;
+  final ro = tester.renderObject(
+    find.byType(RepaintBoundary).first,
+  ) as RenderRepaintBoundary;
   await tester.runAsync(() async {
     final img = await ro.toImage(pixelRatio: 3.0);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
@@ -131,6 +138,17 @@ Future<void> _save(WidgetTester tester, String name) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadIcons);
+  setUpAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            const MethodChannel('dev.fluttercommunity.plus/package_info'),
+            (call) async => <String, dynamic>{
+                  'appName': 'Zakat Calculator',
+                  'packageName': 'com.roidnet.zakatcalculator',
+                  'version': '1.0.0',
+                  'buildNumber': '1',
+                });
+  });
 
   for (final ar in [false, true]) {
     final l = ar ? 'ar' : 'en';
@@ -140,6 +158,8 @@ void main() {
       await _shot(tester, '/result', '${l}_result');
       await _shot(tester, '/tracker', '${l}_tracker');
       await _shot(tester, '/tools', '${l}_tools');
+      await _shot(tester, '/distribution', '${l}_dist');
+      await _shot(tester, '/settings', '${l}_settings');
       _go(tester, '/learn');
       await _settle(tester);
       final m = ar ? arStrings : enStrings;

@@ -18,17 +18,16 @@ class OnboardingPage extends ConsumerWidget {
     final store = ref.read(appProvider.notifier);
 
     Widget basisTile(NisabBasis b, String title, String sub) => Card(
-          child: RadioListTile<NisabBasis>(
-            value: b,
-            // ignore: deprecated_member_use
-            groupValue: basis,
-            // ignore: deprecated_member_use
-            onChanged: (v) => store.updateInput((i) => i.copyWith(basis: v)),
-            title: Text(title,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(sub),
-          ),
-        );
+      child: RadioListTile<NisabBasis>(
+        value: b,
+        // ignore: deprecated_member_use
+        groupValue: basis,
+        // ignore: deprecated_member_use
+        onChanged: (v) => store.updateInput((i) => i.copyWith(basis: v)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(sub),
+      ),
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -43,20 +42,31 @@ class OnboardingPage extends ConsumerWidget {
                 color: AppColors.seed,
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: const Icon(Icons.nightlight_round,
-                  color: AppColors.goldSoft, size: 40),
+              child: const Icon(
+                Icons.nightlight_round,
+                color: AppColors.goldSoft,
+                size: 40,
+              ),
             ),
             const SizedBox(height: 20),
-            Text(context.t('welcomeTitle'),
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              context.t('welcomeTitle'),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(context.t('welcomeBody'),
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              context.t('welcomeBody'),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 24),
-            Text(context.t('chooseLanguage'),
-                style: theme.textTheme.titleSmall),
+            Text(
+              context.t('chooseLanguage'),
+              style: theme.textTheme.titleSmall,
+            ),
             const SizedBox(height: 8),
             const LanguagePicker(),
             const SizedBox(height: 20),
@@ -64,15 +74,24 @@ class OnboardingPage extends ConsumerWidget {
             const SizedBox(height: 20),
             Text(context.t('nisabBasis'), style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
-            basisTile(NisabBasis.silver, context.t('basisSilver'),
-                context.t('basisSilverSub')),
+            basisTile(
+              NisabBasis.silver,
+              context.t('basisSilver'),
+              context.t('basisSilverSub'),
+            ),
             const SizedBox(height: 8),
-            basisTile(NisabBasis.gold, context.t('basisGold'),
-                context.t('basisGoldSub')),
+            basisTile(
+              NisabBasis.gold,
+              context.t('basisGold'),
+              context.t('basisGoldSub'),
+            ),
             const SizedBox(height: 16),
-            Text(context.t('disclaimer'),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              context.t('disclaimer'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () {
