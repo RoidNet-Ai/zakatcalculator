@@ -45,6 +45,10 @@ def find(kind, key, val):
     return None
 
 os.makedirs("out", exist_ok=True)
+sa = call("GET", f"{B}/projects/{proj}:searchApps?pageSize=100&showDeleted=true")
+print("searchApps:", [(x.get("platform"), x.get("packageName") or x.get("bundleId"), x.get("state"), x.get("appId")) for x in sa.get("apps", [])])
+pr = call("GET", f"{B}/projects/{proj}")
+print("project:", pr.get("projectId"), pr.get("state"))
 a = find("androidApps", "packageName", PKG)
 if not a:
     op = wait(call("POST", f"{B}/projects/{proj}/androidApps",
