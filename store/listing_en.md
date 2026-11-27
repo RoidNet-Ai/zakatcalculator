@@ -1,20 +1,21 @@
 # Google Play Listing - Zakat Calculator (EN)
 # Package: com.roidnet.zakatcalculator | Repo: RoidNet-Ai/zakat-calculator
+# Keyword source: keywords.roidnet.com (Google Ads volumes, Nov 27 2026; see keywords.md)
 
 == 1. App Title (30/30) ==
 Zakat Calculator: Nisab & Gold
 
-== 2. Short Description (80/80) ==
-Zakat calculator for cash, gold, silver and savings. Nisab and 2.5% done for you
+== 2. Short Description (77/80) ==
+Islamic zakat calculator for cash, gold, silver and savings. Nisab, 2.5% done
 
-== 3. Full Description (3082/4000) ==
+== 3. Full Description (3246/4000) ==
 🌙 Zakat Calculator: Nisab & Gold - work out your zakat in minutes
 
-Zakat Calculator is a simple zakat calculator for your cash, bank savings, gold, silver, shares and business stock. Enter what you own, add your debts, and the zakat calculator checks the nisab and shows the 2.5% zakat due. Use it every year, in English or Arabic, with your own currency.
+Zakat Calculator is a simple Islamic zakat calculator, a Muslim zakat calculator for your cash, bank savings, gold, silver, shares and business stock. Enter what you own, add your debts, and the zakat calculator checks the nisab and shows the 2.5% zakat due. Use it every year, in English or Arabic, with your own currency.
 
 ✅ Zakat calculator for cash, bank savings, gold, silver and investments
 ✅ Nisab checked for you, using silver (612.36 g) or gold (87.48 g)
-✅ Gold calculator by karat: 24k, 22k, 21k, 18k and 14k
+✅ Zakat on gold calculator by karat: 24k, 22k, 21k, 18k and 14k, with zakat on jewellery as an option
 ✅ Debts and bills taken off before your zakat is worked out
 ✅ English and Arabic with full right-to-left support
 
@@ -26,6 +27,7 @@ Your zakat is more than the cash in your wallet. This zakat calculator has a pla
 ✅ Full breakdown of your zakatable wealth, with bars that show each part
 ✅ 24 currencies, including USD, SAR, AED, EGP, KWD, QAR, TRY, GBP and EUR
 ✅ Share a clean summary of your zakat with family or your accountant
+✅ Zakat percentage (2.5%) and zakat al mal worked out for you
 
 🥇 Nisab and gold: you choose the standard
 
@@ -47,7 +49,7 @@ Set your zakat date and see how many days are left. Save each calculation, and r
 
 🌾 More than a zakat calculator
 
-✅ Zakat al-Fitr calculator for your whole household
+✅ Fitr zakat calculator for your whole household, ready for Eid al Fitr
 ✅ Crops and harvest zakat: 10%, 5% or 7.5% by how the land was watered
 ✅ A short zakat guide: who pays, what counts, who receives, and how to give
 

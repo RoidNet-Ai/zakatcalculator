@@ -3,7 +3,15 @@ name: CI (analyze, test, debug-signed build)
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'store/**'
+      - 'test/goldens/**'
+      - '**.md'
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
