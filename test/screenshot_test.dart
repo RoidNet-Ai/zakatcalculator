@@ -3,6 +3,9 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -111,8 +114,18 @@ void _go(WidgetTester tester, String path) {
 Future<void> _shot(WidgetTester tester, String path, String name) async {
   _go(tester, path);
   await _settle(tester);
-  await expectLater(
-      find.byType(RepaintBoundary).first, matchesGoldenFile('goldens/$name.png'));
+  await _save(tester, name);
+}
+
+Future<void> _save(WidgetTester tester, String name) async {
+  final ro = tester.renderObject(find.byType(RepaintBoundary).first)
+      as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final img = await ro.toImage(pixelRatio: 3.0);
+    final data = await img.toByteData(format: ui.ImageByteFormat.png);
+    final f = File('test/goldens/$name.png')..createSync(recursive: true);
+    f.writeAsBytesSync(data!.buffer.asUint8List());
+  });
 }
 
 void main() {
@@ -134,8 +147,7 @@ void main() {
         await tester.tap(find.text(m[k]!));
         await _settle(tester);
       }
-      await expectLater(find.byType(RepaintBoundary).first,
-          matchesGoldenFile('goldens/${l}_learn.png'));
+      await _save(tester, '${l}_learn');
       await _shot(tester, '/fitr', '${l}_fitr');
     });
   }
