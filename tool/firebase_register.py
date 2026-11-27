@@ -31,9 +31,13 @@ def wait(op):
     print("operation timed out"); sys.exit(1)
 
 def find(kind, key, val):
-    for a in call("GET", f"{B}/projects/{proj}/{kind}?pageSize=100").get(kind, []):
-        if a.get(key) == val:
-            return a
+    for _ in range(12):
+        d = call("GET", f"{B}/projects/{proj}/{kind}?pageSize=100")
+        for a in d.get(kind, []):
+            if a.get(key) == val:
+                return a
+        print("list", kind, "count", len(d.get(kind, [])), "(retry)")
+        time.sleep(5)
     return None
 
 os.makedirs("out", exist_ok=True)
