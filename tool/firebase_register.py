@@ -31,10 +31,14 @@ def wait(op):
     print("operation timed out"); sys.exit(1)
 
 def find(kind, key, val):
-    for _ in range(12):
-        d = call("GET", f"{B}/projects/{proj}/{kind}?pageSize=100")
+    for _ in range(2):
+        d = call("GET", f"{B}/projects/{proj}/{kind}?pageSize=100&showDeleted=true")
         for a in d.get(kind, []):
             if a.get(key) == val:
+                print("found", kind, a.get("state"), a.get("appId"))
+                if a.get("state") == "DELETED":
+                    wait(call("POST", f"{B}/{a['name']}:undelete", json={"etag": a.get("etag", "")}))
+                    a = call("GET", f"{B}/{a['name']}")
                 return a
         print("list", kind, "count", len(d.get(kind, [])), "(retry)")
         time.sleep(5)
