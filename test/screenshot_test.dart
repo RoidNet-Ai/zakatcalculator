@@ -159,7 +159,11 @@ void main() {
       await _shot(tester, '/tracker', '${l}_tracker');
       await _shot(tester, '/tools', '${l}_tools');
       await _shot(tester, '/distribution', '${l}_dist');
-      await _shot(tester, '/settings', '${l}_settings');
+      _go(tester, '/settings');
+      await _settle(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+      await _settle(tester);
+      await _save(tester, '${l}_settings');
       _go(tester, '/learn');
       await _settle(tester);
       final m = ar ? arStrings : enStrings;
@@ -168,7 +172,26 @@ void main() {
         await _settle(tester);
       }
       await _save(tester, '${l}_learn');
-      await _shot(tester, '/fitr', '${l}_fitr');
+      _go(tester, '/home');
+      await _settle(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -560));
+      await _settle(tester);
+      await _save(tester, '${l}_calc2');
+      _go(tester, '/fitr');
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).last, '2.5');
+      await _settle(tester);
+      await _save(tester, '${l}_fitr');
+      _go(tester, '/result');
+      await _settle(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -420));
+      await _settle(tester);
+      await _save(tester, '${l}_result2');
+      _go(tester, '/tracker');
+      await _settle(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -330));
+      await _settle(tester);
+      await _save(tester, '${l}_tracker2');
     });
   }
 }
