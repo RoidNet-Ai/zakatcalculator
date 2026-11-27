@@ -1,60 +1,52 @@
-Zakat Calculator: Nisab & Gold - work out your zakat in minutes
+Work out your zakat in minutes
 
-Zakat Calculator is a simple Islamic zakat calculator, a Muslim zakat calculator for your cash, bank savings, gold, silver, shares and business stock. Enter what you own, add your debts, and the zakat calculator checks the nisab and shows the 2.5% zakat due. Use it every year, in English or Arabic, with your own currency.
+Zakat Calculator checks your wealth against the nisab and shows the 2.5% you owe. Enter your cash, savings, gold, silver, shares and business stock, take off your debts, and watch the result update as you type. Choose your currency and your school of thought, and come back every year.
 
-- Zakat calculator for cash, bank savings, gold, silver and investments
-- Nisab checked for you, using silver (612.36 g) or gold (87.48 g)
-- Zakat on gold calculator by karat: 24k, 22k, 21k, 18k and 14k, with zakat on jewellery as an option
-- Debts and bills taken off before your zakat is worked out
-- English and Arabic with full right-to-left support
-
-A zakat calculator that covers all your wealth
-
-Your zakat is more than the cash in your wallet. This zakat calculator has a place for cash on hand, bank accounts, gold and silver, shares and funds, business stock, loans you expect back, and crypto held as an investment. Every number updates your zakat due live, so you see the result as you type.
-
-- Live zakat due and nisab status at the top of the screen
-- Full breakdown of your zakatable wealth, with bars that show each part
+- Cash, bank savings, gold, silver, shares, funds, trade goods and crypto held as an investment
+- Nisab by silver (612.36 g) or gold (87.48 g), your choice
+- Gold by karat: 24, 22, 21, 18 and 14
+- Debts and bills come off before zakat is worked out
 - 24 currencies, including USD, SAR, AED, EGP, KWD, QAR, TRY, GBP and EUR
-- Share a clean summary of your zakat with family or your accountant
-- Zakat percentage (2.5%) and zakat al mal worked out for you
 
-Nisab and gold: you choose the standard
+You set the prices and the rules
 
-The nisab is the minimum wealth that makes zakat due. Many scholars today follow silver, because it protects the right of the poor more. Others follow gold. This zakat calculator lets you pick either one, and shows both nisab values from the gold and silver prices you enter. Worn jewelry is handled too: count it or leave it out, to match the school of thought you follow.
+Many scholars follow the silver nisab today because it is safer for the poor. Others follow gold. The app shows both and lets you pick. Type in today's gold and silver price per gram, or fetch live prices when you are online. Worn jewelry can be counted or left out, to match your school: Hanafi, Shafii, Maliki or Hanbali.
 
-- Silver nisab or gold nisab, one tap in Settings
-- Your own gold and silver price per gram, nothing hidden
-- Personal jewelry counted or not, as you choose
-- Clear notes in plain words, not complicated terms
+- Zakat due and nisab status at the top of the screen
+- A clear breakdown of every part of your wealth
+- Short notes in plain words, no jargon
 
-Track your zakat date and payments
+Keep your zakat date and payments in order
 
-Set your zakat date and see how many days are left. Save each calculation, and record every payment you make with the date and who received it. The tracker shows what you owe, what you paid and what remains, so your zakat stays organized from one year to the next.
+Mark the day your year starts and see the days left, with Hijri dates beside the calendar. Save each calculation. Log every payment with the amount, date and who received it. You always see what you owe, what you gave and what is left.
 
-- Countdown to your yearly zakat date
-- Saved calculations with date and zakat due
-- Payment log with amount, date and notes
-- Remaining zakat shown at a glance
+- Countdown to your zakat date, with reminders
+- Saved calculations you can compare year to year
+- Payment log with notes
+- Share your result as an image or a PDF
 
-More than a zakat calculator
+More than one calculator
 
-- Fitr zakat calculator for your whole household, ready for Eid al Fitr
-- Crops and harvest zakat: 10%, 5% or 7.5% by how the land was watered
-- A short zakat guide: who pays, what counts, who receives, and how to give
+- Zakat al-fitr for the whole household
+- Business zakat: stock, cash, money owed to you and short-term bills
+- Crops and harvest: 10%, 5% or 7.5% depending on how the land was watered
+- A short guide: who pays, what counts, who can receive it and how to give
+- Links to well-known zakat charities for your currency
 
-Private by design
+Your language
 
-Your amounts stay on your phone. There is no account and no sign-up, and the zakat calculator works without an internet connection. The app shows ads served by Google AdMob, and you can manage your ad privacy choices in Settings.
+English, Arabic, Turkish, Urdu, Indonesian, French, Malay and Bengali, with full right-to-left layout for Arabic and Urdu.
+
+Pro, if you want it
+
+The calculator and the tools are open to everyone. A one-time Pro purchase turns off ads and adds saved history, reminders and PDF export. There is no subscription.
+
+Your numbers stay with you
+
+Your amounts are stored on your phone. There is no account. The calculator works offline, and only the optional live price lookup needs a connection. The app shows ads from Google AdMob, and you can change your ad privacy choices in Settings. It also sends anonymous usage and crash reports (Firebase) so bugs get fixed. Feedback is sent only when you press send.
 
 Good to know
 
-This zakat calculator is an aid, not a fatwa. Schools of thought differ on some points, such as jewelry, debts and crypto. For your own case, ask a trusted scholar.
+This app is an aid, not a fatwa. Schools of thought differ on jewelry, debts and crypto. For your own case, ask a scholar you trust.
 
-Zakat calculator for every kind of wealth
-
-Use this Islamic zakat calculator for zakat on gold, zakat on silver, zakat on cash and zakat on savings. Our Muslim zakat calculator applies the 2.5% zakat percentage and the nisab for you. The zakat calculator on gold converts 24k, 22k, 21k and 18k, so your zakat on jewellery and your zakat al mal are clear in one zakat calculator.
-
-- Zakat calculator for gold, silver, cash and debts
-- Fitr zakat for Eid al Fitr, plus zakat on crops
-
-For support and inquiries: info@roidnet.com
+Support: info@roidnet.com

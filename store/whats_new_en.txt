@@ -1,8 +1,6 @@
-🎉 Our First Release
-
-✅ Zakat calculator for cash, gold, silver and savings
-✅ Nisab by silver or gold, 2.5% zakat percentage
-✅ Fitr zakat and zakat on crops
-✅ Zakat tracker with your next zakat date
-✅ English and Arabic, works offline
-⭐ Enjoying the app? Your rating helps us grow!
+First release:
+- Zakat on cash, gold, silver, savings and business stock
+- Nisab by silver or gold, 2.5% worked out
+- Fitr zakat and zakat on crops
+- Zakat date reminders, Hijri dates and a payment log
+- Eight languages

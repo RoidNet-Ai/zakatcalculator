@@ -13,7 +13,7 @@ Zekat Hesaplama: Nisap & Altın, nakit, banka birikimi, altın, gümüş, hisse 
 - Zekat kimlere verilir: 8 sınıf için kısa rehber
 
 Gizlilik
-Tutarlarınız telefonunuzda kalır. Hesap açmanız gerekmez ve uygulama internet olmadan çalışır. Uygulama Google AdMob tarafından sunulan reklamlar gösterir; reklam gizliliği tercihlerinizi Ayarlar bölümünden yönetebilirsiniz.
+Tutarlarınız telefonunuzda kalır. Hesap açmanız gerekmez ve uygulama internet olmadan çalışır. Uygulama Google AdMob tarafından sunulan reklamlar gösterir; reklam gizliliği tercihlerinizi Ayarlar bölümünden yönetebilirsiniz. Hataları gidermek için anonim kullanım ve çökme raporları (Firebase) gönderilir. Geri bildirim yalnızca gönder tuşuna basınca iletilir.
 
 Bilmekte fayda var
 Bu uygulama bir yardımcıdır, fetva değildir. Mezhepler mücevher, borç ve kripto gibi konularda farklılaşabilir. Kendi durumunuz için güvendiğiniz bir âlime danışın.

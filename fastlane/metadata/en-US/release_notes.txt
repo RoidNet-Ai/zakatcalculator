@@ -4,4 +4,4 @@ Zakat calculator for cash, gold, silver and savings.
 - Zakat date reminders, Hijri dates and a payment tracker
 - Share your result as an image
 - Who can receive zakat, school-of-thought presets
-- English and Arabic, works offline
+- Eight languages, calculator works offline

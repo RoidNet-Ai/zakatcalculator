@@ -1,1 +1,1 @@
-Islamic zakat calculator for cash, gold, silver and savings. Nisab, 2.5% done
+Work out zakat on cash, gold, silver and savings. Nisab and 2.5% done for you

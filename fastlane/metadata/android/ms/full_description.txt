@@ -13,7 +13,7 @@ Ciri-ciri
 - Panduan ringkas 8 golongan penerima zakat
 
 Privasi
-Jumlah anda kekal dalam telefon. Tiada akaun diperlukan dan aplikasi berfungsi tanpa internet. Aplikasi memaparkan iklan melalui Google AdMob, dan anda boleh mengurus pilihan privasi iklan dalam Tetapan.
+Jumlah anda kekal dalam telefon. Tiada akaun diperlukan dan aplikasi berfungsi tanpa internet. Aplikasi memaparkan iklan melalui Google AdMob, dan anda boleh mengurus pilihan privasi iklan dalam Tetapan. Laporan penggunaan dan ranap tanpa nama (Firebase) dihantar untuk membaiki pepijat. Maklum balas hanya dihantar apabila anda menekan hantar.
 
 Perlu diketahui
 Aplikasi ini ialah alat bantu, bukan fatwa. Pandangan ulama berbeza pada beberapa perkara seperti perhiasan, hutang dan kripto. Untuk kes anda, rujuk ulama yang dipercayai.

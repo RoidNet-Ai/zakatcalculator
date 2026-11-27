@@ -13,7 +13,7 @@ Fitur
 - Panduan singkat 8 golongan penerima zakat
 
 Privasi
-Angka Anda tersimpan di ponsel. Tidak perlu akun dan aplikasi berjalan tanpa internet. Aplikasi menampilkan iklan dari Google AdMob, dan Anda dapat mengatur pilihan privasi iklan di Pengaturan.
+Angka Anda tersimpan di ponsel. Tidak perlu akun dan aplikasi berjalan tanpa internet. Aplikasi menampilkan iklan dari Google AdMob, dan Anda dapat mengatur pilihan privasi iklan di Pengaturan. Laporan penggunaan dan kerusakan anonim (Firebase) dikirim agar bug bisa diperbaiki. Masukan hanya dikirim saat Anda menekan kirim.
 
 Perlu diketahui
 Aplikasi ini alat bantu, bukan fatwa. Pendapat ulama berbeda pada beberapa hal seperti perhiasan, utang dan kripto. Untuk kasus Anda, tanyakan kepada ulama yang Anda percaya.

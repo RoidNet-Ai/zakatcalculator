@@ -13,7 +13,7 @@ Fonctions
 - Guide court des 8 catégories de bénéficiaires
 
 Confidentialité
-Vos montants restent sur votre téléphone. Aucun compte n'est nécessaire et l'application fonctionne sans internet. Elle affiche des publicités fournies par Google AdMob, et vous pouvez gérer vos choix de confidentialité publicitaire dans les Réglages.
+Vos montants restent sur votre téléphone. Aucun compte n'est nécessaire et l'application fonctionne sans internet. Elle affiche des publicités fournies par Google AdMob, et vous pouvez gérer vos choix de confidentialité publicitaire dans les Réglages. Des rapports d'usage et de plantage anonymes (Firebase) sont envoyés pour corriger les bogues. Un avis n'est envoyé que si vous appuyez sur envoyer.
 
 À savoir
 Cette application est une aide, pas une fatwa. Les écoles divergent sur certains points : bijoux, dettes, cryptomonnaies. Pour votre cas, demandez à un savant de confiance.

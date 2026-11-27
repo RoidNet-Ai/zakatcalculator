@@ -25,10 +25,10 @@ def android(loc, title, short, full, log, root='metadata/android'):
     wr(f'{root}/{loc}/full_description.txt', full); wr(f'{root}/{loc}/changelogs/default.txt', log)
 
 # ---- Ready: EN + AR
-PROMO = {'en': 'Ready for Ramadan 2027: work out your zakat on cash, gold, silver and savings, set reminders and share a clean summary.',
-         'ar': 'جاهز لرمضان 2027: احسب زكاة المال والذهب والفضة والمدخرات، وفعّل التذكيرات، وشارك ملخصاً مرتباً.'}
-NOTES = {'en': 'Zakat calculator for cash, gold, silver and savings.\n- Nisab by silver or gold, 2.5% zakat\n- Fitr zakat and zakat on crops\n- Zakat date reminders, Hijri dates and a payment tracker\n- Share your result as an image\n- Who can receive zakat, school-of-thought presets\n- English and Arabic, works offline',
-         'ar': 'حاسبة الزكاة للمال والذهب والفضة والمدخرات.\n- النصاب بالفضة أو بالذهب وزكاة 2.5%\n- زكاة الفطر وزكاة الزروع\n- تذكير بموعد الزكاة والتاريخ الهجري ومتابعة الدفعات\n- مشاركة النتيجة كصورة\n- مصارف الزكاة وإعدادات المذاهب\n- عربية وإنجليزية وتعمل دون إنترنت'}
+PROMO = {'en': 'Work out your zakat on cash, gold, silver and savings, set date reminders and share a clean summary.',
+         'ar': 'احسب زكاة المال والذهب والفضة والمدخرات، وفعّل تذكيرات الموعد، وشارك ملخصًا مرتبًا.'}
+NOTES = {'en': 'Zakat calculator for cash, gold, silver and savings.\n- Nisab by silver or gold, 2.5% zakat\n- Fitr zakat and zakat on crops\n- Zakat date reminders, Hijri dates and a payment tracker\n- Share your result as an image\n- Who can receive zakat, school-of-thought presets\n- Eight languages, calculator works offline',
+         'ar': 'حاسبة الزكاة للمال والذهب والفضة والمدخرات.\n- النصاب بالفضة أو بالذهب وزكاة 2.5%\n- زكاة الفطر وزكاة الزروع\n- تذكير بموعد الزكاة والتاريخ الهجري ومتابعة الدفعات\n- مشاركة النتيجة كصورة\n- مصارف الزكاة وإعدادات المذاهب\n- ثماني لغات، والحاسبة تعمل دون إنترنت'}
 ios_kw = {}
 txt = open(os.path.join(S, 'aso_apple.md'), encoding='utf8').read()
 blocks = re.split(r'== (EN|AR) ==', txt)
@@ -47,7 +47,7 @@ P = {}
 P['tr'] = dict(play='tr-TR', ios='tr', name='Zekat Hesaplama: Nisap & Altın', sub='İslami zekat, birikim ve gümüş',
  kw='müslüman,fitre,mücevher,hicri,ramazan,bayram,sadaka,mal,takip,hatırlatıcı,para,borç',
  short='Nakit, altın, gümüş ve birikim için zekat hesaplama. Nisap ve %2,5 otomatik',
- promo='Ramazan 2027\'ye hazır: nakit, altın, gümüş ve birikim zekatınızı hesaplayın, hatırlatıcı kurun.',
+ promo='nakit, altın, gümüş ve birikim zekatınızı hesaplayın, hatırlatıcı kurun.',
  notes='Nakit, altın, gümüş ve birikim için zekat hesaplayıcı.\n- Gümüş veya altın nisabı, %2,5 zekat\n- Fitre ve ürün zekatı\n- Zekat günü hatırlatıcısı, hicri tarih ve ödeme takibi\n- Sonucu görsel olarak paylaşın',
  desc='''Zekat Hesaplama: Nisap & Altın, nakit, banka birikimi, altın, gümüş, hisse ve ticari mallarınız için basit bir İslami zekat hesaplayıcıdır. Sahip olduklarınızı girin, borçlarınızı ekleyin; uygulama nisabı kontrol eder ve ödemeniz gereken %2,5 zekatı gösterir.
 
@@ -73,7 +73,7 @@ Destek: info@roidnet.com''')
 P['ur'] = dict(play='ur', ios='ur', name='زکوٰۃ کیلکولیٹر: نصاب اور سونا', sub='اسلامی زکوٰۃ، چاندی اور بچت',
  kw='مسلم,فطرانہ,زیور,ہجری,رمضان,عید,صدقہ,مال,ٹریکر,یاد دہانی,نقدی,قرض',
  short='نقد، سونے، چاندی اور بچت پر زکوٰۃ کا حساب۔ نصاب اور 2.5% خودکار',
- promo='رمضان 2027 کے لیے تیار: نقد، سونے، چاندی اور بچت کی زکوٰۃ نکالیں اور یاد دہانی لگائیں۔',
+ promo='نقد، سونے، چاندی اور بچت کی زکوٰۃ نکالیں اور یاد دہانی لگائیں۔',
  notes='نقد، سونے، چاندی اور بچت کے لیے زکوٰۃ کیلکولیٹر۔\n- چاندی یا سونے کا نصاب، 2.5% زکوٰۃ\n- فطرانہ اور فصل کی زکوٰۃ\n- زکوٰۃ کی تاریخ کی یاد دہانی، ہجری تاریخ اور ادائیگی کا ریکارڈ\n- نتیجہ تصویر کی صورت میں شیئر کریں',
  desc='''زکوٰۃ کیلکولیٹر: نصاب اور سونا ایک آسان اسلامی زکوٰۃ کیلکولیٹر ہے جو آپ کی نقدی، بینک بچت، سونے، چاندی، شیئرز اور کاروباری مال کے لیے ہے۔ اپنی ملکیت درج کریں، قرض شامل کریں، اور ایپ نصاب جانچ کر 2.5% زکوٰۃ دکھا دیتی ہے۔
 
@@ -99,7 +99,7 @@ P['ur'] = dict(play='ur', ios='ur', name='زکوٰۃ کیلکولیٹر: نصا�
 P['id'] = dict(play='id', ios='id', name='Kalkulator Zakat: Nisab & Emas', sub='Hitung harta, tabungan, perak',
  kw='muslim,fitrah,perhiasan,hijriah,ramadan,lebaran,sedekah,profesi,penghasilan,maal,pengingat,pelacak',
  short='Kalkulator zakat uang, emas, perak, tabungan. Nisab 2,5% otomatis',
- promo='Siap untuk Ramadan 2027: hitung zakat uang, emas, perak dan tabungan, lalu atur pengingat.',
+ promo='hitung zakat uang, emas, perak dan tabungan, lalu atur pengingat.',
  notes='Kalkulator zakat untuk uang, emas, perak dan tabungan.\n- Nisab perak atau emas, zakat 2,5%\n- Zakat fitrah dan zakat hasil panen\n- Pengingat tanggal zakat, tanggal Hijriah dan catatan pembayaran\n- Bagikan hasil sebagai gambar',
  desc='''Kalkulator Zakat: Nisab & Emas adalah kalkulator zakat Islami yang sederhana untuk uang tunai, tabungan bank, emas, perak, saham dan barang dagangan. Masukkan harta Anda, tambahkan utang, lalu aplikasi memeriksa nisab dan menampilkan zakat 2,5% yang harus dibayar.
 
@@ -125,7 +125,7 @@ Dukungan: info@roidnet.com''')
 P['fr'] = dict(play='fr-FR', ios='fr-FR', name='Calculateur Zakat : Nisab, Or', sub='Zakat épargne, argent, bijoux',
  kw='musulman,fitr,hégire,ramadan,aïd,sadaqa,richesse,suivi,rappel,islam,mal,dette,calcul',
  short='Calculateur de zakat pour espèces, or, argent et épargne. Nisab et 2,5 % inclus',
- promo='Prêt pour le Ramadan 2027 : calculez votre zakat sur l\'argent, l\'or et l\'épargne, avec rappels.',
+ promo='calculez votre zakat sur l\'argent, l\'or et l\'épargne, avec rappels.',
  notes='Calculateur de zakat pour espèces, or, argent et épargne.\n- Nisab en argent ou en or, zakat de 2,5 %\n- Zakat al-fitr et zakat sur les récoltes\n- Rappels de date, calendrier hégirien et suivi des paiements\n- Partage du résultat en image',
  desc='''Calculateur Zakat : Nisab, Or est un calculateur de zakat simple pour vos espèces, votre épargne, votre or, votre argent, vos actions et vos marchandises. Saisissez ce que vous possédez, ajoutez vos dettes : l'application vérifie le nisab et affiche les 2,5 % de zakat dus.
 
@@ -151,7 +151,7 @@ Assistance : info@roidnet.com''')
 P['ms'] = dict(play='ms', ios='ms', name='Kalkulator Zakat: Nisab & Emas', sub='Kira harta, simpanan, perak',
  kw='muslim,fitrah,perhiasan,hijrah,ramadan,raya,sedekah,pendapatan,gaji,wang,peringatan,penjejak,hutang',
  short='Kalkulator zakat wang, emas, perak, simpanan. Nisab 2.5% automatik',
- promo='Sedia untuk Ramadan 2027: kira zakat wang, emas, perak dan simpanan, kemudian tetapkan peringatan.',
+ promo='kira zakat wang, emas, perak dan simpanan, kemudian tetapkan peringatan.',
  notes='Kalkulator zakat untuk wang, emas, perak dan simpanan.\n- Nisab perak atau emas, zakat 2.5%\n- Zakat fitrah dan zakat tanaman\n- Peringatan tarikh zakat, tarikh Hijrah dan rekod bayaran\n- Kongsi hasil sebagai gambar',
  desc='''Kalkulator Zakat: Nisab & Emas ialah kalkulator zakat Islam yang mudah untuk wang tunai, simpanan bank, emas, perak, saham dan barang dagangan. Masukkan harta anda, tambah hutang, dan aplikasi menyemak nisab serta memaparkan zakat 2.5% yang perlu dibayar.
 
@@ -177,7 +177,7 @@ Sokongan: info@roidnet.com''')
 P['bn'] = dict(play='bn-BD', ios='bn-BD', name='যাকাত ক্যালকুলেটর: নিসাব, সোনা', sub='ইসলামী যাকাত, সঞ্চয় ও রুপা',
  kw='মুসলিম,ফিতরা,গয়না,হিজরি,রমজান,ঈদ,সদকা,সম্পদ,ট্র্যাকার,রিমাইন্ডার,টাকা,ঋণ',
  short='নগদ, সোনা, রুপা ও সঞ্চয়ের যাকাত হিসাব। নিসাব ও ২.৫% স্বয়ংক্রিয়',
- promo='রমজান ২০২৭-এর জন্য প্রস্তুত: নগদ, সোনা, রুপা ও সঞ্চয়ের যাকাত হিসাব করুন এবং রিমাইন্ডার দিন।',
+ promo='নগদ, সোনা, রুপা ও সঞ্চয়ের যাকাত হিসাব করুন এবং রিমাইন্ডার দিন।',
  notes='নগদ, সোনা, রুপা ও সঞ্চয়ের যাকাত ক্যালকুলেটর।\n- রুপা বা সোনার নিসাব, ২.৫% যাকাত\n- ফিতরা ও ফসলের যাকাত\n- যাকাতের তারিখের রিমাইন্ডার, হিজরি তারিখ ও পরিশোধের হিসাব\n- ফলাফল ছবি হিসেবে শেয়ার করুন',
  desc='''যাকাত ক্যালকুলেটর: নিসাব, সোনা একটি সহজ ইসলামী যাকাত ক্যালকুলেটর, যা আপনার নগদ টাকা, ব্যাংক সঞ্চয়, সোনা, রুপা, শেয়ার ও ব্যবসার পণ্যের জন্য। আপনার সম্পদ লিখুন, ঋণ যোগ করুন, অ্যাপ নিসাব যাচাই করে ২.৫% যাকাত দেখিয়ে দেবে।
 
@@ -201,6 +201,22 @@ P['bn'] = dict(play='bn-BD', ios='bn-BD', name='যাকাত ক্যাল�
 
 যোগাযোগ: info@roidnet.com''')
 rep = []
+
+EXTRA = {
+ 'tr': 'Hataları gidermek için anonim kullanım ve çökme raporları (Firebase) gönderilir. Geri bildirim yalnızca gönder tuşuna basınca iletilir.',
+ 'ur': 'خرابیاں دور کرنے کے لیے گمنام استعمال اور کریش رپورٹس (Firebase) بھیجی جاتی ہیں۔ آپ کی رائے صرف بھیجیں دبانے پر جاتی ہے۔',
+ 'id': 'Laporan penggunaan dan kerusakan anonim (Firebase) dikirim agar bug bisa diperbaiki. Masukan hanya dikirim saat Anda menekan kirim.',
+ 'fr': 'Des rapports d\'usage et de plantage anonymes (Firebase) sont envoyés pour corriger les bogues. Un avis n\'est envoyé que si vous appuyez sur envoyer.',
+ 'ms': 'Laporan penggunaan dan ranap tanpa nama (Firebase) dihantar untuk membaiki pepijat. Maklum balas hanya dihantar apabila anda menekan hantar.',
+ 'bn': 'ত্রুটি সারাতে নামহীন ব্যবহার ও ক্র্যাশ রিপোর্ট (Firebase) পাঠানো হয়। আপনি পাঠান চাপলেই কেবল মতামত যায়।',
+}
+HEAD = {'tr': 'Gizlilik', 'ur': 'رازداری', 'id': 'Privasi', 'fr': 'Confidentialité', 'ms': 'Privasi', 'bn': 'গোপনীয়তা'}
+for _l, _d in P.items():
+    _b = _d['desc'].split('\n\n')
+    for _i, _x in enumerate(_b):
+        if _x.startswith(HEAD[_l] + '\n'):
+            _b[_i] = _x.rstrip() + ' ' + EXTRA[_l]
+    _d['desc'] = '\n\n'.join(_b)
 for l, d in P.items():
     ios(d['ios'], d['name'], d['sub'], d['kw'], d['desc'], d['promo'], d['notes'], root='metadata')
     android(d['play'], d['name'], d['short'], d['desc'], d['notes'], root='metadata/android')
