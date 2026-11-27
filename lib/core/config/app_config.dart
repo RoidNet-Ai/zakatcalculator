@@ -11,8 +11,10 @@ class AppConfig {
   // Feature flags (hooks ready; no live third-party keys in this build).
   static const bool supportsHuawei = false;
   static const bool isReligiousApp = true;
-  static const bool firebaseEnabled =
-      false; // add google-services.json to enable
+  static const bool firebaseEnabled = true; // project roidnet-ai
+  static const String feedbackCollection = 'feedback';
+  static const String configCollection = 'config';
+  static const String appControlDoc = 'app_control';
   static const bool adsEnabled =
       true; // AdMob: banner + interstitial, UMP consent
   static const bool iapEnabled = true; // RevenueCat; inert without an SDK key

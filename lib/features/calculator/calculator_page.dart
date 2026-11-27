@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/services/app_update_service.dart';
 import '../../core/services/price_service.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
@@ -22,6 +23,15 @@ class CalculatorPage extends ConsumerStatefulWidget {
 class _CalculatorPageState extends ConsumerState<CalculatorPage> {
   // Bumped on "clear" so every field rebuilds with an empty controller.
   int _gen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Remote update check once the home screen is mounted (not on splash).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AppUpdateService.instance.checkForUpdates(context);
+    });
+  }
 
   Future<void> _confirmClear() async {
     final ok = await showDialog<bool>(
