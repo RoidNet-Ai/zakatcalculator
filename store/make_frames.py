@@ -16,12 +16,12 @@ NAV_PX = 240  # bottom NavigationBar at 3x, removed from the shot
 FRAMES = {
     "en": [("calc", "Zakat in Minutes", "zakat calculator"),
            ("result", "2.5% Done For You", "zakat percentage"),
-           ("tracker", "Track Every Payment", "zakat al mal"),
+           ("tracker", "Zakat Date Reminder", "zakat al mal"),
            ("tools", "Fitr and Crops Too", "fitr zakat"),
            ("learn", "Clear, Simple Guide", "nisab of zakat")],
     "ar": [("calc", "زكاتك في دقائق", "حاسبة الزكاة"),
            ("result", "النصاب محسوب لك", "حساب الزكاة"),
-           ("tracker", "تابع كل دفعة", "زكاة المال"),
+           ("tracker", "لا تفوّت موعد زكاتك", "زكاة المال"),
            ("tools", "زكاة الفطر والزروع", "حاسبة زكاة الفطر"),
            ("learn", "دليل بسيط وواضح", "زكاة الذهب")],
 }
