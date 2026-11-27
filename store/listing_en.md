@@ -1,6 +1,5 @@
 # Google Play Listing - Zakat Calculator (EN)
-# Package: com.roidnet.zakatcalculator | Repo: RoidNet-Ai/zakat-calculator
-# Keyword source: keywords.roidnet.com (Google Ads volumes, Nov 27 2026; see keywords.md)
+# Package: com.roidnet.zakatcalculator | Keyword source: keywords.roidnet.com (see keywords.md)
 
 == 1. App Title (30/30) ==
 Zakat Calculator: Nisab & Gold
@@ -8,7 +7,7 @@ Zakat Calculator: Nisab & Gold
 == 2. Short Description (77/80) ==
 Islamic zakat calculator for cash, gold, silver and savings. Nisab, 2.5% done
 
-== 3. Full Description (3246/4000) ==
+== 3. Full Description (3771/4000) ==
 🌙 Zakat Calculator: Nisab & Gold - work out your zakat in minutes
 
 Zakat Calculator is a simple Islamic zakat calculator, a Muslim zakat calculator for your cash, bank savings, gold, silver, shares and business stock. Enter what you own, add your debts, and the zakat calculator checks the nisab and shows the 2.5% zakat due. Use it every year, in English or Arabic, with your own currency.
@@ -63,20 +62,30 @@ This zakat calculator is an aid, not a fatwa. Schools of thought differ on some 
 
 Download Zakat Calculator, enter your wealth, and know your zakat with confidence.
 
+🧮 Zakat calculator for every kind of wealth
+
+Use this Islamic zakat calculator for zakat on gold, zakat on silver, zakat on cash and zakat on savings. Our Muslim zakat calculator applies the 2.5% zakat percentage and the nisab for you. The zakat calculator on gold converts 24k, 22k, 21k and 18k, so your zakat on jewellery and your zakat al mal are clear in one zakat calculator.
+
+✅ Free zakat calculator with no sign-up
+✅ Zakat calculator for gold, silver, cash and debts
+✅ Fitr zakat for Eid al Fitr, plus zakat on crops
+
 For support and inquiries: info@roidnet.com
 
-== 4. Category options ==
-Finance
-Lifestyle
-Books & Reference
+== 4. Primary Category Options ==
+1. Finance
+2. Tools
+3. Books & Reference
 
-== 5. Tags (English) ==
-Personal finance, Calculator, Islam, Budgeting, Savings, Tools
+== 5. Tags (English, official list) ==
+Calculator, Personal finance, Finance, Books & reference, Tools
 
-== 6. What's New (213/500) ==
-🌙 Welcome to Zakat Calculator
+== 6. What's New (280/500) ==
+🎉 Our First Release
+
 ✅ Zakat calculator for cash, gold, silver and savings
-✅ Nisab by silver or gold
-✅ Zakat al-Fitr and crops tools
-✅ English and Arabic
-⭐ Enjoying the app? A rating helps others find it.
+✅ Nisab by silver or gold, 2.5% zakat percentage
+✅ Fitr zakat and zakat on crops
+✅ Zakat tracker with your next zakat date
+✅ English and Arabic, works offline
+⭐ Enjoying the app? Your rating helps us grow!
