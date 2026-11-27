@@ -31,22 +31,19 @@ def wait(op):
     print("operation timed out"); sys.exit(1)
 
 def find(kind, key, val):
-    for _ in range(2):
-        d = call("GET", f"{B}/projects/{proj}/{kind}?pageSize=100&showDeleted=true")
-        for a in d.get(kind, []):
-            if a.get(key) == val:
-                print("found", kind, a.get("state"), a.get("appId"))
-                if a.get("state") == "DELETED":
-                    wait(call("POST", f"{B}/{a['name']}:undelete", json={"etag": a.get("etag", "")}))
-                    a = call("GET", f"{B}/{a['name']}")
-                return a
-        print("list", kind, "count", len(d.get(kind, [])), "(retry)")
+    plat = "ANDROID" if kind == "androidApps" else "IOS"
+    for _ in range(6):
+        d = call("GET", f"{B}/projects/{proj}:searchApps?pageSize=100")
+        for x in d.get("apps", []):
+            if x.get("platform") == plat and x.get("namespace") == val:
+                print("found", plat, x.get("appId"))
+                return x
         time.sleep(5)
     return None
 
 os.makedirs("out", exist_ok=True)
 sa = call("GET", f"{B}/projects/{proj}:searchApps?pageSize=100&showDeleted=true")
-print("searchApps:", [(x.get("platform"), x.get("packageName") or x.get("bundleId"), x.get("state"), x.get("appId")) for x in sa.get("apps", [])])
+print("searchApps:", [(x.get("platform"), x.get("namespace"), x.get("displayName"), x.get("state")) for x in sa.get("apps", [])])
 pr = call("GET", f"{B}/projects/{proj}")
 print("project:", pr.get("projectId"), pr.get("state"))
 a = find("androidApps", "packageName", PKG)
