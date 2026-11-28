@@ -374,6 +374,13 @@ const Map<String, String> enStrings = {
   'updateNow': 'Update now',
   'upToDate': 'You are using the latest version.',
   'checkUpdate': 'Check for updates',
+  'fitrPriceHint':
+      'Enter the price of a kilo of your staple food to see the total.',
+  'trackNoCalc':
+      'No saved calculation yet. Calculate your zakat, then save it from the result page.',
+  'learn9t': 'Where the numbers come from',
+  'learn9b':
+      'The gold nisab of 87.48 g is 20 mithqal, and the silver nisab of 612.36 g is 200 dirhams, the weights known since the time of the Prophet Muhammad. The crop nisab is 5 awsuq, about 653 kg of grain. Zakat al-Fitr is one sa\' of staple food, about 2.5 to 3 kg, for each person.',
 };
 
 const Map<String, String> arStrings = {
@@ -684,4 +691,10 @@ const Map<String, String> arStrings = {
   'updateNow': 'حدّث الآن',
   'upToDate': 'أنت تستخدم أحدث إصدار.',
   'checkUpdate': 'التحقق من التحديثات',
+  'fitrPriceHint': 'أدخل سعر كيلو طعامكم الأساسي ليظهر الإجمالي.',
+  'trackNoCalc':
+      'لا يوجد حساب محفوظ بعد. احسب زكاتك ثم احفظها من صفحة النتيجة.',
+  'learn9t': 'من أين جاءت هذه الأرقام',
+  'learn9b':
+      'نصاب الذهب 87.48 غرامًا هو عشرون مثقالًا، ونصاب الفضة 612.36 غرامًا هو مئتا درهم، وهي الأوزان المعروفة منذ عهد النبي محمد صلى الله عليه وسلم. ونصاب الزروع خمسة أوسق، أي نحو 653 كغ من الحبوب. وزكاة الفطر صاع من قوت البلد، نحو 2.5 إلى 3 كغ، عن كل شخص.',
 };

@@ -12,7 +12,6 @@ import 'package:share_plus/share_plus.dart';
 import '../paywall/paywall_page.dart';
 import '../../core/services/purchase_service.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/services/ad_service.dart';
 import '../../core/widgets_banner.dart';
 import '../../core/format.dart';
@@ -150,7 +149,7 @@ class ResultPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      AppConfig.appNameEn,
+                      context.t('appName'),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: AppColors.goldSoft,
                       ),
@@ -251,7 +250,7 @@ class ResultPage extends ConsumerWidget {
                         'net': money(r.net, cur),
                         'nisab': r.priceMissing ? '-' : money(r.nisab, cur),
                         'due': money(r.due, cur),
-                        'app': AppConfig.appNameEn,
+                        'app': context.t('appName'),
                       }),
                     ),
                   ),

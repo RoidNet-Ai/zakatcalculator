@@ -310,4 +310,11 @@ const Map<String, String> idStrings = {
   'updateNow': 'Perbarui sekarang',
   'upToDate': 'Anda memakai versi terbaru.',
   'checkUpdate': 'Periksa pembaruan',
+  'fitrPriceHint':
+      'Masukkan harga per kilogram makanan pokok Anda untuk melihat totalnya.',
+  'trackNoCalc':
+      'Belum ada hitungan tersimpan. Hitung zakat Anda, lalu simpan dari halaman hasil.',
+  'learn9t': 'Asal angka-angka ini',
+  'learn9b':
+      'Nisab emas 87,48 g adalah 20 mitsqal, dan nisab perak 612,36 g adalah 200 dirham, ukuran yang dikenal sejak zaman Nabi Muhammad. Nisab hasil panen adalah 5 ausuq, sekitar 653 kg biji-bijian. Zakat fitrah adalah satu sha\' makanan pokok, sekitar 2,5 sampai 3 kg, untuk setiap orang.',
 };

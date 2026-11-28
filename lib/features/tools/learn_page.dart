@@ -13,7 +13,7 @@ class LearnPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         children: [
-          for (var i = 1; i <= 8; i++) ...[
+          for (var i = 1; i <= 9; i++) ...[
             Card(
               clipBehavior: Clip.antiAlias,
               child: Theme(

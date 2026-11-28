@@ -123,18 +123,26 @@ class TrackerPage extends ConsumerWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  _Line(context.t('thisYear'), money(due, cur)),
-                  _Line(context.t('paidSoFar'), money(app.totalPaid, cur)),
-                  const Divider(),
-                  _Line(
-                    context.t('remaining'),
-                    money(remaining, cur),
-                    bold: true,
-                  ),
-                ],
-              ),
+              child: latest == null
+                  ? EmptyHint(
+                      icon: Icons.calculate_outlined,
+                      text: context.t('trackNoCalc'),
+                    )
+                  : Column(
+                      children: [
+                        _Line(context.t('thisYear'), money(due, cur)),
+                        _Line(
+                          context.t('paidSoFar'),
+                          money(app.totalPaid, cur),
+                        ),
+                        const Divider(),
+                        _Line(
+                          context.t('remaining'),
+                          money(remaining, cur),
+                          bold: true,
+                        ),
+                      ],
+                    ),
             ),
           ),
           const SizedBox(height: 14),
@@ -148,11 +156,9 @@ class TrackerPage extends ConsumerWidget {
             ),
             children: [
               if (app.payments.isEmpty)
-                Text(
-                  context.t('noPayments'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                EmptyHint(
+                  icon: Icons.volunteer_activism_outlined,
+                  text: context.t('noPayments'),
                 ),
               for (var i = 0; i < app.payments.length; i++)
                 _PaymentTile(
@@ -168,11 +174,9 @@ class TrackerPage extends ConsumerWidget {
             title: context.t('history'),
             children: [
               if (app.history.isEmpty)
-                Text(
-                  context.t('noHistory'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                EmptyHint(
+                  icon: Icons.history,
+                  text: context.t('noHistory'),
                 ),
               for (
                 var i = 0;

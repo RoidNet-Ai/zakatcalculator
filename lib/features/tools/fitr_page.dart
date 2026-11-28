@@ -52,6 +52,15 @@ class _FitrPageState extends ConsumerState<FitrPage> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+                if (_price <= 0) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    context.t('fitrPriceHint'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.heroSub,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

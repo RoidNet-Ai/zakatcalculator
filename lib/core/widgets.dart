@@ -168,6 +168,36 @@ class StatusChip extends StatelessWidget {
   }
 }
 
+/// Friendly empty state: a soft icon with a line of guidance.
+class EmptyHint extends StatelessWidget {
+  const EmptyHint({super.key, required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 28, color: theme.colorScheme.outline),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Share origin rect for iPad share sheets (a valid global rect is required).
 Rect shareOrigin(BuildContext context) {
   final box = context.findRenderObject();

@@ -131,6 +131,13 @@ Map<String, Object> _seed({required String lang}) {
   };
 }
 
+Map<String, Object> _seedEmpty({required String lang}) => {
+  'onboarded': true,
+  'langCode': lang,
+  'currency': _langs[lang]!.cur,
+  'themeCode': 'light',
+};
+
 Future<void> _pump(WidgetTester tester, {required String lang}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3.0;
@@ -177,6 +184,23 @@ Future<void> _save(WidgetTester tester, String name) async {
   });
 }
 
+Future<void> _pumpEmpty(WidgetTester tester, {required String lang}) async {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues(_seedEmpty(lang: lang));
+  final prefs = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+      child: const ZakatApp(),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 1800));
+  await _settle(tester);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() => AdService.disabled = true);
@@ -193,6 +217,16 @@ void main() {
           },
         );
   });
+
+  // Empty-state coverage: fresh install with no amounts, payments or history.
+  for (final l in const ['en', 'ar']) {
+    testWidgets('empty states $l', (tester) async {
+      await _pumpEmpty(tester, lang: l);
+      await _shot(tester, '/home', '${l}_empty_calc');
+      await _shot(tester, '/tracker', '${l}_empty_tracker');
+      await _shot(tester, '/fitr', '${l}_empty_fitr');
+    });
+  }
 
   const only = String.fromEnvironment('LANGS');
   for (final l in _langs.keys) {

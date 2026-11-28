@@ -176,11 +176,9 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
             ),
             children: [
               if (input.goldItems.isEmpty)
-                Text(
-                  context.t('goldEmpty'),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                EmptyHint(
+                  icon: Icons.diamond_outlined,
+                  text: context.t('goldEmpty'),
                 ),
               for (var i = 0; i < input.goldItems.length; i++)
                 _GoldTile(

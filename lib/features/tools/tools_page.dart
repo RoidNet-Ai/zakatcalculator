@@ -41,6 +41,11 @@ class ToolsPage extends ConsumerWidget {
       ),
     );
 
+    // Basis names are sentence-case in the strings (used mid-sentence
+    // elsewhere); capitalize the first letter for this standalone label.
+    String cap(String s) =>
+        s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
     Widget nisabRow(String label, double grams, double price) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -87,12 +92,12 @@ class ToolsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 nisabRow(
-                  context.t('basisSilverShort'),
+                  cap(context.t('basisSilverShort')),
                   silverNisabGrams,
                   i.silverPrice,
                 ),
                 nisabRow(
-                  context.t('basisGoldShort'),
+                  cap(context.t('basisGoldShort')),
                   goldNisabGrams,
                   i.goldPrice,
                 ),
