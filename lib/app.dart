@@ -24,39 +24,39 @@ import 'features/tracker/tracker_page.dart';
 final _router = GoRouter(
   initialLocation: '/splash',
   routes: [
-    GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
-    GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
-    GoRoute(path: '/result', builder: (_, _) => const ResultPage()),
-    GoRoute(path: '/fitr', builder: (_, _) => const FitrPage()),
-    GoRoute(path: '/business', builder: (_, _) => const BusinessPage()),
-    GoRoute(path: '/crops', builder: (_, _) => const CropsPage()),
-    GoRoute(path: '/learn', builder: (_, _) => const LearnPage()),
+    GoRoute(path: '/splash', builder: (_, _) => SplashPage()),
+    GoRoute(path: '/onboarding', builder: (_, _) => OnboardingPage()),
+    GoRoute(path: '/result', builder: (_, _) => ResultPage()),
+    GoRoute(path: '/fitr', builder: (_, _) => FitrPage()),
+    GoRoute(path: '/business', builder: (_, _) => BusinessPage()),
+    GoRoute(path: '/crops', builder: (_, _) => CropsPage()),
+    GoRoute(path: '/learn', builder: (_, _) => LearnPage()),
     GoRoute(
       path: '/paywall',
       builder: (_, s) => PaywallPage(welcome: s.extra == true),
     ),
-    GoRoute(path: '/distribution', builder: (_, _) => const DistributionPage()),
+    GoRoute(path: '/distribution', builder: (_, _) => DistributionPage()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/home', builder: (_, _) => const CalculatorPage()),
+            GoRoute(path: '/home', builder: (_, _) => CalculatorPage()),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/tools', builder: (_, _) => const ToolsPage()),
+            GoRoute(path: '/tools', builder: (_, _) => ToolsPage()),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/tracker', builder: (_, _) => const TrackerPage()),
+            GoRoute(path: '/tracker', builder: (_, _) => TrackerPage()),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
+            GoRoute(path: '/settings', builder: (_, _) => SettingsPage()),
           ],
         ),
       ],
