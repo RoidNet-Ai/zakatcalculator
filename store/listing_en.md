@@ -49,7 +49,7 @@ English, Arabic, Turkish, Urdu, Indonesian, French, Malay and Bengali, with full
 
 💎 Pro, if you want it
 
-The calculator and the tools are open to everyone. A one-time Pro purchase turns off ads and adds saved history, reminders and PDF export. There is no subscription.
+The calculator and the tools are open to everyone. A one-time Pro purchase supports ongoing development and adds saved history, reminders and PDF export. There is no subscription.
 
 🔒 Your numbers stay with you
 
