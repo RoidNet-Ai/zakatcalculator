@@ -317,4 +317,5 @@ const Map<String, String> idStrings = {
   'learn9t': 'Asal angka-angka ini',
   'learn9b':
       'Nisab emas 87,48 g adalah 20 mitsqal, dan nisab perak 612,36 g adalah 200 dirham, ukuran yang dikenal sejak zaman Nabi Muhammad. Nisab hasil panen adalah 5 ausuq, sekitar 653 kg biji-bijian. Zakat fitrah adalah satu sha\' makanan pokok, sekitar 2,5 sampai 3 kg, untuk setiap orang.',
+  'bothNisabs': 'Ambang: emas {gold} · perak {silver}. Perak adalah ambang lebih rendah dan lebih hati-hati; emas adalah pandangan klasik.',
 };

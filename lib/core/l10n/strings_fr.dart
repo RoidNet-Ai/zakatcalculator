@@ -318,4 +318,5 @@ const Map<String, String> frStrings = {
   'learn9t': "D'où viennent les chiffres",
   'learn9b':
       "Le nisab de l'or, 87,48 g, correspond à 20 mithqals, et celui de l'argent, 612,36 g, à 200 dirhams, poids connus depuis l'époque du Prophète Muhammad. Le nisab des récoltes est de 5 awsuq, environ 653 kg de grain. La zakat al-Fitr est d'un sa' de nourriture de base, environ 2,5 à 3 kg, par personne.",
+  'bothNisabs': 'Seuils : or {gold} · argent {silver}. L\'argent est le seuil le plus bas et le plus prudent ; l\'or est l\'avis classique.',
 };

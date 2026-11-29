@@ -73,6 +73,7 @@ const Map<String, String> enStrings = {
   'basisSilverSub': 'Lower threshold. Followed by many scholars today.',
   'basisGold': 'Gold (87.48 g)',
   'basisGoldSub': 'Higher threshold. The classic gold-based view.',
+  'bothNisabs': 'Thresholds: gold {gold} · silver {silver}. Silver is the lower, more cautious threshold; gold is the classic view.',
   'getStarted': 'Get started',
   'disclaimer': 'This calculator is an aid, not a fatwa. For your own case, ask a trusted scholar.',
   // Calculator
@@ -400,6 +401,7 @@ const Map<String, String> arStrings = {
   'basisSilverSub': 'حدٌّ أقل. يأخذ به كثير من العلماء اليوم.',
   'basisGold': 'الذهب (87.48 غرام)',
   'basisGoldSub': 'حدٌّ أعلى. القول التقليدي بالذهب.',
+  'bothNisabs': 'الحدان: الذهب {gold} · الفضة {silver}. الفضة أدنى الحدين وأحوط، والذهب هو القول التقليدي.',
   'getStarted': 'ابدأ الآن',
   'disclaimer':
       'هذه الحاسبة أداة مساعدة وليست فتوى. لحالتك الخاصة اسأل عالمًا تثق به.',

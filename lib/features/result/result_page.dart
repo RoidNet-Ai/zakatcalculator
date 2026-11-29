@@ -173,6 +173,25 @@ class ResultPage extends ConsumerWidget {
                     context.t('nisabBasisValue', {'basis': basisName}),
                     r.priceMissing ? '-' : money(r.nisab, cur),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      context.t('bothNisabs', {
+                        'gold': app.input.goldPrice > 0
+                            ? money(
+                                goldNisabGrams * app.input.goldPrice, cur)
+                            : '-',
+                        'silver': app.input.silverPrice > 0
+                            ? money(silverNisabGrams * app.input.silverPrice,
+                                cur)
+                            : '-',
+                      }),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

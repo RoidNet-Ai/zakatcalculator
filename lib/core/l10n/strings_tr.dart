@@ -318,4 +318,5 @@ const Map<String, String> trStrings = {
   'learn9t': 'Rakamların kaynağı',
   'learn9b':
       '87,48 gramlık altın nisabı 20 miskal, 612,36 gramlık gümüş nisabı 200 dirhemdir; bunlar Hz. Muhammed döneminden beri bilinen ölçülerdir. Ekin nisabı 5 evsuk, yaklaşık 653 kg tahıldır. Fıtır sadakası her kişi için bir sa, yaklaşık 2,5 ila 3 kg temel gıdadır.',
+  'bothNisabs': 'Sınırlar: altın {gold} · gümüş {silver}. Gümüş daha düşük ve ihtiyatlı sınırdır; altın klasik görüştür.',
 };
