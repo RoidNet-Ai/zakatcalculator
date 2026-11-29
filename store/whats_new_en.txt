@@ -1,6 +1,1 @@
-First release:
-- Zakat on cash, gold, silver, savings and business stock
-- Nisab by silver or gold, 2.5% worked out
-- Fitr zakat and zakat on crops
-- Zakat date reminders, Hijri dates and a payment log
-- Eight languages
+New tool: zakat on shares and funds, with trading and long-term modes and a clear note on the different scholarly views.

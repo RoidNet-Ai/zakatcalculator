@@ -104,7 +104,14 @@ void main() {
       expect(zakatAlFitr(people: 4, kgPerPerson: 3, pricePerKg: 2), 24);
     });
 
-    test('crops: below nisab nothing, above uses the rate', () {
+    test('zakatOnShares: flat 2.5% of market value, never negative', () {
+    expect(zakatOnShares(0), 0);
+    expect(zakatOnShares(-50), 0);
+    expect(zakatOnShares(40000), closeTo(1000, 1e-9));
+    expect(zakatOnShares(1234.56), closeTo(1234.56 * 0.025, 1e-9));
+  });
+
+  test('crops: below nisab nothing, above uses the rate', () {
       expect(
         zakatOnCrops(harvestKg: 600, rate: cropRateRain).nisabReached,
         isFalse,

@@ -10,6 +10,11 @@ const double zakatRate = 0.025;
 
 /// Crops nisab: 5 awsuq, about 653 kg.
 const double cropNisabKg = 653;
+
+/// Zakat on shares/funds held for trade: a flat [zakatRate] on market
+/// value, like trade goods. Indicative only (see the shares page note).
+double zakatOnShares(double marketValue) =>
+    marketValue <= 0 ? 0 : marketValue * zakatRate;
 const double cropRateRain = 0.10;
 const double cropRateIrrigated = 0.05;
 const double cropRateMixed = 0.075;

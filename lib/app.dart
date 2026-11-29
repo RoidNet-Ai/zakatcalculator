@@ -14,6 +14,7 @@ import 'features/result/result_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/splash/splash_page.dart';
 import 'features/tools/crops_page.dart';
+import 'features/tools/shares_page.dart';
 import 'features/tools/distribution_page.dart';
 import 'features/tools/business_page.dart';
 import 'features/tools/fitr_page.dart';
@@ -30,6 +31,7 @@ final _router = GoRouter(
     GoRoute(path: '/fitr', builder: (_, _) => FitrPage()),
     GoRoute(path: '/business', builder: (_, _) => BusinessPage()),
     GoRoute(path: '/crops', builder: (_, _) => CropsPage()),
+    GoRoute(path: '/shares', builder: (_, _) => SharesPage()),
     GoRoute(path: '/learn', builder: (_, _) => LearnPage()),
     GoRoute(
       path: '/paywall',

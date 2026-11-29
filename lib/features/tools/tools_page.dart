@@ -124,6 +124,8 @@ class ToolsPage extends ConsumerWidget {
           const SizedBox(height: 10),
           tile(Icons.grass, 'crops', 'cropsSub', '/crops'),
           const SizedBox(height: 10),
+          tile(Icons.trending_up, 'shTitle', 'shSub', '/shares'),
+          const SizedBox(height: 10),
           tile(
             Icons.volunteer_activism_outlined,
             'distTitle',
