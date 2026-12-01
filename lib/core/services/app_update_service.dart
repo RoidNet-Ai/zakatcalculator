@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -20,7 +21,10 @@ class AppUpdateService {
   /// Checks for updates against Firestore `config/app_control`.
   /// Call inside `HomeScreen`'s `addPostFrameCallback`.
   /// If [isManualCheck] is true, displays a SnackBar if no update is available.
-  Future<void> checkForUpdates(BuildContext context, {bool isManualCheck = false}) async {
+  Future<void> checkForUpdates(
+    BuildContext context, {
+    bool isManualCheck = false,
+  }) async {
     if (!FirebaseService.ready) {
       if (isManualCheck && context.mounted) _showNoUpdateSnackBar(context);
       return;
@@ -47,11 +51,14 @@ class AppUpdateService {
 
       // 1. Resolution hierarchy: Package Map -> Root Map
       Map<String, dynamic> config = data;
-      if (data.containsKey(packageKeyUnderscore) && data[packageKeyUnderscore] is Map) {
+      if (data.containsKey(packageKeyUnderscore) &&
+          data[packageKeyUnderscore] is Map) {
         config = Map<String, dynamic>.from(data[packageKeyUnderscore]);
-      } else if (data.containsKey(fullPackageName) && data[fullPackageName] is Map) {
+      } else if (data.containsKey(fullPackageName) &&
+          data[fullPackageName] is Map) {
         config = Map<String, dynamic>.from(data[fullPackageName]);
-      } else if (data.containsKey(packageSuffix) && data[packageSuffix] is Map) {
+      } else if (data.containsKey(packageSuffix) &&
+          data[packageSuffix] is Map) {
         config = Map<String, dynamic>.from(data[packageSuffix]);
       }
 
@@ -67,12 +74,17 @@ class AppUpdateService {
         return platformConfig[key] ?? config[key] ?? data[key];
       }
 
-      final latestVersion = (getField('latest_version') ?? '').toString().trim();
+      final latestVersion = (getField('latest_version') ?? '')
+          .toString()
+          .trim();
       final minVersion = (getField('min_version') ?? '').toString().trim();
 
       final rawForce = getField('force_update');
-      final isForceExplicitlyFalse = rawForce == false || (rawForce != null && rawForce.toString().toLowerCase() == 'false');
-      final isForceUpdate = rawForce == true || rawForce.toString().toLowerCase() == 'true';
+      final isForceExplicitlyFalse =
+          rawForce == false ||
+          (rawForce != null && rawForce.toString().toLowerCase() == 'false');
+      final isForceUpdate =
+          rawForce == true || rawForce.toString().toLowerCase() == 'true';
 
       if (latestVersion.isEmpty) {
         if (isManualCheck && context.mounted) {
@@ -82,8 +94,10 @@ class AppUpdateService {
       }
 
       final needsUpdate = isVersionLower(currentVersion, latestVersion);
-      final isMinVersionMandatory = minVersion.isNotEmpty && isVersionLower(currentVersion, minVersion);
-      final isMandatory = !isForceExplicitlyFalse && (isForceUpdate || isMinVersionMandatory);
+      final isMinVersionMandatory =
+          minVersion.isNotEmpty && isVersionLower(currentVersion, minVersion);
+      final isMandatory =
+          !isForceExplicitlyFalse && (isForceUpdate || isMinVersionMandatory);
 
       if (needsUpdate) {
         final code = context.mounted ? context.lang : 'en';
@@ -99,16 +113,23 @@ class AppUpdateService {
                   ? context.t('updateMsg', {'v': latestVersion})
                   : '');
 
-        final defaultStoreUrl = Platform.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl;
+        final defaultStoreUrl = Platform.isIOS
+            ? AppConfig.appStoreUrl
+            : AppConfig.playStoreUrl;
         final rawStoreUrl = Platform.isIOS
-            ? (getField('store_url_ios') ?? getField('store_url') ?? defaultStoreUrl)
-            : (getField('store_url_android') ?? getField('store_url') ?? defaultStoreUrl);
+            ? (getField('store_url_ios') ??
+                  getField('store_url') ??
+                  defaultStoreUrl)
+            : (getField('store_url_android') ??
+                  getField('store_url') ??
+                  defaultStoreUrl);
         final storeUrl = rawStoreUrl.toString();
 
         if (Platform.isAndroid && isMandatory) {
           try {
             final updateInfo = await InAppUpdate.checkForUpdate();
-            if (updateInfo.updateAvailability == UpdateAvailability.updateAvailable) {
+            if (updateInfo.updateAvailability ==
+                UpdateAvailability.updateAvailable) {
               await InAppUpdate.performImmediateUpdate();
               return;
             }
@@ -140,13 +161,25 @@ class AppUpdateService {
   static bool isVersionLower(String current, String target) {
     if (target.isEmpty) return false;
     try {
-      final cleanCurrent = current.contains('+') ? current.split('+').first : current;
-      final cleanTarget = target.contains('+') ? target.split('+').first : target;
+      final cleanCurrent = current.contains('+')
+          ? current.split('+').first
+          : current;
+      final cleanTarget = target.contains('+')
+          ? target.split('+').first
+          : target;
 
-      final currentParts = cleanCurrent.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-      final targetParts = cleanTarget.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+      final currentParts = cleanCurrent
+          .split('.')
+          .map((e) => int.tryParse(e) ?? 0)
+          .toList();
+      final targetParts = cleanTarget
+          .split('.')
+          .map((e) => int.tryParse(e) ?? 0)
+          .toList();
 
-      final maxLength = currentParts.length > targetParts.length ? currentParts.length : targetParts.length;
+      final maxLength = currentParts.length > targetParts.length
+          ? currentParts.length
+          : targetParts.length;
 
       for (int i = 0; i < maxLength; i++) {
         final c = i < currentParts.length ? currentParts[i] : 0;
@@ -180,7 +213,9 @@ class AppUpdateService {
       builder: (ctx) => PopScope(
         canPop: !isMandatory,
         child: AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: Row(
             children: [
               const Icon(Icons.system_update_rounded, color: Color(0xFFD4AF37)),
@@ -188,22 +223,20 @@ class AppUpdateService {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
-          content: Text(
-            msg,
-            style: const TextStyle(fontSize: 14),
-          ),
+          content: Text(msg, style: const TextStyle(fontSize: 14)),
           actions: [
             if (!isMandatory)
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(
-                  ctx.t('updateLater'),
-                ),
+                child: Text(ctx.t('updateLater')),
               ),
             ElevatedButton(
               onPressed: () async {

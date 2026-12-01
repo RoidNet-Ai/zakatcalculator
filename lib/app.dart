@@ -42,19 +42,13 @@ final _router = GoRouter(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
         StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/home', builder: (_, _) => CalculatorPage()),
-          ],
+          routes: [GoRoute(path: '/home', builder: (_, _) => CalculatorPage())],
         ),
         StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/tools', builder: (_, _) => ToolsPage()),
-          ],
+          routes: [GoRoute(path: '/tools', builder: (_, _) => ToolsPage())],
         ),
         StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/tracker', builder: (_, _) => TrackerPage()),
-          ],
+          routes: [GoRoute(path: '/tracker', builder: (_, _) => TrackerPage())],
         ),
         StatefulShellBranch(
           routes: [

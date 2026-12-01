@@ -174,10 +174,7 @@ class TrackerPage extends ConsumerWidget {
             title: context.t('history'),
             children: [
               if (app.history.isEmpty)
-                EmptyHint(
-                  icon: Icons.history,
-                  text: context.t('noHistory'),
-                ),
+                EmptyHint(icon: Icons.history, text: context.t('noHistory')),
               for (
                 var i = 0;
                 i <

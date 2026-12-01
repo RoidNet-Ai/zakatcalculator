@@ -11,7 +11,6 @@ import '../../core/services/ad_service.dart';
 import '../../core/services/purchase_service.dart';
 import '../../core/services/app_update_service.dart';
 import '../paywall/paywall_page.dart';
-import 'feedback_dialog.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/pickers.dart';
 import '../../core/reminder_sync.dart';
@@ -220,12 +219,6 @@ class SettingsPage extends ConsumerWidget {
                       await _open(AppConfig.playStoreUrl);
                     }
                   },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.feedback_outlined),
-                  title: Text(context.t('feedbackTitle')),
-                  subtitle: Text(context.t('feedbackSub')),
-                  onTap: () => showFeedbackDialog(context),
                 ),
                 ListTile(
                   leading: const Icon(Icons.system_update_outlined),

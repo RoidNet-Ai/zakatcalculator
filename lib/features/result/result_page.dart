@@ -33,7 +33,9 @@ Future<void> _shareImage(BuildContext context) async {
   final dir = await Directory.systemTemp.createTemp('zakat');
   final f = File('${dir.path}/zakat-summary.png')
     ..writeAsBytesSync(data.buffer.asUint8List());
-  await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin));
+  await SharePlus.instance.share(
+    ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin),
+  );
 }
 
 Future<void> _sharePdf(BuildContext context) async {
@@ -64,7 +66,9 @@ Future<void> _sharePdf(BuildContext context) async {
   final dir = await Directory.systemTemp.createTemp('zakat');
   final f = File('${dir.path}/zakat-summary.pdf')
     ..writeAsBytesSync(await doc.save());
-  await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin));
+  await SharePlus.instance.share(
+    ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin),
+  );
 }
 
 class ResultPage extends ConsumerWidget {
@@ -178,12 +182,13 @@ class ResultPage extends ConsumerWidget {
                     child: Text(
                       context.t('bothNisabs', {
                         'gold': app.input.goldPrice > 0
-                            ? money(
-                                goldNisabGrams * app.input.goldPrice, cur)
+                            ? money(goldNisabGrams * app.input.goldPrice, cur)
                             : '-',
                         'silver': app.input.silverPrice > 0
-                            ? money(silverNisabGrams * app.input.silverPrice,
-                                cur)
+                            ? money(
+                                silverNisabGrams * app.input.silverPrice,
+                                cur,
+                              )
                             : '-',
                       }),
                       textAlign: TextAlign.center,

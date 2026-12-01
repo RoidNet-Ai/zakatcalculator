@@ -6,6 +6,7 @@ import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets.dart';
 import '../../core/zakat/zakat_engine.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Zakat on shares and funds. Two common cases: shares bought to resell
@@ -86,9 +87,7 @@ class _SharesPageState extends ConsumerState<SharesPage> {
           SectionCard(
             icon: Icons.info_outline,
             title: context.t('disclaimer'),
-            children: [
-              Text(context.t('shNote')),
-            ],
+            children: [Text(context.t('shNote'))],
           ),
         ],
       ),
