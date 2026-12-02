@@ -43,7 +43,7 @@ The calculator and the tools are open to everyone. A one-time Pro purchase suppo
 
 🔒 Your numbers stay with you
 
-Your amounts are stored on your phone. There is no account. The calculator works offline, and only the optional live price lookup needs a connection. The app shows ads from Google AdMob, and you can change your ad privacy choices in Settings. It also sends anonymous usage and crash reports (Firebase) so bugs get fixed. Feedback is sent only when you press send.
+Your amounts are stored on your phone. There is no account. The calculator works offline, and only the optional live price lookup needs a connection. The app shows ads from Google AdMob, and you can change your ad privacy choices in Settings. It also sends anonymous usage and crash reports (Firebase) so bugs get fixed.
 
 📖 Good to know
 
