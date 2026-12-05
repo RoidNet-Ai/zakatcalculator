@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../review_prompt.dart';
 import '../zakat/zakat_engine.dart';
 
 final prefsProvider = Provider<SharedPreferences>((ref) {
@@ -246,6 +247,7 @@ class AppStore extends Notifier<AppState> {
     final l = [p, ...state.payments]..sort((a, b) => b.date.compareTo(a.date));
     _set(state.copyWith(payments: l));
     _savePayments();
+    ReviewPrompt.afterSuccess();
   }
 
   void removePayment(int index) {
