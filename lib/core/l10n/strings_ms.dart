@@ -275,9 +275,6 @@ const Map<String, String> msStrings = {
   'later': 'Bukan sekarang',
   'proActive': 'Pro aktif',
   'proTile': 'Naik taraf ke Pro dan sokong pembangunan',
-  'tipTitle': 'Beri tip',
-  'tipSub': 'Sokong pembangun dengan tip kecil sekali sahaja',
-  'tipThanks': 'Terima kasih atas sokongan anda',
   'pdfSave': 'Simpan sebagai PDF',
   'pdfLocked': 'Eksport PDF ialah ciri Pro',
   'historyLocked':

@@ -16,7 +16,6 @@ class IAPConfig {
       'com.roidnet.zakatcalculator.pro_lifetime';
   static const String proMonthlyId = 'com.roidnet.zakatcalculator.pro_monthly';
   static const String proYearlyId = 'com.roidnet.zakatcalculator.pro_yearly';
-  static const String tipSmallId = 'com.roidnet.zakatcalculator.tip_small';
 
   /// RevenueCat entitlements: `pro` unlocks everything, `remove_ads` only ads.
   static const String entitlementPro = 'pro';

@@ -58,7 +58,6 @@ class _PaywallPageState extends State<PaywallPage> {
     });
   }
 
-  static bool _isTip(Package p) => p.storeProduct.identifier.contains('tip');
   static bool _isPro(Package p) => p.storeProduct.identifier.contains('pro');
 
   static bool _isSub(Package p) =>
@@ -77,9 +76,7 @@ class _PaywallPageState extends State<PaywallPage> {
   }
 
   List<Package> _buyable(Offering? o) =>
-      ((o?.availablePackages ?? const <Package>[])
-              .where((p) => !_isTip(p))
-              .toList())
+      (List<Package>.of(o?.availablePackages ?? const <Package>[]))
         ..sort((a, b) => _rank(a).compareTo(_rank(b)));
 
   Package _pick(List<Package> l) => l.first;
@@ -407,32 +404,4 @@ Future<bool> maybeSoftOffer(BuildContext context) async {
   );
   if (go == true && context.mounted) await openPaywall(context);
   return true;
-}
-
-/// Optional consumable tip. Looks for a package whose product id has "tip".
-Future<void> leaveTip(BuildContext context) async {
-  final msg = ScaffoldMessenger.of(context);
-  final unavailable = context.t('storeUnavailable');
-  final thanks = context.t('tipThanks');
-  final failed = context.t('purchaseFailed');
-  final o = await PurchaseService.offerings();
-  Package? tip;
-  for (final off in o?.all.values ?? const <Offering>[]) {
-    for (final p in off.availablePackages) {
-      if (p.storeProduct.identifier.contains('tip')) tip = p;
-    }
-  }
-  if (tip == null) {
-    msg
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(unavailable)));
-    return;
-  }
-  final r = await PurchaseService.buy(tip);
-  if (r == PurchaseOutcome.cancelled) return;
-  msg
-    ..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(content: Text(r == PurchaseOutcome.success ? thanks : failed)),
-    );
 }

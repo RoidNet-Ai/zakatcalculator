@@ -272,9 +272,6 @@ const Map<String, String> frStrings = {
   'later': 'Plus tard',
   'proActive': 'Pro est actif',
   'proTile': 'Passer à Pro et soutenir le développement',
-  'tipTitle': 'Laisser un pourboire',
-  'tipSub': 'Soutenez le développeur avec un petit pourboire unique',
-  'tipThanks': 'Merci pour votre soutien',
   'pdfSave': 'Enregistrer en PDF',
   'pdfLocked': 'L\'export PDF est une fonction Pro',
   'historyLocked':

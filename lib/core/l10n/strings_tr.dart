@@ -273,9 +273,6 @@ const Map<String, String> trStrings = {
   'later': 'Şimdi değil',
   'proActive': 'Pro etkin',
   'proTile': 'Pro\'ya geçin ve geliştirmeyi destekleyin',
-  'tipTitle': 'Bahşiş bırak',
-  'tipSub': 'Geliştiriciyi küçük, tek seferlik bir bahşişle destekleyin',
-  'tipThanks': 'Desteğiniz için teşekkürler',
   'pdfSave': 'PDF olarak kaydet',
   'pdfLocked': 'PDF dışa aktarma bir Pro özelliğidir',
   'historyLocked':
