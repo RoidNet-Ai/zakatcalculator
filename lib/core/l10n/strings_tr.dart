@@ -124,7 +124,7 @@ const Map<String, String> trStrings = {
   'kgPerPerson': 'Kişi başı temel gıda (kg)',
   'pricePerKg': 'Kilo fiyatı',
   'fitrTotal': 'Toplam fitre',
-  'fitrNote': 'Kişi başı bir sa\' temel gıda, mezhebe göre yaklaşık 2 ila 3 kg (mezhebe ve tahıla göre). Bayram namazından önce verin.',
+  'fitrNote': 'Kişi başı bir sa\' temel gıda, mezhebe ve tahıla göre yaklaşık 2 ila 3 kg. Bayram namazından önce verin.',
   'harvestKg': 'Hasat (kg)',
   'irrigation': 'Nasıl sulandı?',
   'irrRain': 'Yağmur veya nehir (%10)',
