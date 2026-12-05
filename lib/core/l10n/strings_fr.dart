@@ -243,7 +243,7 @@ const Map<String, String> frStrings = {
   'shareImageSub': 'Carte image',
   'adPrivacy': 'Choix de confidentialité des annonces',
   'proTitle': 'Calculateur Zakat Pro',
-  'proSub': 'Payez une fois, c\'est à vous pour toujours.',
+  'proSub': 'Débloque les prix en direct, l\'historique, les rappels et le PDF',
   'proHeaderSub': 'Prix en direct, historique, rappels et plus.',
   'proL1': 'Prix de l\'or et de l\'argent en direct pour votre nisab',
   'proL2': 'Changer de devise',

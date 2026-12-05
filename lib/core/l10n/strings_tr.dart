@@ -244,7 +244,7 @@ const Map<String, String> trStrings = {
   'shareImageSub': 'Görsel kart',
   'adPrivacy': 'Reklam gizliliği seçenekleri',
   'proTitle': 'Zekat Hesaplama Pro',
-  'proSub': 'Bir kez öde, sonsuza kadar senin.',
+  'proSub': 'Canlı fiyatlar, geçmiş, hatırlatmalar ve PDF\'in kilidini açar',
   'proHeaderSub': 'Canlı fiyatlar, kayıtlı geçmiş, hatırlatmalar ve daha fazlası.',
   'proL1': 'Nisabınız için canlı altın ve gümüş fiyatları',
   'proL2': 'Para birimleri arasında geçiş',

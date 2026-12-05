@@ -244,7 +244,7 @@ const Map<String, String> idStrings = {
   'shareImageSub': 'Kartu gambar',
   'adPrivacy': 'Pilihan privasi iklan',
   'proTitle': 'Kalkulator Zakat Pro',
-  'proSub': 'Bayar sekali, milik Anda selamanya.',
+  'proSub': 'Buka harga langsung, riwayat, pengingat, dan PDF',
   'proHeaderSub': 'Harga langsung, riwayat tersimpan, pengingat, dan lainnya.',
   'proL1': 'Harga emas dan perak langsung untuk nisab Anda',
   'proL2': 'Ganti antar mata uang',
