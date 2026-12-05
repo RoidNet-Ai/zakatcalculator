@@ -230,6 +230,7 @@ class AppStore extends Notifier<AppState> {
       silverPrice: i.silverPrice,
       basis: i.basis,
       countPersonalJewelry: i.countPersonalJewelry,
+      schoolCode: i.schoolCode,
     ),
   );
 

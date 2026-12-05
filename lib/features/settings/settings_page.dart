@@ -74,12 +74,12 @@ class SettingsPage extends ConsumerWidget {
                       ])
                         ChoiceChip(
                           label: Text(context.t('school$k')),
-                          selected: k == 'Hanafi'
-                              ? app.input.countPersonalJewelry
-                              : !app.input.countPersonalJewelry,
+                          selected: app.input.schoolCode == k,
                           onSelected: (_) => store.updateInput(
-                            (i) =>
-                                i.copyWith(countPersonalJewelry: k == 'Hanafi'),
+                            (i) => i.copyWith(
+                              schoolCode: k,
+                              countPersonalJewelry: k == 'Hanafi',
+                            ),
                           ),
                         ),
                     ],

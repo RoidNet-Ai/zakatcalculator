@@ -64,6 +64,7 @@ class ZakatInput {
     this.silverPrice = 0,
     this.basis = NisabBasis.silver,
     this.countPersonalJewelry = true,
+    this.schoolCode = 'Hanafi',
   });
 
   final Map<String, double> amounts;
@@ -73,6 +74,9 @@ class ZakatInput {
   final double silverPrice; // per gram
   final NisabBasis basis;
   final bool countPersonalJewelry;
+
+  /// Madhhab picked for the jewelry rule: Hanafi, Shafii, Maliki, Hanbali.
+  final String schoolCode;
 
   double amount(String key) => amounts[key] ?? 0;
 
@@ -84,6 +88,7 @@ class ZakatInput {
     double? silverPrice,
     NisabBasis? basis,
     bool? countPersonalJewelry,
+    String? schoolCode,
   }) => ZakatInput(
     amounts: amounts ?? this.amounts,
     goldItems: goldItems ?? this.goldItems,
@@ -92,6 +97,7 @@ class ZakatInput {
     silverPrice: silverPrice ?? this.silverPrice,
     basis: basis ?? this.basis,
     countPersonalJewelry: countPersonalJewelry ?? this.countPersonalJewelry,
+    schoolCode: schoolCode ?? this.schoolCode,
   );
 
   Map<String, dynamic> toJson() => {
@@ -102,6 +108,7 @@ class ZakatInput {
     'sp': silverPrice,
     'b': basis.name,
     'cj': countPersonalJewelry,
+    'sc': schoolCode,
   };
 
   factory ZakatInput.fromJson(Map<String, dynamic> j) => ZakatInput(
@@ -116,6 +123,9 @@ class ZakatInput {
     silverPrice: (j['sp'] as num? ?? 0).toDouble(),
     basis: j['b'] == 'gold' ? NisabBasis.gold : NisabBasis.silver,
     countPersonalJewelry: j['cj'] as bool? ?? true,
+    // Backward compatible: derive a school from the old boolean rule.
+    schoolCode:
+        j['sc'] as String? ?? ((j['cj'] as bool? ?? true) ? 'Hanafi' : 'Shafii'),
   );
 }
 

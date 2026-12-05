@@ -23,52 +23,67 @@ import '../../core/zakat/zakat_engine.dart';
 
 final _cardKey = GlobalKey();
 
+void _shareFailedNotice(BuildContext context) {
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(context.t('shareFailed'))));
+}
+
 Future<void> _shareImage(BuildContext context) async {
-  final origin = shareOrigin(context);
-  final ro = _cardKey.currentContext?.findRenderObject();
-  if (ro is! RenderRepaintBoundary) return;
-  final img = await ro.toImage(pixelRatio: 3);
-  final data = await img.toByteData(format: ui.ImageByteFormat.png);
-  if (data == null) return;
-  final dir = await Directory.systemTemp.createTemp('zakat');
-  final f = File('${dir.path}/zakat-summary.png')
-    ..writeAsBytesSync(data.buffer.asUint8List());
-  await SharePlus.instance.share(
-    ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin),
-  );
+  try {
+    final origin = shareOrigin(context);
+    final ro = _cardKey.currentContext?.findRenderObject();
+    if (ro is! RenderRepaintBoundary) return;
+    final img = await ro.toImage(pixelRatio: 3);
+    final data = await img.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) return;
+    final dir = await Directory.systemTemp.createTemp('zakat');
+    final f = File('${dir.path}/zakat-summary.png')
+      ..writeAsBytesSync(data.buffer.asUint8List());
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin),
+    );
+  } catch (_) {
+    _shareFailedNotice(context);
+  }
 }
 
 Future<void> _sharePdf(BuildContext context) async {
-  final origin = shareOrigin(context);
-  if (!PurchaseService.proUnlocked) {
-    await openPaywall(context);
-    return;
-  }
-  final ro = _cardKey.currentContext?.findRenderObject();
-  if (ro is! RenderRepaintBoundary) return;
-  final img = await ro.toImage(pixelRatio: 3);
-  final data = await img.toByteData(format: ui.ImageByteFormat.png);
-  if (data == null) return;
-  // The summary is drawn as an image, so Arabic, Urdu and Bengali keep their
-  // correct letter shapes in the PDF.
-  final doc = pw.Document(title: 'Zakat');
-  final image = pw.MemoryImage(data.buffer.asUint8List());
-  doc.addPage(
-    pw.Page(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
-      build: (_) => pw.Align(
-        alignment: pw.Alignment.topCenter,
-        child: pw.Image(image, fit: pw.BoxFit.contain),
+  try {
+    final origin = shareOrigin(context);
+    if (!PurchaseService.proUnlocked) {
+      await openPaywall(context);
+      return;
+    }
+    final ro = _cardKey.currentContext?.findRenderObject();
+    if (ro is! RenderRepaintBoundary) return;
+    final img = await ro.toImage(pixelRatio: 3);
+    final data = await img.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) return;
+    // The summary is drawn as an image, so Arabic, Urdu and Bengali keep their
+    // correct letter shapes in the PDF.
+    final doc = pw.Document(title: 'Zakat');
+    final image = pw.MemoryImage(data.buffer.asUint8List());
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => pw.Align(
+          alignment: pw.Alignment.topCenter,
+          child: pw.Image(image, fit: pw.BoxFit.contain),
+        ),
       ),
-    ),
-  );
-  final dir = await Directory.systemTemp.createTemp('zakat');
-  final f = File('${dir.path}/zakat-summary.pdf')
-    ..writeAsBytesSync(await doc.save());
-  await SharePlus.instance.share(
-    ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin),
-  );
+    );
+    final dir = await Directory.systemTemp.createTemp('zakat');
+    final f = File('${dir.path}/zakat-summary.pdf')
+      ..writeAsBytesSync(await doc.save());
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin),
+    );
+  } catch (_) {
+    _shareFailedNotice(context);
+  }
 }
 
 class ResultPage extends ConsumerWidget {
@@ -267,17 +282,29 @@ class ResultPage extends ConsumerWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => SharePlus.instance.share(
-                    ShareParams(
-                      sharePositionOrigin: shareOrigin(context),
-                      text: context.t('shareText', {
-                        'net': money(r.net, cur),
-                        'nisab': r.priceMissing ? '-' : money(r.nisab, cur),
-                        'due': money(r.due, cur),
-                        'app': context.t('appName'),
-                      }),
-                    ),
-                  ),
+                  onPressed: () async {
+                    try {
+                      await SharePlus.instance.share(
+                        ShareParams(
+                          sharePositionOrigin: shareOrigin(context),
+                          text: context.t('shareText', {
+                            'net': money(r.net, cur),
+                            'nisab': r.priceMissing
+                                ? '-'
+                                : money(r.nisab, cur),
+                            'due': money(r.due, cur),
+                            'app': context.t('appName'),
+                          }),
+                        ),
+                      );
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(context.t('shareFailed'))),
+                        );
+                      }
+                    }
+                  },
                   icon: const Icon(Icons.share_outlined),
                   label: Text(context.t('shareResult')),
                 ),

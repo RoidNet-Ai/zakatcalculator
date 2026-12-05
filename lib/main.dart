@@ -17,7 +17,8 @@ Future<void> main() async {
   final opens = (prefs.getInt('open_count') ?? 0) + 1;
   await prefs.setInt('open_count', opens);
   await PurchaseService.init(); // cached entitlement first, then RevenueCat
-  unawaited(AdService.init());
+  // Pro users never see ads: skip the ads SDK and the consent flow entirely.
+  if (!PurchaseService.state.value.noAds) unawaited(AdService.init());
   runApp(
     ProviderScope(
       overrides: [prefsProvider.overrideWithValue(prefs)],
