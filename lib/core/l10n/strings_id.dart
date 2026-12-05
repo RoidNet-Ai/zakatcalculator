@@ -124,7 +124,7 @@ const Map<String, String> idStrings = {
   'kgPerPerson': 'Makanan pokok per orang (kg)',
   'pricePerKg': 'Harga per kg',
   'fitrTotal': 'Total zakat fitrah',
-  'fitrNote': 'Satu sha\' makanan pokok per orang, sekitar 2,5 sampai 3 kg tergantung mazhab. Bayar sebelum salat Id.',
+  'fitrNote': 'Satu sha\' makanan pokok per orang, sekitar 2 sampai 3 kg tergantung mazhab dan jenis bijinya. Bayar sebelum salat Id.',
   'harvestKg': 'Hasil panen (kg)',
   'irrigation': 'Bagaimana pengairannya?',
   'irrRain': 'Hujan atau sungai (10%)',
@@ -331,6 +331,6 @@ const Map<String, String> idStrings = {
       'Masukkan harga per kilogram makanan pokok Anda untuk melihat totalnya.',
   'trackNoCalc': 'Belum ada hitungan tersimpan. Hitung zakat Anda, lalu simpan dari halaman hasil.',
   'learn9t': 'Asal angka-angka ini',
-  'learn9b': 'Nisab emas 87,48 g adalah 20 mitsqal, dan nisab perak 612,36 g adalah 200 dirham, ukuran yang dikenal sejak zaman Nabi Muhammad. Nisab hasil panen adalah 5 ausuq, sekitar 653 kg biji-bijian. Zakat fitrah adalah satu sha\' makanan pokok, sekitar 2,5 sampai 3 kg, untuk setiap orang. Beberapa lembaga, seperti Dar al-Ifta Mesir dan AAOIFI, memakai 85 g emas; aplikasi ini memakai 87,48 g.',
+  'learn9b': 'Nisab emas 87,48 g adalah 20 mitsqal, dan nisab perak 612,36 g adalah 200 dirham, ukuran yang dikenal sejak zaman Nabi Muhammad. Nisab hasil panen adalah 5 ausuq, sekitar 653 kg biji-bijian. Zakat fitrah adalah satu sha\' makanan pokok, sekitar 2 sampai 3 kg tergantung mazhab dan jenis bijinya, untuk setiap orang. Beberapa lembaga, seperti Dar al-Ifta Mesir dan AAOIFI, memakai 85 g emas; aplikasi ini memakai 87,48 g.',
   'bothNisabs': 'Ambang: emas {gold} · perak {silver}. Perak adalah ambang lebih rendah dan lebih hati-hati; emas adalah pandangan klasik.',
 };

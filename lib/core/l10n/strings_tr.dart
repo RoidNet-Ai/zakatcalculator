@@ -124,7 +124,7 @@ const Map<String, String> trStrings = {
   'kgPerPerson': 'Kişi başı temel gıda (kg)',
   'pricePerKg': 'Kilo fiyatı',
   'fitrTotal': 'Toplam fitre',
-  'fitrNote': 'Kişi başı bir sa\' temel gıda, mezhebe göre yaklaşık 2,5 ila 3 kg. Bayram namazından önce verin.',
+  'fitrNote': 'Kişi başı bir sa\' temel gıda, mezhebe göre yaklaşık 2 ila 3 kg (mezhebe ve tahıla göre). Bayram namazından önce verin.',
   'harvestKg': 'Hasat (kg)',
   'irrigation': 'Nasıl sulandı?',
   'irrRain': 'Yağmur veya nehir (%10)',
@@ -332,6 +332,6 @@ const Map<String, String> trStrings = {
       'Toplamı görmek için temel gıdanızın kilogram fiyatını girin.',
   'trackNoCalc': 'Henüz kayıtlı hesaplama yok. Zekâtınızı hesaplayın, sonra sonuç sayfasından kaydedin.',
   'learn9t': 'Rakamların kaynağı',
-  'learn9b': '87,48 gramlık altın nisabı 20 miskal, 612,36 gramlık gümüş nisabı 200 dirhemdir; bunlar Hz. Muhammed döneminden beri bilinen ölçülerdir. Ekin nisabı 5 evsuk, yaklaşık 653 kg tahıldır. Fıtır sadakası her kişi için bir sa, yaklaşık 2,5 ila 3 kg temel gıdadır. Mısır Dar al-Ifta\'sı ve AAOIFI gibi bazı kurumlar 85 g altın esasını kullanır; uygulama 87,48 g değerini kullanır.',
+  'learn9b': '87,48 gramlık altın nisabı 20 miskal, 612,36 gramlık gümüş nisabı 200 dirhemdir; bunlar Hz. Muhammed döneminden beri bilinen ölçülerdir. Ekin nisabı 5 evsuk, yaklaşık 653 kg tahıldır. Fıtır sadakası her kişi için bir sa, yaklaşık 2 ila 3 kg (mezhebe ve tahıla göre) temel gıdadır. Mısır Dar al-Ifta\'sı ve AAOIFI gibi bazı kurumlar 85 g altın esasını kullanır; uygulama 87,48 g değerini kullanır.',
   'bothNisabs': 'Sınırlar: altın {gold} · gümüş {silver}. Gümüş daha düşük ve ihtiyatlı sınırdır; altın klasik görüştür.',
 };

@@ -184,7 +184,7 @@ const Map<String, String> enStrings = {
   'kgPerPerson': 'Staple food per person (kg)',
   'pricePerKg': 'Price per kg',
   'fitrTotal': 'Zakat al-Fitr total',
-  'fitrNote': 'One sa\' of staple food per person, about 2.5 to 3 kg depending on the school. Pay before the Eid prayer.',
+  'fitrNote': 'One sa\' of staple food per person, about 2 to 3 kg depending on the school and the grain. Pay before the Eid prayer.',
   'harvestKg': 'Harvest (kg)',
   'irrigation': 'How was it watered?',
   'irrRain': 'Rain or rivers (10%)',
@@ -398,7 +398,7 @@ const Map<String, String> enStrings = {
       'Enter the price of a kilo of your staple food to see the total.',
   'trackNoCalc': 'No saved calculation yet. Calculate your zakat, then save it from the result page.',
   'learn9t': 'Where the numbers come from',
-  'learn9b': 'The gold nisab of 87.48 g is 20 mithqal, and the silver nisab of 612.36 g is 200 dirhams, the weights known since the time of the Prophet Muhammad. The crop nisab is 5 awsuq, about 653 kg of grain. Zakat al-Fitr is one sa\' of staple food, about 2.5 to 3 kg, for each person. Some institutions, such as Egypt\'s Dar al-Ifta and AAOIFI, use 85 g of gold instead (21 karat and pure gold respectively); the app uses the 87.48 g figure.',
+  'learn9b': 'The gold nisab of 87.48 g is 20 mithqal, and the silver nisab of 612.36 g is 200 dirhams, the weights known since the time of the Prophet Muhammad. The crop nisab is 5 awsuq, about 653 kg of grain. Zakat al-Fitr is one sa\' of staple food, about 2 to 3 kg depending on the school and the grain, for each person. Some institutions, such as Egypt\'s Dar al-Ifta and AAOIFI, use 85 g of gold instead (21 karat and pure gold respectively); the app uses the 87.48 g figure.',
 };
 
 const Map<String, String> arStrings = {
@@ -527,7 +527,7 @@ const Map<String, String> arStrings = {
   'kgPerPerson': 'الطعام عن كل فرد (كغ)',
   'pricePerKg': 'سعر الكيلو',
   'fitrTotal': 'مجموع زكاة الفطر',
-  'fitrNote': 'صاع من غالب قوت البلد عن كل فرد، نحو 2.5 إلى 3 كغ حسب المذهب. تُخرج قبل صلاة العيد.',
+  'fitrNote': 'صاع من غالب قوت البلد عن كل فرد، نحو 2 إلى 3 كغ حسب المذهب ونوع الحبّ. تُخرج قبل صلاة العيد.',
   'harvestKg': 'المحصول (كغ)',
   'irrigation': 'كيف سُقي الزرع؟',
   'irrRain': 'بالمطر أو الأنهار (10%)',
@@ -733,5 +733,5 @@ const Map<String, String> arStrings = {
   'trackNoCalc':
       'لا يوجد حساب محفوظ بعد. احسب زكاتك ثم احفظها من صفحة النتيجة.',
   'learn9t': 'من أين جاءت هذه الأرقام',
-  'learn9b': 'نصاب الذهب 87.48 غرامًا هو عشرون مثقالًا، ونصاب الفضة 612.36 غرامًا هو مئتا درهم، وهي الأوزان المعروفة منذ عهد النبي محمد صلى الله عليه وسلم. ونصاب الزروع خمسة أوسق، أي نحو 653 كغ من الحبوب. وزكاة الفطر صاع من قوت البلد، نحو 2.5 إلى 3 كغ، عن كل شخص. ذهبت بعض الجهات، مثل دار الإفتاء المصرية وأيوفي، إلى 85 غرامًا من الذهب بدل ذلك؛ ويعتمد التطبيق رقم 87.48 غرامًا.',
+  'learn9b': 'نصاب الذهب 87.48 غرامًا هو عشرون مثقالًا، ونصاب الفضة 612.36 غرامًا هو مئتا درهم، وهي الأوزان المعروفة منذ عهد النبي محمد صلى الله عليه وسلم. ونصاب الزروع خمسة أوسق، أي نحو 653 كغ من الحبوب. وزكاة الفطر صاع من قوت البلد، نحو 2 إلى 3 كغ حسب المذهب ونوع الحبّ، عن كل شخص. ذهبت بعض الجهات، مثل دار الإفتاء المصرية وأيوفي، إلى 85 غرامًا من الذهب بدل ذلك؛ ويعتمد التطبيق رقم 87.48 غرامًا.',
 };
