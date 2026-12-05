@@ -27,18 +27,20 @@ class AppConfig {
       'https://roidnet.com/links/apps.html?utm_source=$packageSuffix';
 
   // Branding & contacts
-  static const String roidnetUrl = 'https://roidnet.com/';
+  static String get roidnetUrl =>
+      'https://roidnet.com/?utm_source=$packageSuffix';
   static const String supportEmail = 'info@roidnet.com';
   static const String developerName = 'RoidNet';
 
   static const String appStoreId = '';
-  static String get appStoreUrl => 'https://apps.apple.com/app/id$appStoreId';
+  static String get appStoreUrl =>
+      'https://apps.apple.com/app/id$appStoreId?utm_source=$packageSuffix';
   static String get playStoreUrl =>
-      'https://play.google.com/store/apps/details?id=$packageName';
+      'https://play.google.com/store/apps/details?id=$packageName&utm_source=$packageSuffix';
 
   // Where users can look up current gold and silver prices.
-  static const String goldPriceUrl =
-      'https://www.google.com/search?q=gold+price+per+gram';
-  static const String silverPriceUrl =
-      'https://www.google.com/search?q=silver+price+per+gram';
+  static String get goldPriceUrl =>
+      'https://www.google.com/search?q=gold+price+per+gram&utm_source=$packageSuffix';
+  static String get silverPriceUrl =>
+      'https://www.google.com/search?q=silver+price+per+gram&utm_source=$packageSuffix';
 }
