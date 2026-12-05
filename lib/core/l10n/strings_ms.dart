@@ -334,6 +334,6 @@ const Map<String, String> msStrings = {
       'Masukkan harga sekilogram makanan ruji anda untuk melihat jumlahnya.',
   'trackNoCalc': 'Belum ada kiraan disimpan. Kira zakat anda, kemudian simpan dari halaman keputusan.',
   'learn9t': 'Sumber angka-angka ini',
-  'learn9b': 'Nisab emas 87.48 g ialah 20 mitsqal, dan nisab perak 612.36 g ialah 200 dirham, ukuran yang dikenali sejak zaman Nabi Muhammad. Nisab tanaman ialah 5 ausuk, kira-kira 653 kg bijirin. Zakat fitrah ialah satu sa\' makanan ruji, kira-kira 2.5 hingga 3 kg, bagi setiap orang.',
+  'learn9b': 'Nisab emas 87.48 g ialah 20 mitsqal, dan nisab perak 612.36 g ialah 200 dirham, ukuran yang dikenali sejak zaman Nabi Muhammad. Nisab tanaman ialah 5 ausuk, kira-kira 653 kg bijirin. Zakat fitrah ialah satu sa\' makanan ruji, kira-kira 2.5 hingga 3 kg, bagi setiap orang. Sesetengah institusi, seperti Dar al-Ifta Mesir dan AAOIFI, menggunakan 85 g emas; aplikasi ini menggunakan 87.48 g.',
   'bothNisabs': 'Ambang: emas {gold} · perak {silver}. Perak ialah ambang lebih rendah dan lebih berhati-hati; emas ialah pandangan klasik.',
 };

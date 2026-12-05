@@ -332,6 +332,6 @@ const Map<String, String> frStrings = {
       'Entrez le prix au kilo de votre aliment de base pour voir le total.',
   'trackNoCalc': 'Aucun calcul enregistré pour le moment. Calculez votre zakat, puis enregistrez-le depuis la page de résultat.',
   'learn9t': "D'où viennent les chiffres",
-  'learn9b': "Le nisab de l'or, 87,48 g, correspond à 20 mithqals, et celui de l'argent, 612,36 g, à 200 dirhams, poids connus depuis l'époque du Prophète Muhammad. Le nisab des récoltes est de 5 awsuq, environ 653 kg de grain. La zakat al-Fitr est d'un sa' de nourriture de base, environ 2,5 à 3 kg, par personne.",
+  'learn9b': "Le nisab de l'or, 87,48 g, correspond à 20 mithqals, et celui de l'argent, 612,36 g, à 200 dirhams, poids connus depuis l'époque du Prophète Muhammad. Le nisab des récoltes est de 5 awsuq, environ 653 kg de grain. La zakat al-Fitr est d'un sa' de nourriture de base, environ 2,5 à 3 kg, par personne. Certaines institutions, comme Dar al-Ifta d'Égypte et l'AAOIFI, retiennent 85 g d'or ; l'application utilise 87,48 g.",
   'bothNisabs': 'Seuils : or {gold} · argent {silver}. L\'argent est le seuil le plus bas et le plus prudent ; l\'or est l\'avis classique.',
 };
