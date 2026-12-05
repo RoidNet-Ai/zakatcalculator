@@ -59,6 +59,11 @@ const Map<String, String> msStrings = {
   'debts': 'Hutang yang matang dalam setahun',
   'bills': 'Bil dan perbelanjaan yang perlu dibayar sekarang',
   'seeResult': 'Lihat keputusan penuh',
+  'wizIntro': 'Jawab beberapa soalan ringkas dan lihat zakat anda dalam lebih kurang satu minit. Langkau apa yang tidak berkaitan.',
+  'wizStart': 'Mula',
+  'wizBack': 'Kembali',
+  'wizNext': 'Seterusnya',
+  'wizStep': 'Langkah {i} daripada {n}',
   'clearAll': 'Kosongkan semua',
   'clearConfirm':
       'Padam semua jumlah yang anda masukkan? Harga dan tetapan kekal.',

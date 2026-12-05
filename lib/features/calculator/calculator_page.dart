@@ -27,6 +27,9 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
   // Bumped on "clear" so every field rebuilds with an empty controller.
   int _gen = 0;
 
+  // Current wizard step (0 = intro).
+  int _step = 0;
+
   @override
   void initState() {
     super.initState();
@@ -85,23 +88,51 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
       onChanged: (v) => store.setAmount(key, v),
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t('calcTitle')),
-        actions: [
-          IconButton(
-            tooltip: context.t('clearAll'),
-            onPressed: _confirmClear,
-            icon: const Icon(Icons.restart_alt),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
-        children: [
-          _Summary(result: result, currency: cur),
-          const SizedBox(height: 14),
-          SectionCard(
+    // Steps: intro, cash, gold and silver, prices, investments, owed, debts.
+    const lastStep = 6;
+
+    Widget stepBody() {
+      switch (_step) {
+        case 0:
+          return const _WizardIntro();
+        case 1:
+          return SectionCard(
+            icon: Icons.payments_outlined,
+            title: context.t('secCash'),
+            children: [amount('cash', 'cash'), amount('bank', 'bank')],
+          );
+        case 2:
+          return SectionCard(
+            icon: Icons.diamond_outlined,
+            title: context.t('secGold'),
+            trailing: TextButton.icon(
+              onPressed: _addGold,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(context.t('addGold')),
+            ),
+            children: [
+              if (input.goldItems.isEmpty)
+                EmptyHint(
+                  icon: Icons.diamond_outlined,
+                  text: context.t('goldEmpty'),
+                ),
+              for (var i = 0; i < input.goldItems.length; i++)
+                _GoldTile(
+                  item: input.goldItems[i],
+                  onDelete: () => store.removeGold(i),
+                ),
+              MoneyField(
+                key: ValueKey('f_sg_$_gen'),
+                label: context.t('silverGrams'),
+                initial: input.silverGrams,
+                suffix: 'g',
+                onChanged: (v) =>
+                    store.updateInput((i) => i.copyWith(silverGrams: v)),
+              ),
+            ],
+          );
+        case 3:
+          return SectionCard(
             icon: Icons.sell_outlined,
             title: context.t('pricesTitle'),
             children: [
@@ -161,45 +192,9 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
                 ],
               ),
             ],
-          ),
-          const SizedBox(height: 14),
-          SectionCard(
-            icon: Icons.payments_outlined,
-            title: context.t('secCash'),
-            children: [amount('cash', 'cash'), amount('bank', 'bank')],
-          ),
-          const SizedBox(height: 14),
-          SectionCard(
-            icon: Icons.diamond_outlined,
-            title: context.t('secGold'),
-            trailing: TextButton.icon(
-              onPressed: _addGold,
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(context.t('addGold')),
-            ),
-            children: [
-              if (input.goldItems.isEmpty)
-                EmptyHint(
-                  icon: Icons.diamond_outlined,
-                  text: context.t('goldEmpty'),
-                ),
-              for (var i = 0; i < input.goldItems.length; i++)
-                _GoldTile(
-                  item: input.goldItems[i],
-                  onDelete: () => store.removeGold(i),
-                ),
-              MoneyField(
-                key: ValueKey('f_sg_$_gen'),
-                label: context.t('silverGrams'),
-                initial: input.silverGrams,
-                suffix: 'g',
-                onChanged: (v) =>
-                    store.updateInput((i) => i.copyWith(silverGrams: v)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          SectionCard(
+          );
+        case 4:
+          return SectionCard(
             icon: Icons.trending_up,
             title: context.t('secInvest'),
             children: [
@@ -208,31 +203,127 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
               amount('crypto', 'crypto'),
               amount('other', 'other'),
             ],
-          ),
-          const SizedBox(height: 14),
-          SectionCard(
+          );
+        case 5:
+          return SectionCard(
             icon: Icons.handshake_outlined,
             title: context.t('secOwed'),
             children: [amount('receivables', 'receivables')],
+          );
+        default:
+          return Column(
+            children: [
+              SectionCard(
+                icon: Icons.remove_circle_outline,
+                title: context.t('secDebts'),
+                children: [amount('debts', 'debts'), amount('bills', 'bills')],
+              ),
+              const SizedBox(height: 14),
+              _Summary(result: result, currency: cur),
+            ],
+          );
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.t('calcTitle')),
+        actions: [
+          IconButton(
+            tooltip: context.t('clearAll'),
+            onPressed: _confirmClear,
+            icon: const Icon(Icons.restart_alt),
           ),
-          const SizedBox(height: 14),
-          SectionCard(
-            icon: Icons.remove_circle_outline,
-            title: context.t('secDebts'),
-            children: [amount('debts', 'debts'), amount('bills', 'bills')],
-          ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: () => context.push('/result'),
-            icon: const Icon(Icons.fact_check_outlined),
-            label: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(context.t('seeResult')),
-            ),
-          ),
-          const SizedBox(height: 12),
         ],
       ),
+      body: Column(
+        children: [
+          if (_step > 0)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: LinearProgressIndicator(
+                      value: _step / lastStep,
+                      minHeight: 6,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    context.t('wizStep', {'i': '$_step', 'n': '$lastStep'}),
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: ListView(
+              key: ValueKey(_step),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 16),
+              children: [stepBody()],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
+              child: Row(
+                children: [
+                  if (_step > 0)
+                    OutlinedButton(
+                      onPressed: () => setState(() => _step--),
+                      child: Text(context.t('wizBack')),
+                    ),
+                  const Spacer(),
+                  if (_step == 0)
+                    FilledButton(
+                      onPressed: () => setState(() => _step = 1),
+                      child: Text(context.t('wizStart')),
+                    )
+                  else if (_step < lastStep)
+                    FilledButton(
+                      onPressed: () => setState(() => _step++),
+                      child: Text(context.t('wizNext')),
+                    )
+                  else
+                    FilledButton.icon(
+                      onPressed: () => context.push('/result'),
+                      icon: const Icon(Icons.fact_check_outlined),
+                      label: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(context.t('seeResult')),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WizardIntro extends StatelessWidget {
+  const _WizardIntro();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 32),
+        Icon(
+          Icons.calculate_outlined,
+          size: 56,
+          color: theme.colorScheme.primary,
+        ),
+        const SizedBox(height: 16),
+        Text(context.t('wizIntro'), style: theme.textTheme.bodyLarge),
+      ],
     );
   }
 }

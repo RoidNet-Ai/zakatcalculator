@@ -42,12 +42,23 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Silver price'), '1');
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Cash on hand'),
       '10000',
     );
-    await tester.pump();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Silver price'), '1');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
     expect(find.text('250.00 USD'), findsWidgets);
     expect(find.text('Above nisab, zakat is due'), findsOneWidget);
   });

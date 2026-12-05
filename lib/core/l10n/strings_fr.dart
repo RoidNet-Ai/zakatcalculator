@@ -59,6 +59,11 @@ const Map<String, String> frStrings = {
   'debts': 'Dettes exigibles dans l\'année',
   'bills': 'Factures et dépenses à payer maintenant',
   'seeResult': 'Voir le résultat complet',
+  'wizIntro': 'Répondez à quelques questions courtes et voyez votre zakat en environ une minute. Sautez ce qui ne vous concerne pas.',
+  'wizStart': 'Commencer',
+  'wizBack': 'Retour',
+  'wizNext': 'Suivant',
+  'wizStep': 'Étape {i} sur {n}',
   'clearAll': 'Tout effacer',
   'clearConfirm':
       'Effacer tous les montants saisis ? Les prix et réglages restent.',

@@ -59,6 +59,11 @@ const Map<String, String> idStrings = {
   'debts': 'Utang jatuh tempo dalam setahun',
   'bills': 'Tagihan dan biaya yang harus dibayar sekarang',
   'seeResult': 'Lihat hasil lengkap',
+  'wizIntro': 'Jawab beberapa pertanyaan singkat dan lihat zakat Anda dalam sekitar satu menit. Lewati yang tidak berlaku.',
+  'wizStart': 'Mulai',
+  'wizBack': 'Kembali',
+  'wizNext': 'Lanjut',
+  'wizStep': 'Langkah {i} dari {n}',
   'clearAll': 'Hapus semua',
   'clearConfirm':
       'Hapus semua angka yang Anda masukkan? Harga dan pengaturan tetap ada.',
