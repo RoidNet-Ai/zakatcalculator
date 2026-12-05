@@ -41,7 +41,6 @@ Mark the day your year starts and see the days left, with Hijri dates beside the
 ✅ Business zakat: stock, cash, money owed to you and short-term bills
 ✅ Crops and harvest: 10%, 5% or 7.5% depending on how the land was watered
 ✅ A short guide: who pays, what counts, who can receive it and how to give
-✅ Links to well-known zakat charities for your currency
 
 🌍 Your language
 

@@ -312,8 +312,6 @@ const Map<String, String> msStrings = {
   'bizShare': 'Bahagian pemilikan anda',
   'bizNote': 'Zakat ialah 2.5% daripada harta perniagaan bersih selepas satu tahun hijrah. Jangan masukkan aset yang sama sekali lagi dalam kalkulator utama. Tanya ulama untuk kes yang rumit.',
   'nastaliq': 'Tulisan Nastaliq untuk Urdu',
-  'charityTitle': 'Tempat menyalurkan',
-  'charityNote': 'Laman web rasmi institusi zakat yang dikenali untuk mata wang anda. Aplikasi tidak menerima bayaran dan tidak mengutamakan mana-mana institusi. Pastikan penerima layak, dan tanya ulama jika ragu.',
   'feedbackTitle': 'Hantar maklum balas',
   'feedbackSub': 'Beritahu kami apa yang perlu dipertingkat',
   'feedbackMsgHint': 'Mesej anda',

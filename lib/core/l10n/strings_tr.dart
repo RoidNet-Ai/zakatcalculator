@@ -310,8 +310,6 @@ const Map<String, String> trStrings = {
   'bizShare': 'Ortaklık payınız',
   'bizNote': 'Zekat, bir kameri yıl sonunda net ticari servetin %2,5\'idir. Aynı varlıkları ana hesaplayıcıya tekrar girmeyin. Karmaşık durumlarda bir âlime danışın.',
   'nastaliq': 'Urduca için Nestalik yazı',
-  'charityTitle': 'Zekatı nereye vermeli',
-  'charityNote': 'Para biriminize uygun, tanınmış zekat kuruluşlarının resmi siteleri. Uygulama ödeme almaz ve birini diğerine tercih etmez. Alıcının uygun olduğundan emin olun, tereddüt ederseniz bir âlime danışın.',
   'feedbackTitle': 'Geri bildirim gönder',
   'feedbackSub': 'Neyi geliştirmemiz gerektiğini söyleyin',
   'feedbackMsgHint': 'Mesajınız',

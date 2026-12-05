@@ -310,8 +310,6 @@ const Map<String, String> frStrings = {
   'bizShare': 'Votre part de propriété',
   'bizNote': 'La zakat est de 2,5 % de la richesse commerciale nette après une année lunaire. Ne saisissez pas les mêmes actifs dans le calculateur principal. Demandez conseil à un savant pour les cas complexes.',
   'nastaliq': 'Écriture nastaliq pour l\'ourdou',
-  'charityTitle': 'Où donner',
-  'charityNote': 'Sites officiels d\'organismes de zakat reconnus pour votre devise. L\'application ne reçoit aucun paiement et n\'en recommande aucun en particulier. Vérifiez que le bénéficiaire est éligible, et demandez conseil à un savant en cas de doute.',
   'feedbackTitle': 'Envoyer un avis',
   'feedbackSub': 'Dites-nous quoi améliorer',
   'feedbackMsgHint': 'Votre message',

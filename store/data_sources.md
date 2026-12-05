@@ -12,7 +12,3 @@ Risks to keep in mind
 - Neither source guarantees accuracy. Prices are spot, not the local jeweller or market price.
 - If volume grows, move to a keyed plan or a small own proxy that caches once an hour.
 
-# Charity links (checked Nov 27, 2026)
-Opened in the browser only, no payments in the app. Each page loaded with the expected organisation title, or came from the organisation's own search result:
-TDV (tdv.org/tr-TR/zekat), BAZNAS, Dompet Dhuafa, PPZ-MAIWP (zakat.com.my), Zakat Board Bangladesh (ezakat.gov.bd, from the Islamic Foundation result), Edhi, Alkhidmat, Secours Islamique France, Ehsan (ehsan.sa), Kuwait Zakat House, UAE Zakat Fund (zakatfund.gov.ae, appeared in search; site did not load in the crawler), Qatar Charity, Egyptian Food Bank, Islamic Relief UK, Canada and Worldwide.
-Rejected: misrelkheir.org (serves unrelated Japanese content), zakat.org.my (a local agent site, not the official LZS).
