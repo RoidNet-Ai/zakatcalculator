@@ -10,7 +10,7 @@ Zakat Calculator checks your wealth against the nisab and shows the 2.5% you owe
 
 🥇 You set the prices and the rules
 
-Many scholars follow the silver nisab today because it is safer for the poor. Others follow gold. The app shows both and lets you pick. Type in today's gold and silver price per gram, or fetch live prices when you are online. Worn jewelry can be counted or left out, to match your school: Hanafi, Shafii, Maliki or Hanbali.
+Many scholars follow the silver nisab today because it is safer for the poor. Others follow gold. The app shows both and lets you pick. Type in today's gold and silver price per gram. Live price lookup is part of Pro. Worn jewelry can be counted or left out, to match your school: Hanafi, Shafii, Maliki or Hanbali.
 
 ✅ Zakat due and nisab status at the top of the screen
 ✅ A clear breakdown of every part of your wealth
@@ -39,7 +39,7 @@ English, Arabic, Turkish, Urdu, Indonesian, French, Malay and Bengali, with full
 
 💎 Pro, if you want it
 
-The calculator and the tools are open to everyone. A one-time Pro purchase supports ongoing development and adds saved history, reminders and PDF export. There is no subscription.
+The calculator and the tools are open to everyone. Pro adds live prices, saved history, reminders and PDF export. Choose a monthly or yearly subscription, or a one-time lifetime purchase. Subscriptions renew automatically until you cancel them in your store account settings. Prices are shown in the store before you buy.
 
 🔒 Your numbers stay with you
 
