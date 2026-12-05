@@ -1,0 +1,5 @@
+Nakit, altın, gümüş ve birikim için zekat hesaplayıcı.
+- Gümüş veya altın nisabı, %2,5 zekat
+- Fitre ve ürün zekatı
+- Zekat günü hatırlatıcısı, hicri tarih ve ödeme takibi
+- Sonucu görsel olarak paylaşın

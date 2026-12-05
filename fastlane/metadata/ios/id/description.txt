@@ -1,0 +1,21 @@
+Kalkulator Zakat: Nisab & Emas adalah kalkulator zakat Islami yang sederhana untuk uang tunai, tabungan bank, emas, perak, saham dan barang dagangan. Masukkan harta Anda, tambahkan utang, lalu aplikasi memeriksa nisab dan menampilkan zakat 2,5% yang harus dibayar.
+
+Fitur
+- Hitung zakat maal untuk uang, rekening bank, emas, perak dan investasi
+- Nisab perak (612,36 g) atau emas (87,48 g) diperiksa otomatis
+- Zakat emas menurut kadar: 24, 22, 21, 18 dan 14 karat; perhiasan bisa dihitung atau tidak
+- Utang dikurangi sebelum zakat dihitung
+- Jumlah zakat dan status nisab langsung terlihat
+- Zakat fitrah untuk seluruh keluarga dan zakat hasil panen
+- Hitung mundur tanggal zakat, kalender Hijriah dan pengingat
+- Catatan pembayaran: jumlah, tanggal dan keterangan
+- Bagikan hasil sebagai gambar ke keluarga atau akuntan
+- Panduan singkat 8 golongan penerima zakat
+
+Privasi
+Angka Anda tersimpan di ponsel. Tidak perlu akun dan aplikasi berjalan tanpa internet. Aplikasi menampilkan iklan dari Google AdMob, dan Anda dapat mengatur pilihan privasi iklan di Pengaturan. Laporan penggunaan dan kerusakan anonim (Firebase) dikirim agar bug bisa diperbaiki. Masukan hanya dikirim saat Anda menekan kirim.
+
+Perlu diketahui
+Aplikasi ini alat bantu, bukan fatwa. Pendapat ulama berbeda pada beberapa hal seperti perhiasan, utang dan kripto. Untuk kasus Anda, tanyakan kepada ulama yang Anda percaya.
+
+Dukungan: info@roidnet.com
