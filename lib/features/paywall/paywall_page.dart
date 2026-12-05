@@ -272,6 +272,7 @@ class _PaywallPageState extends State<PaywallPage> {
                   benefit(Icons.notifications_active_outlined, 'proB2'),
                   benefit(Icons.currency_exchange, 'proL2'),
                   benefit(Icons.picture_as_pdf_outlined, 'proB3'),
+                  benefit(Icons.block, 'proB5'),
                   const SizedBox(height: 18),
                   if (_loading)
                     const Center(child: CircularProgressIndicator())
@@ -305,9 +306,10 @@ class _PaywallPageState extends State<PaywallPage> {
                                 ),
                               )
                             : Text(
-                                context.t(_isSub(sel) ? 'subscribeCta' : 'buy', {
-                                  'price': sel.storeProduct.priceString,
-                                }),
+                                context.t(
+                                  _isSub(sel) ? 'subscribeCta' : 'buy',
+                                  {'price': sel.storeProduct.priceString},
+                                ),
                               ),
                       ),
                     ),

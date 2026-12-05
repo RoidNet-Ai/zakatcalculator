@@ -258,6 +258,7 @@ const Map<String, String> frStrings = {
   'proB2': 'Rappels de date de zakat',
   'proB3': 'Enregistrez votre résultat en PDF',
   'proB4': 'Soutient le développement continu',
+  'proB5': 'Supprime toutes les publicités',
   'adsOnlyTitle': 'Soutenir l\'application',
   'adsOnlySub': 'Un achat unique qui soutient le développement',
   'oneTime': 'Achat unique',

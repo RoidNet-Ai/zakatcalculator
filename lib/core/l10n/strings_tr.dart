@@ -259,6 +259,7 @@ const Map<String, String> trStrings = {
   'proB2': 'Zekat günü hatırlatıcıları',
   'proB3': 'Sonucu PDF olarak kaydedin',
   'proB4': 'Geliştirmeyi destekler',
+  'proB5': 'Tüm reklamları kaldırır',
   'adsOnlyTitle': 'Uygulamayı destekleyin',
   'adsOnlySub': 'Geliştirmeyi destekleyen tek seferlik satın alma',
   'oneTime': 'Tek seferlik satın alma',

@@ -261,6 +261,7 @@ const Map<String, String> msStrings = {
   'proB2': 'Peringatan tarikh zakat',
   'proB3': 'Simpan keputusan sebagai PDF',
   'proB4': 'Menyokong pembangunan berterusan',
+  'proB5': 'Buang semua iklan',
   'adsOnlyTitle': 'Sokong aplikasi',
   'adsOnlySub': 'Pembelian sekali bayar yang menyokong pembangunan',
   'oneTime': 'Pembelian sekali sahaja',

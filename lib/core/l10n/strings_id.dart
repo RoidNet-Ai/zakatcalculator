@@ -259,6 +259,7 @@ const Map<String, String> idStrings = {
   'proB2': 'Pengingat tanggal zakat',
   'proB3': 'Simpan hasil sebagai PDF',
   'proB4': 'Mendukung pengembangan berkelanjutan',
+  'proB5': 'Hapus semua iklan',
   'adsOnlyTitle': 'Dukung aplikasi',
   'adsOnlySub': 'Pembelian sekali bayar yang mendukung pengembangan',
   'oneTime': 'Pembelian sekali bayar',

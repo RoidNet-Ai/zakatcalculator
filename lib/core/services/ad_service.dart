@@ -23,7 +23,15 @@ class AdService {
   static Future<void>? _initFuture;
   static InterstitialAd? _interstitial;
   static bool _loading = false;
-  static int _retry = 2;
+  static int _retry = 0;
+  static final DateTime _launch = DateTime.now();
+  static const _backoff = [
+    Duration(seconds: 30),
+    Duration(seconds: 60),
+    Duration(minutes: 5),
+    Duration(minutes: 5),
+    Duration(minutes: 5),
+  ];
   static DateTime? _lastShown;
   static final ValueNotifier<bool> ready = ValueNotifier(false);
 
@@ -129,12 +137,14 @@ class AdService {
         onAdLoaded: (ad) {
           _interstitial = ad;
           _loading = false;
-          _retry = 2;
+          _retry = 0;
         },
         onAdFailedToLoad: (e) {
           _loading = false;
-          Future.delayed(Duration(seconds: _retry), _loadInterstitial);
-          _retry = (_retry * 2).clamp(2, 64);
+          debugPrint('Interstitial failed (${e.code}): ${e.message}');
+          if (_retry < _backoff.length) {
+            Future.delayed(_backoff[_retry++], _loadInterstitial);
+          }
         },
       ),
     );
@@ -153,6 +163,8 @@ class AdService {
         DateTime.now().difference(last) < const Duration(minutes: 3)) {
       return;
     }
+    // Quiet for the first minute after launch.
+    if (DateTime.now().difference(_launch) < const Duration(minutes: 1)) return;
     _interstitial = null;
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (a) {
@@ -160,6 +172,7 @@ class AdService {
         _loadInterstitial();
       },
       onAdFailedToShowFullScreenContent: (a, e) {
+        debugPrint('Interstitial show failed (${e.code}): ${e.message}');
         a.dispose();
         _loadInterstitial();
       },
