@@ -58,9 +58,9 @@ class PurchaseService {
 
   static Future<void> _apply(CustomerInfo info) async {
     final active = info.entitlements.active;
-    // Catalog: entitlement "pro" is attached to both products, so the product
-    // tells them apart. remove_ads turns ads off; pro_lifetime also unlocks
-    // history, reminders and PDF export.
+    // Entitlement "pro" now holds only subscriptions and lifetime; the checks
+    // below stay strict so only those products unlock
+    // Pro features.
     final entitled = active.containsKey(IAPConfig.entitlementPro);
     // Subscriptions count only while active; lifetime stays forever. Existing
     // remove_ads and pro_lifetime owners keep working as before.
@@ -71,7 +71,13 @@ class PurchaseService {
       IAPConfig.proLifetimeId,
     );
     final pro = entitled && (subActive || lifetime);
-    final noAds = entitled;
+    // "remove_ads" holds the ads-only purchase; Pro implies no ads. The product
+    // check keeps older remove_ads buyers ad-free even before RevenueCat moves
+    // them to the new entitlement.
+    final noAds =
+        pro ||
+        active.containsKey(IAPConfig.entitlementRemoveAds) ||
+        info.allPurchasedProductIdentifiers.contains(IAPConfig.removeAdsId);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(IAPConfig.proStatusKey, pro);
     await prefs.setBool(IAPConfig.premiumStatusKey, noAds);
