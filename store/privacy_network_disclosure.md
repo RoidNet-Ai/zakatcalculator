@@ -21,5 +21,5 @@ Needs the user's final review before any store form is filled.
 ## Firebase (Analytics, Crashlytics, Firestore), added after the price-fetch review
 - Firebase Analytics: app events and device/app identifiers (collected, linked to device ID, analytics purpose). No zakat amounts or entered figures are logged.
 - Firebase Crashlytics: crash logs and diagnostics (collected, not linked to identity, app functionality and analytics).
-- Firestore: reads the public `config/app_control` document (version check). Feedback is written only when the user sends it: message, optional email, app version, platform, language.
+- Firestore: reads the public `config/app_control` document (version check). The in-app feedback flow was removed (fcfd68b), so the app writes nothing to Firestore.
 - Update the Play Data safety form and the App Store privacy labels to include these before submission. The in-app privacy policy page must name them.
