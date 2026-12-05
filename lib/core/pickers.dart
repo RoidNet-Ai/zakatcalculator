@@ -1,3 +1,6 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'services/purchase_service.dart';
+import '../features/paywall/paywall_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,8 +26,18 @@ class CurrencyPicker extends ConsumerWidget {
             child: Text('${c.code}  ${context.isAr ? c.ar : c.en}'),
           ),
       ],
-      onChanged: (v) {
-        if (v != null) ref.read(appProvider.notifier).setCurrency(v);
+      onChanged: (v) async {
+        if (v == null || v == cur) return;
+        // The first currency change is free. Switching again is Pro.
+        final prefs = await SharedPreferences.getInstance();
+        final used = prefs.getBool('currency_change_used') ?? false;
+        if (used && !PurchaseService.proUnlocked) {
+          if (!context.mounted) return;
+          await openPaywall(context);
+          if (!context.mounted || !PurchaseService.proUnlocked) return;
+        }
+        await prefs.setBool('currency_change_used', true);
+        ref.read(appProvider.notifier).setCurrency(v);
       },
     );
   }

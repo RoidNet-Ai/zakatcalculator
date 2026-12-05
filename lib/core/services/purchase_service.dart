@@ -62,9 +62,15 @@ class PurchaseService {
     // tells them apart. remove_ads turns ads off; pro_lifetime also unlocks
     // history, reminders and PDF export.
     final entitled = active.containsKey(IAPConfig.entitlementPro);
-    final pro =
-        entitled &&
-        info.allPurchasedProductIdentifiers.contains(IAPConfig.proLifetimeId);
+    // Subscriptions count only while active; lifetime stays forever. Existing
+    // remove_ads and pro_lifetime owners keep working as before.
+    final subActive = info.activeSubscriptions.any(
+      (id) => id == IAPConfig.proMonthlyId || id == IAPConfig.proYearlyId,
+    );
+    final lifetime = info.allPurchasedProductIdentifiers.contains(
+      IAPConfig.proLifetimeId,
+    );
+    final pro = entitled && (subActive || lifetime);
     final noAds = entitled;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(IAPConfig.proStatusKey, pro);

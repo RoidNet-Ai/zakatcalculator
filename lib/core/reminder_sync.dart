@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'hijri.dart';
 import 'l10n/strings.dart';
 import 'reminders.dart';
 import 'store/app_store.dart';
@@ -17,5 +18,8 @@ Future<void> syncReminders(BuildContext context, AppState app) async {
     title: context.t('remTitle'),
     bodyWeek: context.t('remBodyWeek'),
     bodyDay: context.t('remBodyDay'),
+    // Pre-Ramadan reminder: one week before the next 1 Ramadan.
+    ramadanDate: DateTime.now().add(Duration(days: daysUntilRamadan(DateTime.now()))),
+    bodyRamadan: context.t('remBodyRamadan'),
   );
 }

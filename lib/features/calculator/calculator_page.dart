@@ -6,6 +6,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/services/purchase_service.dart';
+import '../paywall/paywall_page.dart';
+
 import '../../core/services/app_update_service.dart';
 import '../../core/services/price_service.dart';
 import '../../core/store/app_store.dart';
@@ -471,6 +474,11 @@ class _LivePricesState extends ConsumerState<_LivePrices> {
   }
 
   Future<void> _fetch() async {
+    // Live prices are a Pro feature. Typing prices by hand stays free.
+    if (!PurchaseService.proUnlocked) {
+      await openPaywall(context);
+      if (!mounted || !PurchaseService.proUnlocked) return;
+    }
     setState(() {
       _loading = true;
       _failed = false;

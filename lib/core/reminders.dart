@@ -12,6 +12,7 @@ class ZakatReminders {
   static bool _ready = false;
   static const _weekId = 4101;
   static const _dayId = 4102;
+  static const _ramadanId = 4103;
 
   static Future<void> _init() async {
     if (_ready) return;
@@ -44,6 +45,7 @@ class ZakatReminders {
       await _init();
       await _plugin.cancel(id: _weekId);
       await _plugin.cancel(id: _dayId);
+      await _plugin.cancel(id: _ramadanId);
     } catch (e) {
       debugPrint('reminder cancel: $e');
     }
@@ -55,11 +57,14 @@ class ZakatReminders {
     required String title,
     required String bodyWeek,
     required String bodyDay,
+    DateTime? ramadanDate,
+    String? bodyRamadan,
   }) async {
     try {
       await _init();
       await _plugin.cancel(id: _weekId);
       await _plugin.cancel(id: _dayId);
+      await _plugin.cancel(id: _ramadanId);
       final now = DateTime.now();
       const details = NotificationDetails(
         android: AndroidNotificationDetails(
@@ -84,6 +89,15 @@ class ZakatReminders {
       final day = DateTime(zakatDate.year, zakatDate.month, zakatDate.day, 9);
       await one(_weekId, day.subtract(const Duration(days: 7)), bodyWeek);
       await one(_dayId, day, bodyDay);
+      if (ramadanDate != null && bodyRamadan != null) {
+        final r = DateTime(
+          ramadanDate.year,
+          ramadanDate.month,
+          ramadanDate.day,
+          9,
+        );
+        await one(_ramadanId, r.subtract(const Duration(days: 7)), bodyRamadan);
+      }
     } catch (e) {
       debugPrint('reminder schedule: $e');
     }

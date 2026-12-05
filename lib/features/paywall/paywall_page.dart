@@ -61,12 +61,28 @@ class _PaywallPageState extends State<PaywallPage> {
   static bool _isTip(Package p) => p.storeProduct.identifier.contains('tip');
   static bool _isPro(Package p) => p.storeProduct.identifier.contains('pro');
 
-  List<Package> _buyable(Offering? o) =>
-      (o?.availablePackages ?? const <Package>[])
-          .where((p) => !_isTip(p))
-          .toList();
+  static bool _isSub(Package p) =>
+      p.packageType == PackageType.monthly ||
+      p.packageType == PackageType.annual ||
+      p.storeProduct.identifier == IAPConfig.proMonthlyId ||
+      p.storeProduct.identifier == IAPConfig.proYearlyId;
+  static bool _isYearly(Package p) =>
+      p.packageType == PackageType.annual ||
+      p.storeProduct.identifier == IAPConfig.proYearlyId;
 
-  Package _pick(List<Package> l) => l.firstWhere(_isPro, orElse: () => l.first);
+  /// Order: yearly, monthly, lifetime, then the older remove-ads purchase.
+  static int _rank(Package p) {
+    if (_isSub(p)) return _isYearly(p) ? 0 : 1;
+    return _isPro(p) ? 2 : 3;
+  }
+
+  List<Package> _buyable(Offering? o) =>
+      ((o?.availablePackages ?? const <Package>[])
+              .where((p) => !_isTip(p))
+              .toList())
+        ..sort((a, b) => _rank(a).compareTo(_rank(b)));
+
+  Package _pick(List<Package> l) => l.first;
 
   void _msg(String s) => ScaffoldMessenger.of(context)
     ..clearSnackBars()
@@ -105,10 +121,21 @@ class _PaywallPageState extends State<PaywallPage> {
     }
   }
 
-  String _name(Package p) =>
-      _isPro(p) ? context.t('proTitle') : context.t('adsOnlyTitle');
-  String _sub(Package p) =>
-      _isPro(p) ? context.t('proSub') : context.t('adsOnlySub');
+  String _name(Package p) {
+    if (_isSub(p)) {
+      return _isYearly(p) ? context.t('planYearly') : context.t('planMonthly');
+    }
+    return _isPro(p) ? context.t('proTitle') : context.t('adsOnlyTitle');
+  }
+
+  String _sub(Package p) {
+    if (_isSub(p)) {
+      return context.t(_isYearly(p) ? 'renewYearly' : 'renewMonthly', {
+        'price': p.storeProduct.priceString,
+      });
+    }
+    return _isPro(p) ? context.t('proSub') : context.t('adsOnlySub');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -169,12 +196,13 @@ class _PaywallPageState extends State<PaywallPage> {
                           ),
                         ),
                         Text(_sub(p), style: theme.textTheme.bodySmall),
-                        Text(
-                          context.t('oneTime'),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                        if (!_isSub(p))
+                          Text(
+                            context.t('oneTime'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -235,17 +263,18 @@ class _PaywallPageState extends State<PaywallPage> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    context.t('proSub'),
+                    context.t('proHeaderSub'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 18),
+                  benefit(Icons.show_chart, 'proL1'),
                   benefit(Icons.history, 'proB1'),
                   benefit(Icons.notifications_active_outlined, 'proB2'),
+                  benefit(Icons.currency_exchange, 'proL2'),
                   benefit(Icons.picture_as_pdf_outlined, 'proB3'),
-                  benefit(Icons.block, 'proB4'),
                   const SizedBox(height: 18),
                   if (_loading)
                     const Center(child: CircularProgressIndicator())
@@ -279,7 +308,7 @@ class _PaywallPageState extends State<PaywallPage> {
                                 ),
                               )
                             : Text(
-                                context.t('buy', {
+                                context.t(_isSub(sel) ? 'subscribeCta' : 'buy', {
                                   'price': sel.storeProduct.priceString,
                                 }),
                               ),
@@ -288,7 +317,9 @@ class _PaywallPageState extends State<PaywallPage> {
                   ],
                   const SizedBox(height: 6),
                   Text(
-                    context.t('termsNote'),
+                    context.t(
+                      sel != null && _isSub(sel) ? 'subTerms' : 'termsNote',
+                    ),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
