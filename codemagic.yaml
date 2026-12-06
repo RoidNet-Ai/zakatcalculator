@@ -1,0 +1,30 @@
+workflows:
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.roidnet.zakatcalculator
+      vars:
+        APP_STORE_CONNECT_PRIVATE_KEY: Encrypted(Z0FBQUFBQnJGYVpRQWhNV1NKb3ZKTm5XeFF0QkhUeVZ3N01lNHF2VEpxZ0dYRzQzc2hVaEV4SC1VZE01MVlZRXhXdGpsU1YzREVqY0xUbmNaYzh5bDdJbmFHTUgxYU9aMVU3VGxwWUl4Mk5VeU5BQVBLVy1lZHA4NTNaRWxGZVlwdm5QQWYwMU9aekQzMmYycV9ESzJVSm5DTlhfcEtXV3dxR1Z6SVFjMXphVVpyOUFFN25yaXlldXQyTlpIZi1UNzFoSHpRaDVVdWlXQkQ2akdZV0VWZ2RqZXFkQjRVa21sUHc4eFlELTljVjBTOEVicEF0QTBWeXpoRE5nanc5Nl8tUnBvTzh0ODJ5Vmdob2J6QlVkeExXQVZZMjE1M2l1dmpJbHlrMXBfVzhjWTBicjctblRxbGNETHZBRXZpYlJkcXRzcGt3SzhRN0Vwc1Zsc2dJeXRaYWVIYVd3dDFoeFBRc2tKQ1BaVlNoRzBISGtZRmNoZlZtUWdBdFp3MVFVZVpNX01SUkQ3VmoxWF95clpkSHhNcXJwYnN3cE9KSlR4YmRWT214eDNjT1hHU1lzeW1PQzg5Zz0=)
+        APP_STORE_CONNECT_KEY_IDENTIFIER: XNCL6YSP92
+        APP_STORE_CONNECT_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+    scripts:
+      - name: Set up code signing settings on Xcode project
+        script: xcode-project use-profiles
+      - name: Flutter packages
+        script: flutter packages pub get
+      - name: Build ipa
+        script: flutter build ipa --release --export-options-plist=$HOME/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
