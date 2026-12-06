@@ -68,7 +68,7 @@ class ToolsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.t('toolsTitle'))),
-      bottomNavigationBar: const BannerAdBox(),
+      bottomNavigationBar: const BannerAdBox(padBottom: false),
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         children: [

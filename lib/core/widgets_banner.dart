@@ -8,7 +8,11 @@ import 'services/purchase_service.dart';
 /// Adaptive banner. Takes no space until an ad has loaded, and nothing for
 /// premium users or when consent does not allow ad requests.
 class BannerAdBox extends StatefulWidget {
-  const BannerAdBox({super.key});
+  const BannerAdBox({super.key, this.padBottom = true});
+
+  /// Shell branches (nav bar below the banner) pass false: the NavigationBar
+  /// already clears the system inset, and padding both leaves a dead band.
+  final bool padBottom;
 
   @override
   State<BannerAdBox> createState() => _BannerAdBoxState();
@@ -76,13 +80,11 @@ class _BannerAdBoxState extends State<BannerAdBox> {
   }
 
   Widget _banner(BannerAd ad) {
-    return SafeArea(
-      top: false,
-      child: SizedBox(
-        width: ad.size.width.toDouble(),
-        height: ad.size.height.toDouble(),
-        child: AdWidget(ad: ad),
-      ),
+    final box = SizedBox(
+      width: double.infinity,
+      height: ad.size.height.toDouble(),
+      child: AdWidget(ad: ad),
     );
+    return widget.padBottom ? SafeArea(top: false, child: box) : box;
   }
 }

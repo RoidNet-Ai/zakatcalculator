@@ -255,7 +255,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     }
 
     return Scaffold(
-      bottomNavigationBar: const BannerAdBox(),
+      bottomNavigationBar: const BannerAdBox(padBottom: false),
       appBar: AppBar(
         title: Text(context.t('calcTitle')),
         actions: [
