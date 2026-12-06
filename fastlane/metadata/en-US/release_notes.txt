@@ -1,7 +1,6 @@
-Zakat calculator for cash, gold, silver and savings.
-- Nisab by silver or gold, 2.5% zakat
+First release:
+- Zakat on cash, gold, silver, savings and business stock
+- Nisab by silver or gold, 2.5% worked out
 - Fitr zakat and zakat on crops
-- Zakat date reminders, Hijri dates and a payment tracker
-- Share your result as an image
-- Who can receive zakat, school-of-thought presets
-- Eight languages, calculator works offline
+- Zakat date reminders, Hijri dates and a payment log
+- Eight languages

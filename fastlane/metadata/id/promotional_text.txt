@@ -1,1 +1,1 @@
-hitung zakat uang, emas, perak dan tabungan, lalu atur pengingat.
+Kalkulator zakat uang, emas, perak, tabungan. Nisab 2,5% otomatis

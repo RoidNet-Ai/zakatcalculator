@@ -1,1 +1,1 @@
-muslim,fitr,jewellery,silver,hijri,ramadan,eid,charity,sadaqah,wealth,tracker,reminder,mal
+zakat,calculator,nisab,gold,silver,zakah,islamic,charity,savings,money

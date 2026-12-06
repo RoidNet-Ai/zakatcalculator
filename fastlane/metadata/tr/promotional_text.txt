@@ -1,1 +1,1 @@
-nakit, altın, gümüş ve birikim zekatınızı hesaplayın, hatırlatıcı kurun.
+Nakit, altın, gümüş ve birikim için zekat hesaplama. Nisap ve %2,5 otomatik

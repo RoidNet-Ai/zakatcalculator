@@ -9,3 +9,5 @@ Flutter app (Android; iOS-ready code) that works out zakat on cash, bank savings
 - Firebase, ads and subscriptions are disabled hooks (`AppConfig` flags + `AdConfig`/`IAPConfig`); no third-party keys ship in this build.
 - Store assets: `store/` (EN and AR listings, 5 frames per language, feature graphics). Frames are rebuilt locally with `flutter test --tags screenshots --update-goldens test/screenshot_test.dart` then `python3 store/make_frames.py`.
 - Build: GitHub Actions. `ci.yml` runs analyze + tests + debug-signed APK on push; `android_release.yml` (manual) builds a signed AAB/APK and can send the APK to Telegram. Release signing needs repo secrets `KEYSTORE_BASE64`, `KEYSTORE_STORE_PASSWORD`, `KEYSTORE_KEY_PASSWORD` (falls back to the store password), `KEYSTORE_KEY_ALIAS`; Telegram needs `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `TELEGRAM_SESSION`, `TELEGRAM_CHAT_ID`.
+
+iOS metadata: `fastlane/metadata/ios/<locale>/` is the canonical iOS source; top-level `fastlane/metadata/<locale>/` dirs are synced copies of it.
