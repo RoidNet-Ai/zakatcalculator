@@ -60,4 +60,3 @@ store/apple/*/
 !store/apple/en/
 !store/apple/ar/
 fastlane/screenshots/
-fastlane/metadata/android/*/images/
