@@ -59,6 +59,7 @@ const Map<String, String> trStrings = {
   'debts': 'Yıl içinde vadesi gelen borçlar',
   'bills': 'Şimdi ödenmesi gereken fatura ve giderler',
   'seeResult': 'Tam sonucu gör',
+  'howMuch': 'Zekâtım ne kadar?',
   'wizIntro': 'Birkaç kısa soruyu yanıtlayın ve zekatınızı yaklaşık bir dakikada görün. Size uymayanları atlayın.',
   'wizStart': 'Başla',
   'wizBack': 'Geri',

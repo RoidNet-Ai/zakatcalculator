@@ -59,6 +59,7 @@ const Map<String, String> frStrings = {
   'debts': 'Dettes exigibles dans l\'année',
   'bills': 'Factures et dépenses à payer maintenant',
   'seeResult': 'Voir le résultat complet',
+  'howMuch': 'Quel est le montant de ma zakat ?',
   'wizIntro': 'Répondez à quelques questions courtes et voyez votre zakat en environ une minute. Sautez ce qui ne vous concerne pas.',
   'wizStart': 'Commencer',
   'wizBack': 'Retour',

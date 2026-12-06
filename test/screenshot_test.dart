@@ -36,6 +36,24 @@ Future<void> _loadIcons() async {
     almarai.addFont(f.then(ByteData.sublistView));
   }
   await almarai.load();
+  final amiri = FontLoader('Amiri');
+  for (final w in ['Regular', 'Bold']) {
+    amiri.addFont(
+      File('assets/fonts/amiri/Amiri-$w.ttf')
+          .readAsBytes()
+          .then(ByteData.sublistView),
+    );
+  }
+  await amiri.load();
+  final cairo = FontLoader('Cairo');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    cairo.addFont(
+      File('assets/fonts/cairo/Cairo-$w.ttf')
+          .readAsBytes()
+          .then(ByteData.sublistView),
+    );
+  }
+  await cairo.load();
   for (final fam in ['NotoSans', 'NotoSansBengali']) {
     final l = FontLoader(fam);
     for (final w in ['Regular', 'Bold']) {

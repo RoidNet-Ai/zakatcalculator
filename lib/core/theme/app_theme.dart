@@ -1,19 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
-  // Deep emerald with a warm gold accent.
-  static const Color seed = Color(0xFF0F6B4F);
-  static const Color gold = Color(0xFFC9972B);
-  static const Color goldSoft = Color(0xFFF3E3B8);
+  // Ivory, deep teal-emerald and gold: the app's visual identity.
+  static const Color ivory = Color(0xFFFBF7EC);
+  static const Color seed = Color(0xFF0F5C4D);
+  static const Color gold = Color(0xFFC8A24A);
+  static const Color goldSoft = Color(0xFFF2E7C9);
   static const Color success = Color(0xFF1F8A4C);
-  static const Color deep = Color(0xFF083D2D);
-  static const Color deeper = Color(0xFF052A1F);
+  static const Color deep = Color(0xFF0A4638);
+  static const Color deeper = Color(0xFF062F26);
+  static const Color charcoal = Color(0xFF2E2B25);
+  static const Color charcoalSoft = Color(0xFF66604F);
+  static const Color night = Color(0xFF0C1B1A);
+  static const Color nightInk = Color(0xFF241B06);
 
   // Text on the emerald hero gradient. Solid colors (no alpha) so contrast
   // is the same everywhere; tested in test/contrast_test.dart.
-  static const Color heroText = Color(0xFFF4F9F6);
-  static const Color heroSub = Color(0xFFD0E6DB);
-  static const Color chipNeutral = Color(0xFFDDEDE5);
+  static const Color heroText = Color(0xFFFDFAF1);
+  static const Color heroSub = Color(0xFFD9E5DC);
+  static const Color chipNeutral = Color(0xFFE9E2D0);
 
   // Gold that is dark enough for graphics on light tracks (3:1 or more).
   static const Color goldDark = Color(0xFF8A6100);
@@ -58,17 +63,48 @@ class AppTheme {
   }
 
   static ThemeData build(Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(
+    final light = brightness == Brightness.light;
+    var scheme = ColorScheme.fromSeed(
       seedColor: AppColors.seed,
       brightness: brightness,
+    );
+    scheme = light
+        ? scheme.copyWith(
+            primary: AppColors.seed,
+            onPrimary: Colors.white,
+            onSurface: AppColors.charcoal,
+            onSurfaceVariant: AppColors.charcoalSoft,
+          )
+        : scheme.copyWith(
+            primary: AppColors.gold,
+            onPrimary: AppColors.nightInk,
+            surface: AppColors.night,
+          );
+    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    final textTheme = base.textTheme.apply(fontFamily: 'Cairo');
+    // Amiri for headings (naskh serif, Arabic + Latin); Cairo body.
+    TextStyle? amiri(TextStyle? s, [FontWeight w = FontWeight.w700]) =>
+        s?.copyWith(
+          fontFamily: 'Amiri',
+          fontFamilyFallback: const ['Cairo', 'Almarai'],
+          fontWeight: w,
+        );
+    final themed = textTheme.copyWith(
+      displayLarge: amiri(textTheme.displayLarge),
+      displayMedium: amiri(textTheme.displayMedium),
+      displaySmall: amiri(textTheme.displaySmall),
+      headlineLarge: amiri(textTheme.headlineLarge),
+      headlineMedium: amiri(textTheme.headlineMedium),
+      headlineSmall: amiri(textTheme.headlineSmall),
+      titleLarge: amiri(textTheme.titleLarge),
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: 'Almarai',
-      scaffoldBackgroundColor: brightness == Brightness.light
-          ? const Color(0xFFF8F6EE)
-          : scheme.surface,
+      textTheme: themed,
+      primaryTextTheme: themed,
+      fontFamily: 'Cairo',
+      scaffoldBackgroundColor: light ? AppColors.ivory : scheme.surface,
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,

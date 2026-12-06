@@ -59,6 +59,7 @@ const Map<String, String> idStrings = {
   'debts': 'Utang jatuh tempo dalam setahun',
   'bills': 'Tagihan dan biaya yang harus dibayar sekarang',
   'seeResult': 'Lihat hasil lengkap',
+  'howMuch': 'Berapa zakat saya?',
   'wizIntro': 'Jawab beberapa pertanyaan singkat dan lihat zakat Anda dalam sekitar satu menit. Lewati yang tidak berlaku.',
   'wizStart': 'Mulai',
   'wizBack': 'Kembali',

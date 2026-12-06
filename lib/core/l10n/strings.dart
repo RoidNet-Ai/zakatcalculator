@@ -78,6 +78,7 @@ const Map<String, String> enStrings = {
   'disclaimer': 'This calculator is an aid, not a fatwa. For your own case, ask a trusted scholar.',
   // Calculator
   'calcTitle': 'Zakat calculator',
+  'howMuch': 'How much is my zakat?',
   'liveDue': 'Zakat due',
   'netWealth': 'Net wealth',
   'nisabLabel': 'Nisab',
@@ -425,6 +426,7 @@ const Map<String, String> arStrings = {
   'disclaimer':
       'هذه الحاسبة أداة مساعدة وليست فتوى. لحالتك الخاصة اسأل عالمًا تثق به.',
   'calcTitle': 'حاسبة الزكاة',
+  'howMuch': 'كم زكاتي؟',
   'liveDue': 'الزكاة المستحقة',
   'netWealth': 'صافي المال',
   'nisabLabel': 'النصاب',

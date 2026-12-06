@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'format.dart';
@@ -120,7 +122,8 @@ class SectionCard extends StatelessWidget {
   }
 }
 
-/// Emerald gradient hero card used for headline numbers.
+/// Emerald gradient hero card with a low-opacity eight-point star lattice
+/// and a scales-and-coin motif behind the headline numbers.
 class HeroCard extends StatelessWidget {
   const HeroCard({super.key, required this.child});
   final Widget child;
@@ -129,7 +132,6 @@ class HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         gradient: const LinearGradient(
@@ -138,9 +140,64 @@ class HeroCard extends StatelessWidget {
           colors: [AppColors.seed, AppColors.deep],
         ),
       ),
-      child: child,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: CustomPaint(painter: _StarLatticePainter()),
+            ),
+            const PositionedDirectional(
+              end: -18,
+              top: -18,
+              child: Icon(
+                Icons.balance,
+                size: 130,
+                color: Color(0x14F2E7C9),
+              ),
+            ),
+            Padding(padding: const EdgeInsets.all(20), child: child),
+          ],
+        ),
+      ),
     );
   }
+}
+
+/// Repeating eight-point star lattice, painted faintly over the hero.
+class _StarLatticePainter extends CustomPainter {
+  const _StarLatticePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0x12F2E7C9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    const cell = 46.0;
+    for (var y = -cell; y < size.height + cell; y += cell) {
+      for (var x = -cell; x < size.width + cell; x += cell) {
+        final c = Offset(x + cell / 2, y + cell / 2);
+        const r = cell * 0.34;
+        final path = Path();
+        for (var i = 0; i < 16; i++) {
+          final angle = (i * 22.5 - 90) * 3.141592653589793 / 180;
+          final rr = i.isEven ? r : r * 0.42;
+          final p = c + Offset(rr * cos(angle), rr * sin(angle));
+          if (i == 0) {
+            path.moveTo(p.dx, p.dy);
+          } else {
+            path.lineTo(p.dx, p.dy);
+          }
+        }
+        path.close();
+        canvas.drawPath(path, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarLatticePainter old) => false;
 }
 
 class StatusChip extends StatelessWidget {

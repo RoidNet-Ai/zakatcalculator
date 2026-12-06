@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/strings.dart';
+import '../../core/theme/app_theme.dart';
 
 class DistributionPage extends ConsumerWidget {
   const DistributionPage({super.key});
@@ -21,6 +24,14 @@ class DistributionPage extends ConsumerWidget {
               style: theme.textTheme.bodyLarge,
             ),
           ),
+          Center(
+            child: SizedBox(
+              width: 190,
+              height: 190,
+              child: CustomPaint(painter: _GivePiePainter()),
+            ),
+          ),
+          const SizedBox(height: 16),
           for (var n = 1; n <= 8; n++)
             Card(
               child: ListTile(
@@ -50,4 +61,48 @@ class DistributionPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The eight categories of zakat recipients as an equal-share donut.
+class _GivePiePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    const colors = [
+      AppColors.seed,
+      AppColors.gold,
+      AppColors.deep,
+      AppColors.goldDark,
+    ];
+    const gap = 0.035;
+    for (var i = 0; i < 8; i++) {
+      final paint = Paint()
+        ..color = colors[i % colors.length]
+        ..style = PaintingStyle.fill;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -pi / 2 + i * pi / 4 + gap / 2,
+        pi / 4 - gap,
+        true,
+        paint,
+      );
+    }
+    canvas.drawCircle(
+      center,
+      radius * 0.52,
+      Paint()..color = AppColors.ivory,
+    );
+    canvas.drawCircle(
+      center,
+      radius * 0.52,
+      Paint()
+        ..color = AppColors.goldDark
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GivePiePainter old) => false;
 }

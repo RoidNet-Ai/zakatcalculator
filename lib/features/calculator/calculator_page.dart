@@ -94,7 +94,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     Widget stepBody() {
       switch (_step) {
         case 0:
-          return const _WizardIntro();
+          return _WizardIntro(app: app, result: result, currency: cur);
         case 1:
           return SectionCard(
             icon: Icons.payments_outlined,
@@ -244,10 +244,25 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
               child: Row(
                 children: [
                   Expanded(
-                    child: LinearProgressIndicator(
-                      value: _step / lastStep,
-                      minHeight: 6,
-                      borderRadius: BorderRadius.circular(3),
+                    // The jar fills with coins as the entered wealth (or the
+                    // wizard step, before prices are known) grows.
+                    child: SizedBox(
+                      height: 56,
+                      child: CustomPaint(
+                        painter: _CoinJarPainter(
+                          fill: result.priceMissing
+                              ? _step / lastStep
+                              : (result.nisab <= 0
+                                    ? _step / lastStep
+                                    : (result.net / result.nisab).clamp(
+                                        _step / lastStep * 0.25,
+                                        1.0,
+                                      )),
+                          color: AppColors.gold,
+                          track: AppColors.goldDark,
+                          line: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -307,25 +322,248 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
 }
 
 class _WizardIntro extends StatelessWidget {
-  const _WizardIntro();
+  const _WizardIntro({
+    required this.app,
+    required this.result,
+    required this.currency,
+  });
+  final AppState app;
+  final ZakatResult result;
+  final String currency;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hawl = app.hawlStart;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 32),
-        Icon(
-          Icons.calculate_outlined,
-          size: 56,
-          color: theme.colorScheme.primary,
+        const SizedBox(height: 8),
+        HeroCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.t('howMuch'),
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: AppColors.heroText,
+                  fontFamily: 'Amiri',
+                  fontFamilyFallback: const ['Cairo', 'Almarai'],
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                context.t('wizIntro'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.heroSub,
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
-        Text(context.t('wizIntro'), style: theme.textTheme.bodyLarge),
+        _NisabBar(result: result, currency: currency),
+        const SizedBox(height: 12),
+        _HawlTimeline(hawlStart: hawl),
       ],
     );
   }
+}
+
+/// Nisab status bar: how far the current net wealth is from the nisab.
+class _NisabBar extends StatelessWidget {
+  const _NisabBar({required this.result, required this.currency});
+  final ZakatResult result;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final missing = result.priceMissing || result.nisab <= 0;
+    final frac = missing ? 0.0 : (result.net / result.nisab).clamp(0.0, 1.0);
+    final reached = result.nisabReached;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.t('nisabLabel'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    missing
+                        ? context.t('pricesNeeded')
+                        : reached
+                        ? context.t('aboveNisab')
+                        : '${money(result.net, currency)} / '
+                              '${money(result.nisab, currency)}',
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: frac,
+                minHeight: 8,
+                backgroundColor: AppColors.chipNeutral,
+                valueColor: AlwaysStoppedAnimation(
+                  reached ? AppColors.gold : AppColors.seed,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hawl timeline: progress through the lunar year since the hawl start.
+class _HawlTimeline extends StatelessWidget {
+  const _HawlTimeline({required this.hawlStart});
+  final DateTime? hawlStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final h = hawlStart;
+    const lunarYear = 354;
+    final elapsed = h == null
+        ? 0
+        : DateTime.now().difference(h).inDays.clamp(0, lunarYear);
+    final left = lunarYear - elapsed;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.nights_stay_outlined,
+                  size: 18,
+                  color: AppColors.goldDark,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    context.t('hawlTitle'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (h != null)
+                  Flexible(
+                    child: Text(
+                      context.t('daysLeft', {'n': '$left'}),
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (h == null)
+              Text(
+                context.t('hawlSub'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              )
+            else
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: elapsed / lunarYear,
+                  minHeight: 8,
+                  backgroundColor: AppColors.chipNeutral,
+                  valueColor: const AlwaysStoppedAnimation(AppColors.goldDark),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A jar that fills with gold coins as [fill] goes from 0 to 1.
+class _CoinJarPainter extends CustomPainter {
+  const _CoinJarPainter({
+    required this.fill,
+    required this.color,
+    required this.track,
+    required this.line,
+  });
+  final double fill;
+  final Color color;
+  final Color track;
+  final Color line;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final jar = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(14),
+    );
+    canvas.drawRRect(
+      jar,
+      Paint()
+        ..color = line.withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+    if (fill <= 0) return;
+    final inner = jar.deflate(4);
+    canvas.save();
+    canvas.clipRRect(inner);
+    final r = inner.height / 3.4;
+    const maxCoins = 12;
+    final coins = (fill * maxCoins).round().clamp(1, maxCoins);
+    final paint = Paint()..color = color;
+    final stroke = Paint()
+      ..color = track
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    for (var i = 0; i < coins; i++) {
+      final col = i % 6;
+      final row = i ~/ 6;
+      final x = inner.left +
+          inner.width * (col + 0.5) / 6 +
+          (row.isOdd ? inner.width / 14 : 0);
+      final y = inner.bottom - r - row * r * 1.1;
+      final c = Offset(x, y);
+      canvas.drawCircle(c, r, paint);
+      canvas.drawCircle(c, r, stroke);
+      canvas.drawCircle(c, r * 0.55, stroke);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CoinJarPainter old) =>
+      old.fill != fill || old.color != color || old.track != track;
 }
 
 class _Summary extends StatelessWidget {
