@@ -85,6 +85,8 @@ const Map<String, String> enStrings = {
   'belowNisab': 'Below nisab, no zakat due',
   'aboveNisab': 'Above nisab, zakat is due',
   'pricesNeeded': 'Enter today\'s gold or silver price to check the nisab',
+  'pricesEstimate': 'Built-in estimate of {date}. Tap to set today\'s price.',
+  'resultEstimateNote': 'This uses the built-in estimate of {date}. Enter today\'s gold price in the calculator for an exact figure.',
   'pricesTitle': 'Metal prices',
   'pricesHint':
       'Prices per gram in {cur}. Check a live price, then type it in.',
@@ -324,9 +326,9 @@ const Map<String, String> enStrings = {
   'renewMonthly': '{price} per month. Renews automatically.',
   'renewYearly': '{price} per year. Renews automatically.',
   'subscribeCta': 'Subscribe for {price}',
-  'subTerms':
-      'Monthly and yearly plans renew automatically at the price shown until you cancel in your Google Play or App Store settings, at least 24 hours before renewal. Lifetime is charged once.',
-  'remBodyRamadan': 'Ramadan begins in about a week. A good time to check your zakat.',
+  'subTerms': 'Monthly and yearly plans renew automatically at the price shown until you cancel in your Google Play or App Store settings, at least 24 hours before renewal. Lifetime is charged once.',
+  'remBodyRamadan':
+      'Ramadan begins in about a week. A good time to check your zakat.',
 
   'proB1': 'Saved history of your yearly zakat',
   'proB2': 'Zakat date and pre-Ramadan reminders',
@@ -433,6 +435,8 @@ const Map<String, String> arStrings = {
   'belowNisab': 'أقل من النصاب، لا زكاة عليك',
   'aboveNisab': 'بلغ النصاب، الزكاة واجبة',
   'pricesNeeded': 'أدخل سعر الذهب أو الفضة اليوم لمعرفة النصاب',
+  'pricesEstimate': 'تقدير مدمج بتاريخ {date}. اضغط لإدخال سعر اليوم.',
+  'resultEstimateNote': 'هذه النتيجة تعتمد على التقدير المدمج بتاريخ {date}. أدخل سعر الذهب اليوم في الحاسبة للحصول على رقم دقيق.',
   'pricesTitle': 'أسعار المعادن',
   'pricesHint': 'السعر لكل غرام بعملة {cur}. تحقق من السعر الحالي ثم اكتبه.',
   'goldPrice': 'سعر الذهب (عيار 24)',
@@ -664,8 +668,7 @@ const Map<String, String> arStrings = {
   'renewMonthly': '{price} شهريًا. يتجدد تلقائيًا.',
   'renewYearly': '{price} سنويًا. يتجدد تلقائيًا.',
   'subscribeCta': 'اشترك بـ {price}',
-  'subTerms':
-      'الاشتراكان الشهري والسنوي يتجددان تلقائيًا بالسعر المعروض حتى تلغيهما من إعدادات Google Play أو App Store قبل التجديد بـ 24 ساعة على الأقل. الاشتراك مدى الحياة يُدفع مرة واحدة.',
+  'subTerms': 'الاشتراكان الشهري والسنوي يتجددان تلقائيًا بالسعر المعروض حتى تلغيهما من إعدادات Google Play أو App Store قبل التجديد بـ 24 ساعة على الأقل. الاشتراك مدى الحياة يُدفع مرة واحدة.',
   'remBodyRamadan': 'يبدأ رمضان بعد نحو أسبوع. وقت مناسب لمراجعة زكاتك.',
 
   'proB1': 'سجل محفوظ لزكاتك كل سنة',

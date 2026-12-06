@@ -10,8 +10,8 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../paywall/paywall_page.dart';
+import '../../core/services/price_estimates.dart';
 import '../../core/services/purchase_service.dart';
-
 import '../../core/services/ad_service.dart';
 import '../../core/widgets_banner.dart';
 import '../../core/format.dart';
@@ -25,9 +25,8 @@ final _cardKey = GlobalKey();
 
 void _shareFailedNotice(BuildContext context) {
   if (!context.mounted) return;
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(context.t('shareFailed'))));
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(context.t('shareFailed'))));
 }
 
 Future<void> _shareImage(BuildContext context) async {
@@ -94,7 +93,9 @@ class ResultPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final app = ref.watch(appProvider);
     final cur = app.currency;
-    final r = calculateZakat(app.input);
+    final effective = withEstimatedPrices(app.input, cur);
+    final r = calculateZakat(effective);
+    final estimated = usesPriceEstimate(app.input, cur);
     final basisName = context.t(
       app.input.basis == NisabBasis.gold
           ? 'basisGoldShort'
@@ -178,6 +179,16 @@ class ResultPage extends ConsumerWidget {
               ),
             ),
           ),
+          if (estimated)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                context.t('resultEstimateNote', {'date': priceEstimateDate}),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           const SizedBox(height: 14),
           Card(
             child: Padding(
@@ -196,12 +207,12 @@ class ResultPage extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       context.t('bothNisabs', {
-                        'gold': app.input.goldPrice > 0
-                            ? money(goldNisabGrams * app.input.goldPrice, cur)
+                        'gold': effective.goldPrice > 0
+                            ? money(goldNisabGrams * effective.goldPrice, cur)
                             : '-',
-                        'silver': app.input.silverPrice > 0
+                        'silver': effective.silverPrice > 0
                             ? money(
-                                silverNisabGrams * app.input.silverPrice,
+                                silverNisabGrams * effective.silverPrice,
                                 cur,
                               )
                             : '-',
@@ -289,9 +300,7 @@ class ResultPage extends ConsumerWidget {
                           sharePositionOrigin: shareOrigin(context),
                           text: context.t('shareText', {
                             'net': money(r.net, cur),
-                            'nisab': r.priceMissing
-                                ? '-'
-                                : money(r.nisab, cur),
+                            'nisab': r.priceMissing ? '-' : money(r.nisab, cur),
                             'due': money(r.due, cur),
                             'app': context.t('appName'),
                           }),

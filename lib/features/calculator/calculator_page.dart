@@ -10,7 +10,9 @@ import '../../core/services/purchase_service.dart';
 import '../paywall/paywall_page.dart';
 
 import '../../core/services/app_update_service.dart';
+import '../../core/services/price_estimates.dart';
 import '../../core/services/price_service.dart';
+import '../../core/widgets_banner.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets.dart';
@@ -78,7 +80,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     final store = ref.read(appProvider.notifier);
     final input = app.input;
     final cur = app.currency;
-    final result = calculateZakat(input);
+    final result = calculateZakat(withEstimatedPrices(input, cur));
 
     Widget amount(String key, String label) => MoneyField(
       key: ValueKey('f_${key}_$_gen'),
@@ -94,7 +96,12 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     Widget stepBody() {
       switch (_step) {
         case 0:
-          return _WizardIntro(app: app, result: result, currency: cur);
+          return _WizardIntro(
+            app: app,
+            result: result,
+            currency: cur,
+            onNisabTap: () => setState(() => _step = 3),
+          );
         case 1:
           return SectionCard(
             icon: Icons.payments_outlined,
@@ -143,7 +150,9 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
               MoneyField(
                 key: ValueKey('f_gp_$_gen'),
                 label: context.t('goldPrice'),
-                initial: input.goldPrice,
+                initial: input.goldPrice > 0
+                    ? input.goldPrice
+                    : (estimateGoldGram(cur) ?? 0),
                 suffix: context.t('perGram', {'cur': cur}),
                 onChanged: (v) =>
                     store.updateInput((i) => i.copyWith(goldPrice: v)),
@@ -151,7 +160,9 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
               MoneyField(
                 key: ValueKey('f_sp_$_gen'),
                 label: context.t('silverPrice'),
-                initial: input.silverPrice,
+                initial: input.silverPrice > 0
+                    ? input.silverPrice
+                    : (estimateSilverGram(cur) ?? 0),
                 suffix: context.t('perGram', {'cur': cur}),
                 onChanged: (v) =>
                     store.updateInput((i) => i.copyWith(silverPrice: v)),
@@ -226,6 +237,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     }
 
     return Scaffold(
+      bottomNavigationBar: const BannerAdBox(),
       appBar: AppBar(
         title: Text(context.t('calcTitle')),
         actions: [
@@ -326,10 +338,12 @@ class _WizardIntro extends StatelessWidget {
     required this.app,
     required this.result,
     required this.currency,
+    required this.onNisabTap,
   });
   final AppState app;
   final ZakatResult result;
   final String currency;
+  final VoidCallback onNisabTap;
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +377,12 @@ class _WizardIntro extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        _NisabBar(result: result, currency: currency),
+        _NisabBar(
+          result: result,
+          currency: currency,
+          onTap: onNisabTap,
+          estimated: usesPriceEstimate(app.input, currency),
+        ),
         const SizedBox(height: 12),
         _HawlTimeline(hawlStart: hawl),
       ],
@@ -373,9 +392,16 @@ class _WizardIntro extends StatelessWidget {
 
 /// Nisab status bar: how far the current net wealth is from the nisab.
 class _NisabBar extends StatelessWidget {
-  const _NisabBar({required this.result, required this.currency});
+  const _NisabBar({
+    required this.result,
+    required this.currency,
+    required this.onTap,
+    required this.estimated,
+  });
   final ZakatResult result;
   final String currency;
+  final VoidCallback onTap;
+  final bool estimated;
 
   @override
   Widget build(BuildContext context) {
@@ -384,51 +410,70 @@ class _NisabBar extends StatelessWidget {
     final frac = missing ? 0.0 : (result.net / result.nisab).clamp(0.0, 1.0);
     final reached = result.nisabReached;
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.t('nisabLabel'),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.t('nisabLabel'),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    missing
-                        ? context.t('pricesNeeded')
-                        : reached
-                        ? context.t('aboveNisab')
-                        : '${money(result.net, currency)} / '
-                              '${money(result.nisab, currency)}',
-                    textAlign: TextAlign.end,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      missing
+                          ? context.t('pricesNeeded')
+                          : reached
+                          ? context.t('aboveNisab')
+                          : '${money(result.net, currency)} / '
+                                '${money(result.nisab, currency)}',
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.edit_outlined,
+                    size: 16,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: frac,
+                  minHeight: 8,
+                  backgroundColor: AppColors.chipNeutral,
+                  valueColor: AlwaysStoppedAnimation(
+                    reached ? AppColors.gold : AppColors.seed,
+                  ),
+                ),
+              ),
+              if (estimated) ...[
+                const SizedBox(height: 8),
+                Text(
+                  context.t('pricesEstimate', {'date': priceEstimateDate}),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: frac,
-                minHeight: 8,
-                backgroundColor: AppColors.chipNeutral,
-                valueColor: AlwaysStoppedAnimation(
-                  reached ? AppColors.gold : AppColors.seed,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -549,7 +594,8 @@ class _CoinJarPainter extends CustomPainter {
     for (var i = 0; i < coins; i++) {
       final col = i % 6;
       final row = i ~/ 6;
-      final x = inner.left +
+      final x =
+          inner.left +
           inner.width * (col + 0.5) / 6 +
           (row.isOdd ? inner.width / 14 : 0);
       final y = inner.bottom - r - row * r * 1.1;

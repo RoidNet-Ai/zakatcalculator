@@ -26,6 +26,9 @@ const Map<String, String> frStrings = {
   'belowNisab': 'Sous le nisab, aucune zakat due',
   'aboveNisab': 'Au-dessus du nisab, la zakat est due',
   'pricesNeeded': 'Saisissez le cours du jour de l\'or ou de l\'argent pour vérifier le nisab',
+  'pricesEstimate':
+      'Estimation intégrée du {date}. Touchez pour saisir le cours du jour.',
+  'resultEstimateNote': 'Ce résultat utilise l\'estimation intégrée du {date}. Saisissez le cours de l\'or du jour dans le calculateur pour un chiffre exact.',
   'pricesTitle': 'Cours des métaux',
   'pricesHint':
       'Prix au gramme en {cur}. Consultez un cours actuel, puis saisissez-le.',

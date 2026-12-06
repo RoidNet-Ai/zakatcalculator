@@ -26,6 +26,9 @@ const Map<String, String> trStrings = {
   'aboveNisab': 'Nisabın üstünde, zekat gerekir',
   'pricesNeeded':
       'Nisabı kontrol etmek için bugünkü altın veya gümüş fiyatını girin',
+  'pricesEstimate':
+      '{date} tarihli yerleşik tahmin. Bugünün fiyatını girmek için dokunun.',
+  'resultEstimateNote': 'Bu sonuç {date} tarihli yerleşik tahmini kullanır. Kesin rakam için hesaplayıcıya bugünün altın fiyatını girin.',
   'pricesTitle': 'Maden fiyatları',
   'pricesHint':
       'Gram fiyatı, {cur} cinsinden. Güncel fiyata bakın, sonra yazın.',
@@ -252,7 +255,8 @@ const Map<String, String> trStrings = {
   'adPrivacy': 'Reklam gizliliği seçenekleri',
   'proTitle': 'Zekat Hesaplama Pro',
   'proSub': 'Canlı fiyatlar, geçmiş, hatırlatmalar ve PDF\'in kilidini açar',
-  'proHeaderSub': 'Canlı fiyatlar, kayıtlı geçmiş, hatırlatmalar ve daha fazlası.',
+  'proHeaderSub':
+      'Canlı fiyatlar, kayıtlı geçmiş, hatırlatmalar ve daha fazlası.',
   'proL1': 'Nisabınız için canlı altın ve gümüş fiyatları',
   'proL2': 'Para birimleri arasında geçiş',
   'planMonthly': 'Pro aylık',

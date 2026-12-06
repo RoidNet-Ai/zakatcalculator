@@ -26,6 +26,9 @@ const Map<String, String> idStrings = {
   'aboveNisab': 'Di atas nisab, zakat wajib dibayar',
   'pricesNeeded':
       'Masukkan harga emas atau perak hari ini untuk memeriksa nisab',
+  'pricesEstimate':
+      'Perkiraan bawaan per {date}. Ketuk untuk mengisi harga hari ini.',
+  'resultEstimateNote': 'Hasil ini memakai perkiraan bawaan per {date}. Isi harga emas hari ini di kalkulator untuk angka yang pasti.',
   'pricesTitle': 'Harga logam',
   'pricesHint':
       'Harga per gram dalam {cur}. Cek harga terkini, lalu ketik di sini.',
