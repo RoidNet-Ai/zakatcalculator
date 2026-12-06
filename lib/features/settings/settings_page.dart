@@ -300,7 +300,7 @@ class SettingsPage extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.mail_outline),
                   title: Text(context.t('support')),
-                  subtitle: const Text(AppConfig.supportEmail),
+                  subtitle: const Text('\u2066${AppConfig.supportEmail}\u2069'),
                   onTap: () => _open('mailto:${AppConfig.supportEmail}'),
                 ),
               ],
