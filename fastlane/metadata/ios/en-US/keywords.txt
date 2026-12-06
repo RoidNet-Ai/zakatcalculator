@@ -1,1 +1,1 @@
-zakat,calculator,nisab,gold,silver,zakah,islamic,charity,savings,money
+silver,zakah,islamic,charity,savings,money,sadaqah,fitr,maal,muslim

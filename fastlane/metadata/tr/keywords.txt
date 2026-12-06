@@ -1,1 +1,1 @@
-zekat,hesaplama,nisap,altın,gümüş,birikim
+gümüş,birikim,sadaka,fitre,servet

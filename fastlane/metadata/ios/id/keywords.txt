@@ -1,1 +1,1 @@
-zakat,kalkulator,nisab,emas,perak,tabungan
+perak,tabungan,sedekah,fitrah,harta,islam
