@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
@@ -216,7 +218,7 @@ class SettingsPage extends ConsumerWidget {
                     if (await r.isAvailable()) {
                       await r.requestReview();
                     } else {
-                      await _open(AppConfig.playStoreUrl);
+                      await _open(Platform.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl);
                     }
                   },
                 ),
@@ -235,7 +237,7 @@ class SettingsPage extends ConsumerWidget {
                     ShareParams(
                       sharePositionOrigin: shareOrigin(context),
                       text: context.t('shareAppText', {
-                        'url': AppConfig.playStoreUrl,
+                        'url': Platform.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl,
                       }),
                     ),
                   ),
