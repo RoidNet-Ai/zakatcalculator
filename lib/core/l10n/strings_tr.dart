@@ -26,9 +26,7 @@ const Map<String, String> trStrings = {
   'aboveNisab': 'Nisabın üstünde, zekat gerekir',
   'pricesNeeded':
       'Nisabı kontrol etmek için bugünkü altın veya gümüş fiyatını girin',
-  'pricesEstimate':
-      '{date} tarihli yerleşik tahmin. Bugünün fiyatını girmek için dokunun.',
-  'resultEstimateNote': 'Bu sonuç {date} tarihli yerleşik tahmini kullanır. Kesin rakam için hesaplayıcıya bugünün altın fiyatını girin.',
+  'pricesRequired': 'Gerekli: devam etmek için bugünün gram {basis} fiyatını girin.',
   'pricesTitle': 'Maden fiyatları',
   'pricesHint':
       'Gram fiyatı, {cur} cinsinden. Güncel fiyata bakın, sonra yazın.',

@@ -44,15 +44,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
+    // Prices step comes first and is gated on the nisab basis price.
+    await tester.enterText(find.widgetWithText(TextField, 'Silver price'), '1');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Cash on hand'),
       '10000',
     );
-    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Silver price'), '1');
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));

@@ -10,7 +10,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../paywall/paywall_page.dart';
-import '../../core/services/price_estimates.dart';
 import '../../core/services/purchase_service.dart';
 import '../../core/services/ad_service.dart';
 import '../../core/widgets_banner.dart';
@@ -93,9 +92,7 @@ class ResultPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final app = ref.watch(appProvider);
     final cur = app.currency;
-    final effective = withEstimatedPrices(app.input, cur);
-    final r = calculateZakat(effective);
-    final estimated = usesPriceEstimate(app.input, cur);
+    final r = calculateZakat(app.input);
     final basisName = context.t(
       app.input.basis == NisabBasis.gold
           ? 'basisGoldShort'
@@ -179,16 +176,6 @@ class ResultPage extends ConsumerWidget {
               ),
             ),
           ),
-          if (estimated)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                context.t('resultEstimateNote', {'date': priceEstimateDate}),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
           const SizedBox(height: 14),
           Card(
             child: Padding(
@@ -207,12 +194,12 @@ class ResultPage extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       context.t('bothNisabs', {
-                        'gold': effective.goldPrice > 0
-                            ? money(goldNisabGrams * effective.goldPrice, cur)
+                        'gold': app.input.goldPrice > 0
+                            ? money(goldNisabGrams * app.input.goldPrice, cur)
                             : '-',
-                        'silver': effective.silverPrice > 0
+                        'silver': app.input.silverPrice > 0
                             ? money(
-                                silverNisabGrams * effective.silverPrice,
+                                silverNisabGrams * app.input.silverPrice,
                                 cur,
                               )
                             : '-',

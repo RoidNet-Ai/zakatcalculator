@@ -10,7 +10,6 @@ import '../../core/services/purchase_service.dart';
 import '../paywall/paywall_page.dart';
 
 import '../../core/services/app_update_service.dart';
-import '../../core/services/price_estimates.dart';
 import '../../core/services/price_service.dart';
 import '../../core/widgets_banner.dart';
 import '../../core/store/app_store.dart';
@@ -80,7 +79,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     final store = ref.read(appProvider.notifier);
     final input = app.input;
     final cur = app.currency;
-    final result = calculateZakat(withEstimatedPrices(input, cur));
+    final result = calculateZakat(input);
 
     Widget amount(String key, String label) => MoneyField(
       key: ValueKey('f_${key}_$_gen'),
@@ -90,8 +89,16 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
       onChanged: (v) => store.setAmount(key, v),
     );
 
-    // Steps: intro, cash, gold and silver, prices, investments, owed, debts.
+    // Steps: intro, prices (mandatory, gated), cash, gold and silver,
+    // investments, owed, debts.
     const lastStep = 6;
+
+    // The prices step is mandatory: the nisab basis price must be entered
+    // before the wizard can move on (user requirement).
+    final basisGold = input.basis == NisabBasis.gold;
+    final basisPriceEntered =
+        (basisGold ? input.goldPrice : input.silverPrice) > 0;
+    final pricesGateOpen = _step != 1 || basisPriceEntered;
 
     Widget stepBody() {
       switch (_step) {
@@ -100,45 +107,9 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
             app: app,
             result: result,
             currency: cur,
-            onNisabTap: () => setState(() => _step = 3),
+            onNisabTap: () => setState(() => _step = 1),
           );
         case 1:
-          return SectionCard(
-            icon: Icons.payments_outlined,
-            title: context.t('secCash'),
-            children: [amount('cash', 'cash'), amount('bank', 'bank')],
-          );
-        case 2:
-          return SectionCard(
-            icon: Icons.diamond_outlined,
-            title: context.t('secGold'),
-            trailing: TextButton.icon(
-              onPressed: _addGold,
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(context.t('addGold')),
-            ),
-            children: [
-              if (input.goldItems.isEmpty)
-                EmptyHint(
-                  icon: Icons.diamond_outlined,
-                  text: context.t('goldEmpty'),
-                ),
-              for (var i = 0; i < input.goldItems.length; i++)
-                _GoldTile(
-                  item: input.goldItems[i],
-                  onDelete: () => store.removeGold(i),
-                ),
-              MoneyField(
-                key: ValueKey('f_sg_$_gen'),
-                label: context.t('silverGrams'),
-                initial: input.silverGrams,
-                suffix: 'g',
-                onChanged: (v) =>
-                    store.updateInput((i) => i.copyWith(silverGrams: v)),
-              ),
-            ],
-          );
-        case 3:
           return SectionCard(
             icon: Icons.sell_outlined,
             title: context.t('pricesTitle'),
@@ -147,12 +118,25 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
                 context.t('pricesHint', {'cur': cur}),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              if (!basisPriceEntered)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    context.t('pricesRequired', {
+                      'basis': context.t(
+                        basisGold ? 'basisGoldShort' : 'basisSilverShort',
+                      ),
+                    }),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               MoneyField(
                 key: ValueKey('f_gp_$_gen'),
                 label: context.t('goldPrice'),
-                initial: input.goldPrice > 0
-                    ? input.goldPrice
-                    : (estimateGoldGram(cur) ?? 0),
+                initial: input.goldPrice,
                 suffix: context.t('perGram', {'cur': cur}),
                 onChanged: (v) =>
                     store.updateInput((i) => i.copyWith(goldPrice: v)),
@@ -160,9 +144,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
               MoneyField(
                 key: ValueKey('f_sp_$_gen'),
                 label: context.t('silverPrice'),
-                initial: input.silverPrice > 0
-                    ? input.silverPrice
-                    : (estimateSilverGram(cur) ?? 0),
+                initial: input.silverPrice,
                 suffix: context.t('perGram', {'cur': cur}),
                 onChanged: (v) =>
                     store.updateInput((i) => i.copyWith(silverPrice: v)),
@@ -201,6 +183,42 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
                     ),
                   ),
                 ],
+              ),
+            ],
+          );
+        case 2:
+          return SectionCard(
+            icon: Icons.payments_outlined,
+            title: context.t('secCash'),
+            children: [amount('cash', 'cash'), amount('bank', 'bank')],
+          );
+        case 3:
+          return SectionCard(
+            icon: Icons.diamond_outlined,
+            title: context.t('secGold'),
+            trailing: TextButton.icon(
+              onPressed: _addGold,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(context.t('addGold')),
+            ),
+            children: [
+              if (input.goldItems.isEmpty)
+                EmptyHint(
+                  icon: Icons.diamond_outlined,
+                  text: context.t('goldEmpty'),
+                ),
+              for (var i = 0; i < input.goldItems.length; i++)
+                _GoldTile(
+                  item: input.goldItems[i],
+                  onDelete: () => store.removeGold(i),
+                ),
+              MoneyField(
+                key: ValueKey('f_sg_$_gen'),
+                label: context.t('silverGrams'),
+                initial: input.silverGrams,
+                suffix: 'g',
+                onChanged: (v) =>
+                    store.updateInput((i) => i.copyWith(silverGrams: v)),
               ),
             ],
           );
@@ -311,7 +329,9 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
                     )
                   else if (_step < lastStep)
                     FilledButton(
-                      onPressed: () => setState(() => _step++),
+                      onPressed: pricesGateOpen
+                          ? () => setState(() => _step++)
+                          : null,
                       child: Text(context.t('wizNext')),
                     )
                   else
@@ -377,12 +397,7 @@ class _WizardIntro extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        _NisabBar(
-          result: result,
-          currency: currency,
-          onTap: onNisabTap,
-          estimated: usesPriceEstimate(app.input, currency),
-        ),
+        _NisabBar(result: result, currency: currency, onTap: onNisabTap),
         const SizedBox(height: 12),
         _HawlTimeline(hawlStart: hawl),
       ],
@@ -396,12 +411,10 @@ class _NisabBar extends StatelessWidget {
     required this.result,
     required this.currency,
     required this.onTap,
-    required this.estimated,
   });
   final ZakatResult result;
   final String currency;
   final VoidCallback onTap;
-  final bool estimated;
 
   @override
   Widget build(BuildContext context) {
@@ -463,15 +476,6 @@ class _NisabBar extends StatelessWidget {
                   ),
                 ),
               ),
-              if (estimated) ...[
-                const SizedBox(height: 8),
-                Text(
-                  context.t('pricesEstimate', {'date': priceEstimateDate}),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
             ],
           ),
         ),
