@@ -14,6 +14,15 @@ class AdConfig {
   static const String _bannerIos = 'ca-app-pub-1953373847953177/8563395924';
   static const String _interstitialIos =
       'ca-app-pub-1953373847953177/7251469206';
+  // Declared from his AdMob file (6 Dec 2026). These formats are not
+  // served by this app today; the IDs are recorded so nothing is lost.
+  static const String rewardedAndroid =
+      'ca-app-pub-1953373847953177/6087220487';
+  static const String rewardedIos = 'ca-app-pub-1953373847953177/8619236246';
+  static const String nativeAndroid = 'ca-app-pub-1953373847953177/7497726265';
+  static const String nativeIos = 'ca-app-pub-1953373847953177/5484585257';
+  static const String appOpenAndroid = 'ca-app-pub-1953373847953177/4871562929';
+  static const String appOpenIos = 'ca-app-pub-1953373847953177/5937232582';
 
   // Google public test units.
   static const String _testBannerAndroid =
