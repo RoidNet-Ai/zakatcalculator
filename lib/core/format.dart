@@ -4,7 +4,27 @@ final _money = NumberFormat('#,##0.00', 'en');
 final _plain = NumberFormat('#,##0.##', 'en');
 
 /// "1,234.50 USD"
-String money(double v, String currency) => '${_money.format(v)} $currency';
+/// Set by the app root from the active locale so Arabic shows ر.س etc.
+bool moneyArabic = false;
+
+const _arSymbols = <String, String>{
+  'SAR': 'ر.س',
+  'AED': 'د.إ',
+  'EGP': 'ج.م',
+  'KWD': 'د.ك',
+  'QAR': 'ر.ق',
+  'BHD': 'د.ب',
+  'OMR': 'ر.ع',
+  'JOD': 'د.أ',
+  'MAD': 'د.م',
+  'DZD': 'د.ج',
+  'TND': 'د.ت',
+  'IQD': 'د.ع',
+  'LBP': 'ل.ل',
+};
+
+String money(double v, String currency) =>
+    '${_money.format(v)} ${moneyArabic ? (_arSymbols[currency] ?? currency) : currency}';
 
 String number(double v) => _plain.format(v);
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/format.dart';
 import 'core/l10n/strings.dart';
 import 'core/reminder_sync.dart';
 import 'core/store/app_store.dart';
@@ -81,27 +82,30 @@ class ZakatApp extends ConsumerWidget {
       locale: app.langCode == 'system' ? null : Locale(app.langCode),
       supportedLocales: [for (final c in supportedLangCodes) Locale(c)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(app.textScale)),
-        child: Theme(
-          data: AppTheme.forLang(
-            Theme.of(context),
-            context.lang,
-            nastaliq: app.nastaliq,
-          ),
-          child: ColoredBox(
-            color: Theme.of(context).colorScheme.surface,
-            child: Center(
-              child: ConstrainedBox(
-                // Keeps phone-style layouts readable on tablets and iPad.
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: child!,
+      builder: (context, child) {
+        moneyArabic = context.isAr;
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(app.textScale)),
+          child: Theme(
+            data: AppTheme.forLang(
+              Theme.of(context),
+              context.lang,
+              nastaliq: app.nastaliq,
+            ),
+            child: ColoredBox(
+              color: Theme.of(context).colorScheme.surface,
+              child: Center(
+                child: ConstrainedBox(
+                  // Keeps phone-style layouts readable on tablets and iPad.
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: child!,
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
