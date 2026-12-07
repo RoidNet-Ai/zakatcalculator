@@ -1,7 +1,7 @@
 name: zakat_calculator
 description: "Zakat calculator for cash, gold, silver, investments and business: nisab, 2.5% due, tracker, Zakat al-Fitr and crops. Arabic and English."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.14.0
