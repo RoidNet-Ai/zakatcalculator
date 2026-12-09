@@ -20,6 +20,7 @@ import '../../core/reminders.dart';
 import '../../core/store/app_store.dart';
 import '../../core/zakat/zakat_engine.dart';
 
+import '../../core/widgets/roidnet_settings_section.dart';
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
@@ -318,6 +319,8 @@ class SettingsPage extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          RoidnetSettingsSection(skip: {'apps', 'privacy', 'rate', 'share', 'terms'}),
         ],
       ),
     );
