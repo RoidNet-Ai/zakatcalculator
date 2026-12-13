@@ -16,6 +16,9 @@ const _allow = <String, String>{
   // 'lib/core/foo.dart': 'debug screen shows raw byte size',
 };
 
+// Urdu and Persian have their own digit set (۰۱۲۳۴۵۶۷۸۹). Whether those locales
+// should use it is a separate decision, so they are out of this guard's scope.
+final _otherDigitLocale = RegExp(r'strings_(ur|fa)\.dart$');
 final _arabic = RegExp(r'[\u0621-\u064A]');
 final _latinRun = RegExp(r'(?<![A-Za-z0-9_])[0-9]+(?![A-Za-z0-9_])');
 final _exempt = RegExp(r'https?://|\$\{[^}]*\}|\{[^{}]*\}|%[sdf]');
@@ -26,6 +29,7 @@ void main() {
     if (entity is! File) continue;
     final path = entity.path.replaceAll('\\', '/');
     if (!(path.endsWith('.dart') || path.endsWith('.json'))) continue;
+    if (_otherDigitLocale.hasMatch(path)) continue;
     if (_allow.containsKey(path)) continue;
     final lines = entity.readAsLinesSync();
     for (var i = 0; i < lines.length; i++) {
