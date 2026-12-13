@@ -7,7 +7,7 @@ Subtitle (29/30): Islamic zakat, gold & savings
 Keywords (90/100): muslim,fitr,jewellery,silver,hijri,ramadan,eid,charity,sadaqah,wealth,tracker,reminder,mal
 
 == AR ==
-Name (26/30): حاسبة الزكاة: المال والذهب
-Subtitle (29/30): حساب زكاة المال والذهب والفضة
-Keywords (65/100): زكاة الفطر,النصاب,الحلي,رمضان,هجري,تذكير,مدخرات,صدقة,فضة,عيد,تتبع
+Name (٢٦/٣٠): حاسبة الزكاة: المال والذهب
+Subtitle (٢٩/٣٠): حساب زكاة المال والذهب والفضة
+Keywords (٦٥/١٠٠): زكاة الفطر,النصاب,الحلي,رمضان,هجري,تذكير,مدخرات,صدقة,فضة,عيد,تتبع
 
