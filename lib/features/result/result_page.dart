@@ -43,7 +43,7 @@ Future<void> _shareImage(BuildContext context) async {
       ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin),
     );
   } catch (_) {
-    _shareFailedNotice(context);
+    if (context.mounted) _shareFailedNotice(context);
   }
 }
 
@@ -80,7 +80,7 @@ Future<void> _sharePdf(BuildContext context) async {
       ShareParams(files: [XFile(f.path)], sharePositionOrigin: origin),
     );
   } catch (_) {
-    _shareFailedNotice(context);
+    if (context.mounted) _shareFailedNotice(context);
   }
 }
 
