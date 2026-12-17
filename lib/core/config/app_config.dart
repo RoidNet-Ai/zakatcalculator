@@ -51,7 +51,6 @@ class AppConfig {
   static String get whatsappChannelUrl =>
       'https://roidnet.com/l/wa-channel/?utm_source=$packageSuffix';
   static const String whatsappNumber = '+963933025098';
-  static const String contactPhone = '+963 933 025 098';
   static String getWhatsappUrl(String languageCode) {
     final isArabic = languageCode == 'ar';
     final appName = isArabic ? appNameAr : appNameEn;

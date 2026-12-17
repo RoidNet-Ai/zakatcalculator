@@ -99,7 +99,7 @@ async def send_to_telegram(
                 progress_last["p"] = bucket
                 print(f"   ⬆️  {pct}% ({sent // (1024 * 1024)} / {total // (1024 * 1024)} MB)")
 
-        await client.send_file(
+        sent = await client.send_file(
             entity=target,
             file=file_path,
             caption=caption[:1024],  # Telegram caption limit
@@ -107,7 +107,42 @@ async def send_to_telegram(
             progress_callback=progress,
             force_document=True,
         )
-        print("✅ Sent to Telegram!")
+        print(f"✅ Sent to Telegram! message_id={sent.id}")
+
+        # Owner rule: only the newest APK of this app stays in the group.
+        # Delete older APK documents for this app, then verify one remains.
+        app_key = os.environ.get("TELEGRAM_APP_KEY", "zakatcalculator").lower()
+        old_ids = []
+        async for msg in client.iter_messages(target, limit=500):
+            if msg.id == sent.id or not msg.document:
+                continue
+            name = ""
+            for attr in msg.document.attributes:
+                name = getattr(attr, "file_name", "") or name
+            text = (msg.message or "").lower()
+            if name.lower().endswith(".apk") and (
+                app_key in text or app_key in name.lower()
+            ):
+                old_ids.append(msg.id)
+        if old_ids:
+            await client.delete_messages(target, old_ids)
+            print(f"🗑️ Deleted {len(old_ids)} old APK(s): {old_ids}")
+        remaining = []
+        async for msg in client.iter_messages(target, limit=500):
+            if not msg.document:
+                continue
+            name = ""
+            for attr in msg.document.attributes:
+                name = getattr(attr, "file_name", "") or name
+            text = (msg.message or "").lower()
+            if name.lower().endswith(".apk") and (
+                app_key in text or app_key in name.lower()
+            ):
+                remaining.append(msg.id)
+        print(f"APK_REMAINING={len(remaining)} ids={remaining}")
+        if remaining != [sent.id]:
+            print("❌ Cleanup check failed: newest APK is not the only one")
+            return 1
         return 0
     except Exception as e:  # noqa: BLE001
         print(f"❌ Telegram send failed: {e}")

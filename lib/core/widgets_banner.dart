@@ -44,6 +44,7 @@ class _BannerAdBoxState extends State<BannerAdBox> {
       request: AdService.adRequest,
       listener: BannerAdListener(
         onAdLoaded: (_) {
+          debugPrint('ZAKAT_ADS banner loaded');
           _retry = 2;
           if (!_disposed) setState(() => _loaded = true);
         },

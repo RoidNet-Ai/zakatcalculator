@@ -10,16 +10,16 @@ import '../../core/l10n/strings.dart';
 import '../../core/services/purchase_service.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Opens the paywall. After the first close without a purchase, a one-time
-/// welcome offering (if one exists in RevenueCat) is shown once.
+/// Opens the paywall. Closing the first paywall without a purchase
+/// immediately shows the discount (welcome) offering with its real
+/// discount products and prices; closing that returns to the app.
+/// This happens on every first-paywall close, not once ever.
 Future<void> openPaywall(BuildContext context, {bool welcome = false}) async {
   await context.push('/paywall', extra: welcome);
   if (welcome || PurchaseService.state.value.noAds) return;
-  final prefs = await SharedPreferences.getInstance();
-  if (prefs.getBool('welcome_offer_seen') ?? false) return;
   final offers = await PurchaseService.offerings();
-  if (offers?.all[IAPConfig.welcomeOfferingId] == null) return;
-  await prefs.setBool('welcome_offer_seen', true);
+  final discount = offers?.all[IAPConfig.welcomeOfferingId];
+  if (discount == null || discount.availablePackages.isEmpty) return;
   if (context.mounted) await context.push('/paywall', extra: true);
 }
 
@@ -64,10 +64,13 @@ class _PaywallPageState extends State<PaywallPage> {
       p.packageType == PackageType.monthly ||
       p.packageType == PackageType.annual ||
       p.storeProduct.identifier == IAPConfig.proMonthlyId ||
-      p.storeProduct.identifier == IAPConfig.proYearlyId;
+      p.storeProduct.identifier == IAPConfig.proYearlyId ||
+      p.storeProduct.identifier == IAPConfig.proMonthlyDiscountId ||
+      p.storeProduct.identifier == IAPConfig.proYearlyDiscountId;
   static bool _isYearly(Package p) =>
       p.packageType == PackageType.annual ||
-      p.storeProduct.identifier == IAPConfig.proYearlyId;
+      p.storeProduct.identifier == IAPConfig.proYearlyId ||
+      p.storeProduct.identifier == IAPConfig.proYearlyDiscountId;
 
   /// Order: yearly, monthly, lifetime, then the older remove-ads purchase.
   static int _rank(Package p) {

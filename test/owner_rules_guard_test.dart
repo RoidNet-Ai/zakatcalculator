@@ -1,0 +1,143 @@
+// Owner-rules guard test (Muhammad, 2026-12-15) — copy to
+// test/owner_rules_guard_test.dart in every RoidNet app and keep green
+// in CI. Do not weaken it to pass; fix the app instead.
+// Fails on: Arabic-Indic digits in lib/ (incl. ARB), a Turkish (+90)
+// number in lib/, a phone number rendered as text, an Arabic-locale
+// NumberFormat (digit conversion), a WhatsApp prefilled message
+// that is not the approved app-development text, a fat bottom bar
+// (height literal >= 80 in a file with a bottom navigation bar),
+// icon-only delete/edit with no text label in the same file, a
+// reserved banner placeholder height, or (when ARB files exist)
+// no first-entry explanation strings. Store-image freshness after
+// a redesign cannot be unit-tested; it is a flutter-review visual
+// checklist item — never fake a test for it.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final libDir = Directory('lib');
+  final files = libDir
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) =>
+          f.path.endsWith('.dart') ||
+          f.path.endsWith('.arb') ||
+          f.path.endsWith('.json'))
+      .toList();
+  String read(File f) => f.readAsStringSync();
+  bool isConfig(File f) => f.path.endsWith('app_config.dart');
+
+  test('no Arabic-Indic digits in lib (Latin 0-9 only)', () {
+    for (final f in files) {
+      for (final rune in read(f).runes) {
+        final eastern = (rune >= 0x0660 && rune <= 0x0669) ||
+            (rune >= 0x06F0 && rune <= 0x06F9);
+        expect(eastern, isFalse,
+            reason: '${f.path} contains Arabic-Indic digits; use 0-9');
+      }
+    }
+  });
+
+  test('no Turkish number and no number rendered as text', () {
+    final turkish = RegExp(r'\+90[\s\-]?5|9055\d|0090');
+    final rendered = RegExp(r'Text\([^)]*(whatsappNumber|contactPhone)');
+    for (final f in files) {
+      final src = read(f);
+      expect(turkish.hasMatch(src), isFalse,
+          reason: '${f.path} contains a Turkish (+90) number');
+      expect(rendered.hasMatch(src), isFalse,
+          reason: '${f.path} renders a phone number as text');
+      if (!isConfig(f)) {
+        expect(src.contains('+963') || src.contains('963933'), isFalse,
+            reason:
+                '${f.path} hardcodes the WhatsApp number outside AppConfig');
+      }
+    }
+  });
+
+  test('no Arabic-locale NumberFormat (digit conversion)', () {
+    final arabicFormat = RegExp(r"NumberFormat[^;]*'ar");
+    for (final f in files.where((f) => f.path.endsWith('.dart'))) {
+      expect(arabicFormat.hasMatch(read(f)), isFalse,
+          reason:
+              "${f.path} formats numbers with an Arabic locale; use 'en'");
+    }
+  });
+
+  test('WhatsApp message is the approved app-development text', () {
+    final all = files.map(read).join('\n');
+    expect(all.contains('أرغب في الاستفسار عن خدمات تطوير التطبيقات'),
+        isTrue,
+        reason: 'approved Arabic WhatsApp message missing');
+    expect(all.contains('inquire about custom app development'), isTrue,
+        reason: 'approved English WhatsApp message missing');
+    expect(all.contains('ملاحظات تطبيق'), isFalse,
+        reason: 'app-notes WhatsApp message is forbidden');
+  });
+
+  test('slim bottom bar (no fat height literal)', () {
+    final fat = RegExp(r'height:\s*(8\d|9\d|1\d\d)(\.0)?\b');
+    for (final f in files.where((f) => f.path.endsWith('.dart'))) {
+      final src = read(f);
+      final hasBar = src.contains('NavigationBar') ||
+          src.contains('BottomNavigationBar') ||
+          src.contains('bottomNavigationBar');
+      if (hasBar) {
+        expect(fat.hasMatch(src), isFalse,
+            reason:
+                '${f.path} sets a fat bottom-bar height; keep it slim '
+                '(~56-64dp incl. safe area)');
+      }
+    }
+  });
+
+  test('edit/delete are clear text actions, not icon-only', () {
+    for (final f in files.where((f) => f.path.endsWith('.dart'))) {
+      final src = read(f);
+      final hasIcon = src.contains('Icons.delete') ||
+          src.contains('Icons.edit') ||
+          src.contains('Icons.remove_circle');
+      if (hasIcon) {
+        final hasText = src.contains('Text(') &&
+            (src.contains('delete') ||
+                src.contains('edit') ||
+                src.contains('حذف') ||
+                src.contains('تعديل'));
+        expect(hasText, isTrue,
+            reason:
+                '${f.path} has icon-only edit/delete; add clear text '
+                'buttons (Edit/Delete, تعديل/حذف)');
+      }
+    }
+  });
+
+  test('no reserved banner placeholder height', () {
+    final reserved = RegExp(
+        r'(banner|BannerAd|adWidget)[^;]{0,200}SizedBox\(\s*height:\s*[4-9]\d',
+        dotAll: true);
+    for (final f in files.where((f) => f.path.endsWith('.dart'))) {
+      expect(reserved.hasMatch(read(f)), isFalse,
+          reason:
+              '${f.path} reserves empty banner space; collapse to '
+              'SizedBox.shrink() while loading/no-fill/Pro');
+    }
+  });
+
+  test('first-entry explanation strings exist (when ARB present)', () {
+    final arb = files.where((f) => f.path.endsWith('.arb')).toList();
+    if (arb.isEmpty) return;
+    final all = arb.map(read).join('\n').toLowerCase();
+    final explained = all.contains('howitworks') ||
+        all.contains('how_it_works') ||
+        all.contains('explain') ||
+        all.contains('firsttime') ||
+        all.contains('first_time') ||
+        all.contains('onboarding');
+    expect(explained, isTrue,
+        reason:
+            'no first-entry explanation/onboarding strings in ARB; '
+            'non-obvious features must explain themselves on first '
+            'entry with a simple example');
+  });
+}

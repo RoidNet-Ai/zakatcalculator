@@ -165,6 +165,32 @@ class SettingsPage extends ConsumerWidget {
                   ),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),
+                ListTile(
+                  title: Text(
+                    context.t('nisabWeight'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                RadioGroup<NisabStandard>(
+                  groupValue: app.input.standard,
+                  onChanged: (v) =>
+                      store.updateInput((i) => i.copyWith(standard: v)),
+                  child: Column(
+                    children: [
+                      RadioListTile<NisabStandard>(
+                        title: Text(context.t('standardPrecise')),
+                        subtitle: Text(context.t('standardPreciseSub')),
+                        value: NisabStandard.precise,
+                      ),
+                      RadioListTile<NisabStandard>(
+                        title: Text(context.t('standardAaoifi')),
+                        subtitle: Text(context.t('standardAaoifiSub')),
+                        value: NisabStandard.aaoifi,
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
                 SwitchListTile(
                   title: Text(context.t('countJewelry')),
                   subtitle: Text(context.t('countJewelrySub')),

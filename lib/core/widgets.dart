@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'format.dart';
+import 'l10n/strings.dart';
 import 'theme/app_theme.dart';
 
 /// Numeric text field that reports a parsed double on every change.
@@ -47,7 +48,9 @@ class _MoneyFieldState extends State<MoneyField> {
       controller: _c,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩.,٫٬]')),
+        FilteringTextInputFormatter.allow(
+            RegExp('[0-9\\u0660-\\u0669\\u06F0-\\u06F9.,\\u066B\\u066C]'),
+          ),
       ],
       onChanged: (v) => widget.onChanged(parseAmount(v)),
       decoration: InputDecoration(
@@ -263,4 +266,26 @@ Rect shareOrigin(BuildContext context) {
   }
   final s = MediaQuery.sizeOf(context);
   return Rect.fromLTWH(s.width / 2, s.height / 2, 1, 1);
+}
+
+/// Simple delete confirmation that names the item (owner rule: clear text
+/// Edit/Delete buttons, never icon-only, confirm before deleting).
+Future<bool> confirmDelete(BuildContext context, String name) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      content: Text(ctx.t('deleteConfirm', {'name': name})),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(ctx.t('cancel')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(ctx.t('delete')),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
 }

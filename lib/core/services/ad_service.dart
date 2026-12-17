@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,7 +14,10 @@ import '../config/iap_config.dart';
 import 'purchase_service.dart';
 
 /// AdMob with UMP consent. Ads start only after the consent flow finishes.
-/// Formats: adaptive banner and interstitial. Premium users see no ads.
+/// All five formats: banner, interstitial, app-open (return from
+/// background, never cold launch), native (own MediaView factory) and
+/// rewarded (genuine reward, user asks first). Premium users see no ads.
+/// Log tag ZAKAT_ADS records loaded/shown per format for release proof.
 class AdService {
   AdService._();
 
@@ -22,9 +26,21 @@ class AdService {
   static bool _canRequest = false;
   static Future<void>? _initFuture;
   static InterstitialAd? _interstitial;
+  static RewardedAd? _rewarded;
+  static AppOpenAd? _appOpen;
+  static DateTime? _appOpenLoadedAt;
   static bool _loading = false;
+  static bool _rewardedLoading = false;
+  static bool _appOpenLoading = false;
+  static bool _fullScreenShowing = false;
+  static DateTime? _lastFullScreenDismissed;
+  static bool _wasBackgrounded = false;
+  static DateTime? _lastAppOpenShown;
+  static _LifecycleObserver? _observer;
   static int _retry = 0;
-  static final DateTime _launch = DateTime.now();
+  // Set in init(): a lazy static would only initialise on first read
+  // (the resume check itself), making the first-minute guard permanent.
+  static DateTime _launch = DateTime.now();
   static const _backoff = [
     Duration(seconds: 30),
     Duration(seconds: 60),
@@ -53,13 +69,14 @@ class AdService {
   }
 
   static Future<void> _doInit() async {
+    _launch = DateTime.now();
     try {
       await MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(
           ageRestrictedTreatment: AdConfig.tagForChildDirectedTreatment
               ? AgeRestrictedTreatment.child
               : AgeRestrictedTreatment.unspecified,
-          maxAdContentRating: MaxAdContentRating.g,
+          maxAdContentRating: MaxAdContentRating.pg,
         ),
       );
       final done = Completer<void>();
@@ -82,7 +99,12 @@ class AdService {
         await MobileAds.instance.initialize();
         _initialized = true;
         ready.value = true;
-        if (!await isPremium()) _loadInterstitial();
+        if (!await isPremium()) {
+          _loadInterstitial();
+          _loadRewarded();
+          _loadAppOpen();
+          _observer ??= _LifecycleObserver();
+        }
       }
     } catch (e) {
       debugPrint('AdService init: $e');
@@ -138,6 +160,7 @@ class AdService {
           _interstitial = ad;
           _loading = false;
           _retry = 0;
+          debugPrint('ZAKAT_ADS interstitial loaded');
         },
         onAdFailedToLoad: (e) {
           _loading = false;
@@ -166,12 +189,18 @@ class AdService {
     // Quiet for the first minute after launch.
     if (DateTime.now().difference(_launch) < const Duration(minutes: 1)) return;
     _interstitial = null;
+    _fullScreenShowing = true;
     ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) =>
+          debugPrint('ZAKAT_ADS interstitial shown'),
       onAdDismissedFullScreenContent: (a) {
+        _fullScreenShowing = false;
+        _lastFullScreenDismissed = DateTime.now();
         a.dispose();
         _loadInterstitial();
       },
       onAdFailedToShowFullScreenContent: (a, e) {
+        _fullScreenShowing = false;
         debugPrint('Interstitial show failed (${e.code}): ${e.message}');
         a.dispose();
         _loadInterstitial();
@@ -179,5 +208,169 @@ class AdService {
     );
     _lastShown = DateTime.now();
     await ad.show();
+  }
+  // ---- Rewarded: genuine reward, only when the user taps to watch. ----
+  static void _loadRewarded() {
+    if (!canRequestAds || _rewardedLoading || _rewarded != null) return;
+    _rewardedLoading = true;
+    RewardedAd.load(
+      adUnitId: AdConfig.rewardedUnitId,
+      request: adRequest,
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewarded = ad;
+          _rewardedLoading = false;
+          debugPrint('ZAKAT_ADS rewarded loaded');
+        },
+        onAdFailedToLoad: (e) {
+          _rewardedLoading = false;
+          debugPrint('Rewarded failed (${e.code}): ${e.message}');
+          Future.delayed(const Duration(seconds: 30), _loadRewarded);
+        },
+      ),
+    );
+  }
+
+  /// Shows the rewarded ad. [onReward] runs only when the user earns it.
+  /// Returns false when no ad is ready (caller shows a simple message).
+  static Future<bool> showRewarded(void Function() onReward) async {
+    if (!canRequestAds || await isPremium() || _fullScreenShowing) {
+      return false;
+    }
+    final ad = _rewarded;
+    if (ad == null) {
+      _loadRewarded();
+      return false;
+    }
+    _rewarded = null;
+    _fullScreenShowing = true;
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) =>
+          debugPrint('ZAKAT_ADS rewarded shown'),
+      onAdDismissedFullScreenContent: (a) {
+        _fullScreenShowing = false;
+        _lastFullScreenDismissed = DateTime.now();
+        a.dispose();
+        _loadRewarded();
+      },
+      onAdFailedToShowFullScreenContent: (a, e) {
+        _fullScreenShowing = false;
+        debugPrint('Rewarded show failed (${e.code}): ${e.message}');
+        a.dispose();
+        _loadRewarded();
+      },
+    );
+    await ad.show(
+      onUserEarnedReward: (_, _) {
+        debugPrint('ZAKAT_ADS rewarded earned');
+        onReward();
+      },
+    );
+    return true;
+  }
+
+  // ---- App-open: return from background only, capped, 4h expiry. ----
+  static void _loadAppOpen() {
+    if (!canRequestAds || _appOpenLoading || _appOpen != null) return;
+    _appOpenLoading = true;
+    AppOpenAd.load(
+      adUnitId: AdConfig.appOpenUnitId,
+      request: adRequest,
+      adLoadCallback: AppOpenAdLoadCallback(
+        onAdLoaded: (ad) {
+          _appOpen = ad;
+          _appOpenLoadedAt = DateTime.now();
+          _appOpenLoading = false;
+          debugPrint('ZAKAT_ADS appopen loaded');
+        },
+        onAdFailedToLoad: (e) {
+          _appOpenLoading = false;
+          debugPrint('AppOpen failed (${e.code}): ${e.message}');
+          Future.delayed(const Duration(seconds: 60), _loadAppOpen);
+        },
+      ),
+    );
+  }
+
+  static Future<void> _maybeShowAppOpen() async {
+    debugPrint('ZAKAT_ADS appopen resume check');
+    if (!canRequestAds || _fullScreenShowing || await isPremium()) {
+      debugPrint('ZAKAT_ADS appopen skipped: not ready/premium/fullscreen');
+      return;
+    }
+    // Never right after another fullscreen ad (policy), never in the
+    // first minute, at most once every 4 hours.
+    final dismissed = _lastFullScreenDismissed;
+    if (dismissed != null &&
+        DateTime.now().difference(dismissed) < const Duration(seconds: 30)) {
+      debugPrint('ZAKAT_ADS appopen skipped: fullscreen cooldown');
+      return;
+    }
+    if (DateTime.now().difference(_launch) < const Duration(minutes: 1)) {
+      debugPrint('ZAKAT_ADS appopen skipped: first minute');
+      return;
+    }
+    final last = _lastAppOpenShown;
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(hours: 4)) {
+      return;
+    }
+    final ad = _appOpen;
+    final loadedAt = _appOpenLoadedAt;
+    if (ad == null || loadedAt == null) {
+      debugPrint('ZAKAT_ADS appopen skipped: no ad loaded');
+      _loadAppOpen();
+      return;
+    }
+    if (DateTime.now().difference(loadedAt) > const Duration(hours: 4)) {
+      ad.dispose();
+      _appOpen = null;
+      _loadAppOpen();
+      return;
+    }
+    _appOpen = null;
+    _fullScreenShowing = true;
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) =>
+          debugPrint('ZAKAT_ADS appopen shown'),
+      onAdDismissedFullScreenContent: (a) {
+        _fullScreenShowing = false;
+        _lastFullScreenDismissed = DateTime.now();
+        a.dispose();
+        _loadAppOpen();
+      },
+      onAdFailedToShowFullScreenContent: (a, e) {
+        _fullScreenShowing = false;
+        debugPrint('AppOpen show failed (${e.code}): ${e.message}');
+        a.dispose();
+        _loadAppOpen();
+      },
+    );
+    _lastAppOpenShown = DateTime.now();
+    debugPrint('ZAKAT_ADS appopen showing');
+    // Let the activity finish resuming before presenting.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await ad.show();
+  }
+}
+
+/// Shows the app-open ad when the app returns from the background.
+/// Cold launch never shows it: only a real background -> resume cycle.
+class _LifecycleObserver with WidgetsBindingObserver {
+  _LifecycleObserver() {
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    debugPrint('ZAKAT_ADS lifecycle $state');
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      AdService._wasBackgrounded = true;
+    } else if (state == AppLifecycleState.resumed &&
+        AdService._wasBackgrounded) {
+      AdService._wasBackgrounded = false;
+      AdService._maybeShowAppOpen();
+    }
   }
 }

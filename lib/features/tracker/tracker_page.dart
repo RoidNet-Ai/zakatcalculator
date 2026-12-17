@@ -10,11 +10,35 @@ import '../../core/services/purchase_service.dart';
 import '../paywall/paywall_page.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/services/ad_service.dart';
 import '../../core/widgets.dart';
+import '../../core/widgets_banner.dart';
 import '../../core/zakat/zakat_engine.dart';
 
-class TrackerPage extends ConsumerWidget {
+class TrackerPage extends ConsumerStatefulWidget {
   const TrackerPage({super.key});
+
+  @override
+  ConsumerState<TrackerPage> createState() => _TrackerPageState();
+}
+
+class _TrackerPageState extends ConsumerState<TrackerPage> {
+  @override
+  void initState() {
+    super.initState();
+    PurchaseService.historyRewardUntil.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    PurchaseService.historyRewardUntil.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
 
   Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
     final now = DateTime.now();
@@ -39,8 +63,62 @@ class TrackerPage extends ConsumerWidget {
     if (p != null) ref.read(appProvider.notifier).addPayment(p);
   }
 
+  Future<void> _editPayment(
+    BuildContext context,
+    WidgetRef ref,
+    int index,
+    Payment current,
+  ) async {
+    final p = await showModalBottomSheet<Payment>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _PaymentSheet(
+        currency: ref.read(appProvider).currency,
+        initial: current,
+      ),
+    );
+    if (p != null) ref.read(appProvider.notifier).updatePayment(index, p);
+  }
+
+  /// Rewarded entry, visible before the free history limit is reached:
+  /// watch a short ad, all saved calculations open for 24 hours.
+  Future<void> _watchRewarded(BuildContext context) async {
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.t('rewardedTitle')),
+        content: Text(ctx.t('rewardedBody')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.t('rewardedWatch')),
+          ),
+        ],
+      ),
+    );
+    if (go != true || !context.mounted) return;
+    final shown = await AdService.showRewarded(() async {
+      await PurchaseService.grantHistoryReward();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(context.t('rewardedDone'))));
+      }
+    });
+    if (!shown && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(context.t('rewardedFailed'))));
+    }
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final app = ref.watch(appProvider);
     final store = ref.read(appProvider.notifier);
@@ -62,6 +140,7 @@ class TrackerPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.t('trackerTitle'))),
+      bottomNavigationBar: const BannerAdBox(padBottom: false),
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
         children: [
@@ -164,11 +243,18 @@ class TrackerPage extends ConsumerWidget {
                 _PaymentTile(
                   payment: app.payments[i],
                   currency: cur,
-                  onDelete: () => store.removePayment(i),
+                  onEdit: () => _editPayment(context, ref, i, app.payments[i]),
+                  onDelete: () async {
+                    if (await confirmDelete(
+                      context,
+                      money(app.payments[i].amount, cur),
+                    )) {
+                      store.removePayment(i);
+                    }
+                  },
                 ),
             ],
           ),
-          const SizedBox(height: 14),
           SectionCard(
             icon: Icons.history,
             title: context.t('history'),
@@ -178,7 +264,7 @@ class TrackerPage extends ConsumerWidget {
               for (
                 var i = 0;
                 i <
-                    (PurchaseService.proUnlocked
+                    (PurchaseService.historyUnlocked
                         ? app.history.length
                         : app.history.length.clamp(
                             0,
@@ -204,14 +290,29 @@ class TrackerPage extends ConsumerWidget {
                         }),
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      IconButton(
-                        onPressed: () => store.removeHistory(i),
-                        icon: const Icon(Icons.delete_outline),
+                      TextButton(
+                        onPressed: () async {
+                          if (await confirmDelete(
+                            context,
+                            ymd(app.history[i].date),
+                          )) {
+                            store.removeHistory(i);
+                          }
+                        },
+                        child: Text(context.t('delete')),
                       ),
                     ],
                   ),
                 ),
-              if (!PurchaseService.proUnlocked &&
+              if (!PurchaseService.historyUnlocked)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.ondemand_video_outlined),
+                  title: Text(context.t('rewardedTitle')),
+                  subtitle: Text(context.t('rewardedBody')),
+                  onTap: () => _watchRewarded(context),
+                ),
+              if (!PurchaseService.historyUnlocked &&
                   app.history.length > IAPConfig.freeHistoryLimit)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -257,10 +358,12 @@ class _PaymentTile extends StatelessWidget {
   const _PaymentTile({
     required this.payment,
     required this.currency,
+    required this.onEdit,
     required this.onDelete,
   });
   final Payment payment;
   final String currency;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
@@ -277,26 +380,30 @@ class _PaymentTile extends StatelessWidget {
             ? ymd(payment.date)
             : '${ymd(payment.date)}  ·  ${payment.note}',
       ),
-      trailing: IconButton(
-        onPressed: onDelete,
-        icon: const Icon(Icons.delete_outline),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(onPressed: onEdit, child: Text(context.t('edit'))),
+          TextButton(onPressed: onDelete, child: Text(context.t('delete'))),
+        ],
       ),
     );
   }
 }
 
 class _PaymentSheet extends StatefulWidget {
-  const _PaymentSheet({required this.currency});
+  const _PaymentSheet({required this.currency, this.initial});
   final String currency;
+  final Payment? initial;
 
   @override
   State<_PaymentSheet> createState() => _PaymentSheetState();
 }
 
 class _PaymentSheetState extends State<_PaymentSheet> {
-  double _amount = 0;
-  String _note = '';
-  DateTime _date = DateTime.now();
+  late double _amount = widget.initial?.amount ?? 0;
+  late String _note = widget.initial?.note ?? '';
+  late DateTime _date = widget.initial?.date ?? DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -308,12 +415,13 @@ class _PaymentSheetState extends State<_PaymentSheet> {
         children: [
           MoneyField(
             label: context.t('amount'),
-            initial: 0,
+            initial: _amount,
             suffix: widget.currency,
             onChanged: (v) => setState(() => _amount = v),
           ),
           const SizedBox(height: 12),
-          TextField(
+          TextFormField(
+            initialValue: _note,
             decoration: InputDecoration(labelText: context.t('note')),
             onChanged: (v) => _note = v.trim(),
           ),

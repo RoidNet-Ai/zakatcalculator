@@ -31,9 +31,7 @@ class _BusinessPageState extends ConsumerState<BusinessPage> {
     final mine = net * (_share.clamp(0, 100)) / 100;
     final i = app.input;
     final unit = i.basis == NisabBasis.gold ? i.goldPrice : i.silverPrice;
-    final grams = i.basis == NisabBasis.gold
-        ? goldNisabGrams
-        : silverNisabGrams;
+    final grams = nisabGrams(i.basis, i.standard);
     final missing = unit <= 0;
     final nisab = missing ? 0.0 : unit * grams;
     final reached = !missing && mine >= nisab;
@@ -108,7 +106,7 @@ class _BusinessPageState extends ConsumerState<BusinessPage> {
           ),
           const SizedBox(height: 12),
           SectionCard(
-            icon: Icons.remove_circle_outline,
+            icon: Icons.account_balance_wallet_outlined,
             title: context.t('bizLiab'),
             children: [
               MoneyField(
