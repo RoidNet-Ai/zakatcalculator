@@ -195,11 +195,22 @@ class ResultPage extends ConsumerWidget {
                     child: Text(
                       context.t('bothNisabs', {
                         'gold': app.input.goldPrice > 0
-                            ? money(goldNisabGrams * app.input.goldPrice, cur)
+                            ? money(
+                                nisabGrams(
+                                      NisabBasis.gold,
+                                      app.input.standard,
+                                    ) *
+                                    app.input.goldPrice,
+                                cur,
+                              )
                             : '-',
                         'silver': app.input.silverPrice > 0
                             ? money(
-                                silverNisabGrams * app.input.silverPrice,
+                                nisabGrams(
+                                  NisabBasis.silver,
+                                  app.input.standard,
+                                ) *
+                                    app.input.silverPrice,
                                 cur,
                               )
                             : '-',

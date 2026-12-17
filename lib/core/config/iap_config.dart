@@ -17,12 +17,21 @@ class IAPConfig {
   static const String proMonthlyId = 'com.roidnet.zakatcalculator.pro_monthly';
   static const String proYearlyId = 'com.roidnet.zakatcalculator.pro_yearly';
 
+  /// Real discount products shown in the welcome offering when the first
+  /// paywall is closed (owner rule: discount on first close, every time).
+  static const String proMonthlyDiscountId =
+      'com.roidnet.zakatcalculator.pro_monthly_discount';
+  static const String proYearlyDiscountId =
+      'com.roidnet.zakatcalculator.pro_yearly_discount';
+  static const String proLifetimeDiscountId =
+      'com.roidnet.zakatcalculator.pro_lifetime_discount';
+
   /// RevenueCat entitlements: `pro` unlocks everything, `remove_ads` only ads.
   static const String entitlementPro = 'pro';
   static const String entitlementRemoveAds = 'remove_ads';
 
-  /// Offering shown once after the first paywall is closed (optional, built in
-  /// the RevenueCat dashboard with the discounted product ids).
+  /// Discount offering shown immediately when the first paywall is closed,
+  /// built in RevenueCat with the discounted product ids above.
   static const String welcomeOfferingId = 'welcome';
 
   /// Free users keep this many saved calculations visible.

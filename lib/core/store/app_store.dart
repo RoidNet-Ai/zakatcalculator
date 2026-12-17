@@ -218,6 +218,12 @@ class AppStore extends Notifier<AppState> {
   void addGold(GoldItem item) =>
       updateInput((i) => i.copyWith(goldItems: [...i.goldItems, item]));
 
+  void updateGold(int index, GoldItem item) => updateInput((i) {
+    final l = [...i.goldItems];
+    if (index >= 0 && index < l.length) l[index] = item;
+    return i.copyWith(goldItems: l);
+  });
+
   void removeGold(int index) => updateInput((i) {
     final l = [...i.goldItems]..removeAt(index);
     return i.copyWith(goldItems: l);
@@ -229,6 +235,7 @@ class AppStore extends Notifier<AppState> {
       goldPrice: i.goldPrice,
       silverPrice: i.silverPrice,
       basis: i.basis,
+      standard: i.standard,
       countPersonalJewelry: i.countPersonalJewelry,
       schoolCode: i.schoolCode,
     ),
@@ -249,6 +256,15 @@ class AppStore extends Notifier<AppState> {
     _set(state.copyWith(payments: l));
     _savePayments();
     ReviewPrompt.afterSuccess();
+  }
+
+  void updatePayment(int index, Payment p) {
+    final l = [...state.payments];
+    if (index < 0 || index >= l.length) return;
+    l[index] = p;
+    l.sort((a, b) => b.date.compareTo(a.date));
+    _set(state.copyWith(payments: l));
+    _savePayments();
   }
 
   void removePayment(int index) {

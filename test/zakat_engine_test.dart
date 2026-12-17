@@ -120,14 +120,52 @@ void main() {
       expect(zakatOnCrops(harvestKg: 1000, rate: cropRateIrrigated).due, 50);
     });
 
-    test('hawl countdown wraps to next year and handles leap day', () {
-      expect(daysUntilHawl(DateTime(2020, 12, 1), DateTime(2026, 11, 27)), 4);
-      expect(daysUntilHawl(DateTime(2020, 11, 27), DateTime(2026, 11, 27)), 0);
-      expect(daysUntilHawl(DateTime(2020, 2, 29), DateTime(2026, 2, 27)), 1);
+    test('hawl is one lunar year, not a Gregorian anniversary', () {
+      // 2025-01-01 was 1 Rajab 1446; 1 Rajab 1448 is 2026-12-11,
+      // about 11 days before the Gregorian anniversary.
+      expect(
+        nextHawlDate(DateTime(2025, 1, 1), DateTime(2026, 11, 27)),
+        DateTime(2026, 12, 11),
+      );
+      expect(daysUntilHawl(DateTime(2025, 1, 1), DateTime(2026, 11, 27)), 14);
+      expect(daysUntilHawl(DateTime(2026, 11, 27), DateTime(2026, 11, 27)), 0);
       expect(
         nextHawlDate(DateTime(2026, 1, 7), DateTime(2026, 11, 27)),
-        DateTime(2027, 1, 7),
+        DateTime(2026, 12, 28),
       );
+    });
+
+    test('AAOIFI standard uses 85 g / 595 g', () {
+      const gold = ZakatInput(
+        amounts: {'cash': 9000},
+        goldPrice: 100,
+        basis: NisabBasis.gold,
+        standard: NisabStandard.aaoifi,
+      );
+      expect(calculateZakat(gold).nisab, closeTo(8500, 0.001));
+      const silver = ZakatInput(
+        amounts: {'cash': 9000},
+        silverPrice: 2,
+        standard: NisabStandard.aaoifi,
+      );
+      expect(calculateZakat(silver).nisab, closeTo(1190, 0.001));
+    });
+
+    test('negative, NaN and infinite values never poison the result', () {
+      const input = ZakatInput(
+        amounts: {'cash': -500, 'bank': double.nan, 'debts': -100},
+        goldItems: [GoldItem(grams: -10, karat: 99, personalUse: false)],
+        silverGrams: double.infinity,
+        goldPrice: 100,
+        silverPrice: 1,
+      );
+      final r = calculateZakat(input);
+      expect(r.totalAssets, 0);
+      expect(r.deductions, 0);
+      expect(r.net, 0);
+      expect(r.due, 0);
+      expect(zakatAlFitr(people: -2, kgPerPerson: 3, pricePerKg: 2), 0);
+      expect(zakatOnCrops(harvestKg: double.nan, rate: 0.1).due, 0);
     });
   });
 

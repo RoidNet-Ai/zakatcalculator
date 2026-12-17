@@ -162,6 +162,7 @@ class _ShellState extends State<_Shell> {
       child: Scaffold(
         body: shell,
         bottomNavigationBar: NavigationBar(
+          height: 64,
           selectedIndex: shell.currentIndex,
           onDestinationSelected: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),

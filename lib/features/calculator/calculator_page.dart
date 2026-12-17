@@ -73,6 +73,16 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
     if (item != null) ref.read(appProvider.notifier).addGold(item);
   }
 
+  Future<void> _editGold(int index, GoldItem current) async {
+    final item = await showModalBottomSheet<GoldItem>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _GoldSheet(initial: current),
+    );
+    if (item != null) ref.read(appProvider.notifier).updateGold(index, item);
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = ref.watch(appProvider);
@@ -210,7 +220,16 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
               for (var i = 0; i < input.goldItems.length; i++)
                 _GoldTile(
                   item: input.goldItems[i],
-                  onDelete: () => store.removeGold(i),
+                  onEdit: () => _editGold(i, input.goldItems[i]),
+                  onDelete: () async {
+                    final name = context.t('goldItemTitle', {
+                      'g': number(input.goldItems[i].grams),
+                      'k': '${input.goldItems[i].karat}',
+                    });
+                    if (await confirmDelete(context, name)) {
+                      store.removeGold(i);
+                    }
+                  },
                 ),
               MoneyField(
                 key: ValueKey('f_sg_$_gen'),
@@ -243,7 +262,7 @@ class _CalculatorPageState extends ConsumerState<CalculatorPage> {
           return Column(
             children: [
               SectionCard(
-                icon: Icons.remove_circle_outline,
+                icon: Icons.account_balance_wallet_outlined,
                 title: context.t('secDebts'),
                 children: [amount('debts', 'debts'), amount('bills', 'bills')],
               ),
@@ -494,10 +513,8 @@ class _HawlTimeline extends StatelessWidget {
     final theme = Theme.of(context);
     final h = hawlStart;
     const lunarYear = 354;
-    final elapsed = h == null
-        ? 0
-        : DateTime.now().difference(h).inDays.clamp(0, lunarYear);
-    final left = lunarYear - elapsed;
+    final left = h == null ? lunarYear : daysUntilHawl(h, DateTime.now());
+    final elapsed = (lunarYear - left).clamp(0, lunarYear);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -709,8 +726,13 @@ class _Mini extends StatelessWidget {
 }
 
 class _GoldTile extends StatelessWidget {
-  const _GoldTile({required this.item, required this.onDelete});
+  const _GoldTile({
+    required this.item,
+    required this.onEdit,
+    required this.onDelete,
+  });
   final GoldItem item;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
@@ -748,10 +770,8 @@ class _GoldTile extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            onPressed: onDelete,
-            icon: const Icon(Icons.delete_outline),
-          ),
+          TextButton(onPressed: onEdit, child: Text(context.t('edit'))),
+          TextButton(onPressed: onDelete, child: Text(context.t('delete'))),
         ],
       ),
     );
@@ -759,16 +779,17 @@ class _GoldTile extends StatelessWidget {
 }
 
 class _GoldSheet extends StatefulWidget {
-  const _GoldSheet();
+  const _GoldSheet({this.initial});
+  final GoldItem? initial;
 
   @override
   State<_GoldSheet> createState() => _GoldSheetState();
 }
 
 class _GoldSheetState extends State<_GoldSheet> {
-  double _grams = 0;
-  int _karat = 21;
-  bool _personal = true;
+  late double _grams = widget.initial?.grams ?? 0;
+  late int _karat = widget.initial?.karat ?? 21;
+  late bool _personal = widget.initial?.personalUse ?? true;
 
   @override
   Widget build(BuildContext context) {
@@ -781,7 +802,7 @@ class _GoldSheetState extends State<_GoldSheet> {
         children: [
           MoneyField(
             label: context.t('grams'),
-            initial: 0,
+            initial: _grams,
             suffix: 'g',
             onChanged: (v) => setState(() => _grams = v),
           ),
@@ -824,7 +845,7 @@ class _GoldSheetState extends State<_GoldSheet> {
                 GoldItem(grams: _grams, karat: _karat, personalUse: _personal),
               );
             },
-            child: Text(context.t('add')),
+            child: Text(context.t(widget.initial == null ? 'add' : 'save')),
           ),
         ],
       ),

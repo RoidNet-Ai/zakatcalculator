@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/widgets_banner.dart';
+import '../../core/widgets_native.dart';
 import '../../core/hijri.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/store/app_store.dart';
@@ -92,12 +93,12 @@ class ToolsPage extends ConsumerWidget {
                 const SizedBox(height: 10),
                 nisabRow(
                   cap(context.t('basisSilverShort')),
-                  silverNisabGrams,
+                  nisabGrams(NisabBasis.silver, i.standard),
                   i.silverPrice,
                 ),
                 nisabRow(
                   cap(context.t('basisGoldShort')),
-                  goldNisabGrams,
+                  nisabGrams(NisabBasis.gold, i.standard),
                   i.goldPrice,
                 ),
               ],
@@ -122,6 +123,7 @@ class ToolsPage extends ConsumerWidget {
           tile(Icons.storefront_outlined, 'bizTitle', 'bizSub', '/business'),
           const SizedBox(height: 10),
           tile(Icons.grass, 'crops', 'cropsSub', '/crops'),
+          const NativeAdCard(),
           const SizedBox(height: 10),
           tile(Icons.trending_up, 'shTitle', 'shSub', '/shares'),
           const SizedBox(height: 10),

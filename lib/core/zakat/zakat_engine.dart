@@ -4,8 +4,31 @@
 /// = 612.36 g. Rate: 2.5% of net zakatable wealth held for one lunar year.
 library;
 
+import '../hijri.dart';
+
+/// Precise mithqal/dirham conversion (20 mithqal / 200 dirham).
 const double goldNisabGrams = 87.48;
 const double silverNisabGrams = 612.36;
+
+/// AAOIFI rounded conversion used by many contemporary scholars.
+const double goldNisabGramsAaoifi = 85;
+const double silverNisabGramsAaoifi = 595;
+
+/// Which gram conversion the nisab uses. Both are shown honestly in the UI;
+/// the user (or their scholar) picks, the app never hides the difference.
+enum NisabStandard { precise, aaoifi }
+
+double nisabGrams(NisabBasis basis, NisabStandard standard) =>
+    switch ((basis, standard)) {
+      (NisabBasis.gold, NisabStandard.precise) => goldNisabGrams,
+      (NisabBasis.gold, NisabStandard.aaoifi) => goldNisabGramsAaoifi,
+      (NisabBasis.silver, NisabStandard.precise) => silverNisabGrams,
+      (NisabBasis.silver, NisabStandard.aaoifi) => silverNisabGramsAaoifi,
+    };
+
+/// Money/weights are never negative, NaN or infinite in a real calculation.
+/// Bad persisted or typed values count as 0 instead of poisoning the result.
+double cleanAmount(double v) => v.isFinite && v > 0 ? v : 0;
 const double zakatRate = 0.025;
 
 /// Crops nisab: 5 awsuq, about 653 kg.
@@ -13,8 +36,7 @@ const double cropNisabKg = 653;
 
 /// Zakat on shares/funds held for trade: a flat [zakatRate] on market
 /// value, like trade goods. Indicative only (see the shares page note).
-double zakatOnShares(double marketValue) =>
-    marketValue <= 0 ? 0 : marketValue * zakatRate;
+double zakatOnShares(double marketValue) => cleanAmount(marketValue) * zakatRate;
 const double cropRateRain = 0.10;
 const double cropRateIrrigated = 0.05;
 const double cropRateMixed = 0.075;
@@ -32,7 +54,7 @@ class GoldItem {
   final int karat; // 24, 22, 21, 18, 14
   final bool personalUse;
 
-  double get pureGrams => grams * karat / 24;
+  double get pureGrams => cleanAmount(grams) * karat.clamp(0, 24) / 24;
 
   Map<String, dynamic> toJson() => {'g': grams, 'k': karat, 'p': personalUse};
 
@@ -63,6 +85,7 @@ class ZakatInput {
     this.goldPrice = 0,
     this.silverPrice = 0,
     this.basis = NisabBasis.silver,
+    this.standard = NisabStandard.precise,
     this.countPersonalJewelry = true,
     this.schoolCode = 'Hanafi',
   });
@@ -73,12 +96,13 @@ class ZakatInput {
   final double goldPrice; // per gram, 24k
   final double silverPrice; // per gram
   final NisabBasis basis;
+  final NisabStandard standard;
   final bool countPersonalJewelry;
 
   /// Madhhab picked for the jewelry rule: Hanafi, Shafii, Maliki, Hanbali.
   final String schoolCode;
 
-  double amount(String key) => amounts[key] ?? 0;
+  double amount(String key) => cleanAmount(amounts[key] ?? 0);
 
   ZakatInput copyWith({
     Map<String, double>? amounts,
@@ -87,6 +111,7 @@ class ZakatInput {
     double? goldPrice,
     double? silverPrice,
     NisabBasis? basis,
+    NisabStandard? standard,
     bool? countPersonalJewelry,
     String? schoolCode,
   }) => ZakatInput(
@@ -96,6 +121,7 @@ class ZakatInput {
     goldPrice: goldPrice ?? this.goldPrice,
     silverPrice: silverPrice ?? this.silverPrice,
     basis: basis ?? this.basis,
+    standard: standard ?? this.standard,
     countPersonalJewelry: countPersonalJewelry ?? this.countPersonalJewelry,
     schoolCode: schoolCode ?? this.schoolCode,
   );
@@ -107,6 +133,7 @@ class ZakatInput {
     'gp': goldPrice,
     'sp': silverPrice,
     'b': basis.name,
+    'ns': standard.name,
     'cj': countPersonalJewelry,
     'sc': schoolCode,
   };
@@ -122,6 +149,9 @@ class ZakatInput {
     goldPrice: (j['gp'] as num? ?? 0).toDouble(),
     silverPrice: (j['sp'] as num? ?? 0).toDouble(),
     basis: j['b'] == 'gold' ? NisabBasis.gold : NisabBasis.silver,
+    standard: j['ns'] == 'aaoifi'
+        ? NisabStandard.aaoifi
+        : NisabStandard.precise,
     countPersonalJewelry: j['cj'] as bool? ?? true,
     // Backward compatible: derive a school from the old boolean rule.
     schoolCode:
@@ -168,8 +198,8 @@ ZakatResult calculateZakat(ZakatInput input) {
   }
   final parts = <String, double>{
     for (final k in assetKeys) k: input.amount(k),
-    'gold': goldGrams * input.goldPrice,
-    'silver': input.silverGrams * input.silverPrice,
+    'gold': goldGrams * cleanAmount(input.goldPrice),
+    'silver': cleanAmount(input.silverGrams) * cleanAmount(input.silverPrice),
   };
   final totalAssets = parts.values.fold<double>(0, (a, b) => a + b);
   final deductions = deductionKeys.fold<double>(
@@ -178,12 +208,10 @@ ZakatResult calculateZakat(ZakatInput input) {
   );
   final net = (totalAssets - deductions).clamp(0, double.infinity).toDouble();
 
-  final unitPrice = input.basis == NisabBasis.gold
-      ? input.goldPrice
-      : input.silverPrice;
-  final grams = input.basis == NisabBasis.gold
-      ? goldNisabGrams
-      : silverNisabGrams;
+  final unitPrice = cleanAmount(
+    input.basis == NisabBasis.gold ? input.goldPrice : input.silverPrice,
+  );
+  final grams = nisabGrams(input.basis, input.standard);
   final missing = unitPrice <= 0;
   final nisab = missing ? 0.0 : grams * unitPrice;
   final due = (!missing && net >= nisab) ? net * zakatRate : 0.0;
@@ -204,7 +232,7 @@ double zakatAlFitr({
   required int people,
   required double kgPerPerson,
   required double pricePerKg,
-}) => people * kgPerPerson * pricePerKg;
+}) => (people < 0 ? 0 : people) * cleanAmount(kgPerPerson) * cleanAmount(pricePerKg);
 
 class CropResult {
   const CropResult({required this.nisabReached, required this.due});
@@ -214,26 +242,41 @@ class CropResult {
 
 /// Zakat on harvested crops, in kilograms.
 CropResult zakatOnCrops({required double harvestKg, required double rate}) {
-  if (harvestKg < cropNisabKg) {
+  final harvest = cleanAmount(harvestKg);
+  final r = rate.isFinite ? rate.clamp(0, 1).toDouble() : 0.0;
+  if (harvest < cropNisabKg) {
     return const CropResult(nisabReached: false, due: 0);
   }
-  return CropResult(nisabReached: true, due: harvestKg * rate);
+  return CropResult(nisabReached: true, due: harvest * r);
 }
 
-/// The next anniversary of [hawlStart] on or after [from] (date only).
+/// The next lunar (Hijri) anniversary of [hawlStart] on or after [from].
+///
+/// A hawl is one lunar year (about 354 days), not a Gregorian year: using
+/// the Gregorian anniversary would push the zakat date about 11 days late
+/// every year. The tabular Hijri calendar can differ from moon sighting by
+/// a day, so the UI labels the date approximate. If the start day was the
+/// 30th and the same Hijri month has 29 days next year, the last day of
+/// that month counts.
 DateTime nextHawlDate(DateTime hawlStart, DateTime from) {
   final today = DateTime(from.year, from.month, from.day);
-  final next = _anniversary(hawlStart, today.year);
-  return next.isBefore(today) ? _anniversary(hawlStart, today.year + 1) : next;
+  final start = toHijri(DateTime(hawlStart.year, hawlStart.month, hawlStart.day));
+  for (var i = 0; i <= 400; i++) {
+    final d = today.add(Duration(days: i));
+    final h = toHijri(d);
+    if (h.month != start.month) continue;
+    if (h.day == start.day) return d;
+    // 30th start, 29-day month this year: month end is the anniversary.
+    if (start.day == 30 && h.day == 29) {
+      final tomorrow = toHijri(d.add(const Duration(days: 1)));
+      if (tomorrow.month != start.month) return d;
+    }
+  }
+  return today.add(const Duration(days: 354));
 }
 
-/// Whole days from [from] to the next anniversary of [hawlStart] (0 = today).
+/// Whole days from [from] to the next lunar anniversary (0 = today).
 int daysUntilHawl(DateTime hawlStart, DateTime from) {
   final today = DateTime(from.year, from.month, from.day);
   return nextHawlDate(hawlStart, from).difference(today).inDays;
-}
-
-DateTime _anniversary(DateTime d, int year) {
-  final lastDay = DateTime(year, d.month + 1, 0).day;
-  return DateTime(year, d.month, d.day > lastDay ? lastDay : d.day);
 }

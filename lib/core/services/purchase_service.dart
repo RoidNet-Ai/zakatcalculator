@@ -33,9 +33,30 @@ class PurchaseService {
   /// True when a SDK key is present and purchases can work.
   static bool get available => !disabled && AppConfig.iapEnabled && _configured;
 
-  /// Pro features are open when Pro is owned, and also when purchases cannot
-  /// work at all (no SDK key), so nobody is locked out of something unbuyable.
-  static bool get proUnlocked => state.value.pro || !available;
+  /// Pro features open only for Pro owners (cached entitlement included).
+  /// Fail-closed: if RevenueCat init fails, paid content stays locked.
+  /// The only exception is a build with no SDK key at all, where nothing
+  /// is buyable, so nobody is locked out of something unbuyable.
+  static bool get _noKey =>
+      (Platform.isIOS ? IAPConfig.rcIosKey : IAPConfig.rcAndroidKey).isEmpty;
+  static bool get proUnlocked => state.value.pro || _noKey;
+
+  /// Rewarded-ad unlock: all saved calculations open until this time.
+  static final ValueNotifier<DateTime?> historyRewardUntil =
+      ValueNotifier(null);
+  static const String _rewardKey = 'history_reward_until';
+
+  static bool get historyUnlocked =>
+      proUnlocked ||
+      (historyRewardUntil.value != null &&
+          historyRewardUntil.value!.isAfter(DateTime.now()));
+
+  static Future<void> grantHistoryReward() async {
+    final until = DateTime.now().add(const Duration(hours: 24));
+    historyRewardUntil.value = until;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_rewardKey, until.millisecondsSinceEpoch);
+  }
 
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
@@ -43,6 +64,11 @@ class PurchaseService {
       pro: prefs.getBool(IAPConfig.proStatusKey) ?? false,
       noAds: prefs.getBool(IAPConfig.premiumStatusKey) ?? false,
     );
+    final rewardMs = prefs.getInt(_rewardKey);
+    if (rewardMs != null) {
+      historyRewardUntil.value =
+          DateTime.fromMillisecondsSinceEpoch(rewardMs);
+    }
     if (disabled || !AppConfig.iapEnabled) return;
     final key = Platform.isIOS ? IAPConfig.rcIosKey : IAPConfig.rcAndroidKey;
     if (key.isEmpty) return;
@@ -67,9 +93,13 @@ class PurchaseService {
     final subActive = info.activeSubscriptions.any(
       (id) => id == IAPConfig.proMonthlyId || id == IAPConfig.proYearlyId,
     );
-    final lifetime = info.allPurchasedProductIdentifiers.contains(
-      IAPConfig.proLifetimeId,
-    );
+    final lifetime =
+        info.allPurchasedProductIdentifiers.contains(
+          IAPConfig.proLifetimeId,
+        ) ||
+        info.allPurchasedProductIdentifiers.contains(
+          IAPConfig.proLifetimeDiscountId,
+        );
     final pro = entitled && (subActive || lifetime);
     // "remove_ads" holds the ads-only purchase; Pro implies no ads. The product
     // check keeps older remove_ads buyers ad-free even before RevenueCat moves
