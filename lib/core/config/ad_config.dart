@@ -27,26 +27,6 @@ class AdConfig {
   static const String _nativeIos = 'ca-app-pub-1953373847953177/5484585257';
   static const String _appOpenIos = 'ca-app-pub-1953373847953177/5937232582';
 
-  // Google public test units.
-  static const String _testBannerAndroid =
-      'ca-app-pub-3940256099942544/6300978111';
-  static const String _testInterstitialAndroid =
-      'ca-app-pub-3940256099942544/1033173712';
-  static const String _testRewardedAndroid =
-      'ca-app-pub-3940256099942544/5224354917';
-  static const String _testNativeAndroid =
-      'ca-app-pub-3940256099942544/2247696110';
-  static const String _testAppOpenAndroid =
-      'ca-app-pub-3940256099942544/9257395921';
-  static const String _testBannerIos = 'ca-app-pub-3940256099942544/2934735716';
-  static const String _testInterstitialIos =
-      'ca-app-pub-3940256099942544/4411468910';
-  static const String _testRewardedIos =
-      'ca-app-pub-3940256099942544/1712485313';
-  static const String _testNativeIos = 'ca-app-pub-3940256099942544/3986624511';
-  static const String _testAppOpenIos =
-      'ca-app-pub-3940256099942544/5575463023';
-
   /// Release-build emulator proof only; store builds never set this.
   static const bool testMode = bool.fromEnvironment('ADS_TEST_MODE');
 
@@ -54,27 +34,32 @@ class AdConfig {
   static bool get _test => !kReleaseMode || testMode;
 
   static String get bannerUnitId => _test
-      ? (_android ? _testBannerAndroid : _testBannerIos)
+      ? (_testBannerAndroid)
       : (_android ? _bannerAndroid : _bannerIos);
 
   static String get interstitialUnitId => _test
-      ? (_android ? _testInterstitialAndroid : _testInterstitialIos)
+      ? (_testInterstitialAndroid)
       : (_android ? _interstitialAndroid : _interstitialIos);
 
   static String get rewardedUnitId => _test
-      ? (_android ? _testRewardedAndroid : _testRewardedIos)
+      ? (_testRewardedAndroid)
       : (_android ? _rewardedAndroid : _rewardedIos);
 
   static String get nativeUnitId => _test
-      ? (_android ? _testNativeAndroid : _testNativeIos)
+      ? (_testNativeAndroid)
       : (_android ? _nativeAndroid : _nativeIos);
 
   static String get appOpenUnitId => _test
-      ? (_android ? _testAppOpenAndroid : _testAppOpenIos)
+      ? (_testAppOpenAndroid)
       : (_android ? _appOpenAndroid : _appOpenIos);
 
   static const bool tagForChildDirectedTreatment = false;
   // PG (not G): G starved native fill in release proof; PG stays
   // family-safe for this religious app.
   static const String maxAdContentRating = 'PG';
+
+  /// True only when a real unit id is configured for this build.
+  /// No test id is ever used as a fallback: without a real unit the app
+  /// shows no ads at all.
+  static bool get isConfigured => bannerUnitId.isNotEmpty;
 }
