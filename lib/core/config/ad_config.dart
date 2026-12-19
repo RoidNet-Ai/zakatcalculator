@@ -34,7 +34,7 @@ class AdConfig {
   static bool get _test => !kReleaseMode || testMode;
 
   static String get bannerUnitId => _test
-      ? (_testBannerAndroid)
+      ? ('')
       : (_android ? _bannerAndroid : _bannerIos);
 
   static String get interstitialUnitId => _test
