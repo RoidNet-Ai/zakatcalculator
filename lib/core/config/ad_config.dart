@@ -2,10 +2,10 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 
-/// AdMob units for all five formats. Production IDs are Muhammad's units
-/// for this app; Google test units are used in debug and in the release
-/// emulator proof build (--dart-define=ADS_TEST_MODE=true), never in a
-/// store build.
+/// AdMob units for all five formats. The ids below are Muhammad's units for
+/// this app and they are served by a store build only: a debug build, or a
+/// build with --dart-define=ADS_TEST_MODE=true, gets an empty unit id and
+/// serves nothing. No Google test unit stands in for a missing one.
 class AdConfig {
   // App IDs (also declared in AndroidManifest.xml and Info.plist).
   static const String admobAppIdAndroid =
@@ -38,19 +38,19 @@ class AdConfig {
       : (_android ? _bannerAndroid : _bannerIos);
 
   static String get interstitialUnitId => _test
-      ? (_testInterstitialAndroid)
+      ? ('')
       : (_android ? _interstitialAndroid : _interstitialIos);
 
   static String get rewardedUnitId => _test
-      ? (_testRewardedAndroid)
+      ? ('')
       : (_android ? _rewardedAndroid : _rewardedIos);
 
   static String get nativeUnitId => _test
-      ? (_testNativeAndroid)
+      ? ('')
       : (_android ? _nativeAndroid : _nativeIos);
 
   static String get appOpenUnitId => _test
-      ? (_testAppOpenAndroid)
+      ? ('')
       : (_android ? _appOpenAndroid : _appOpenIos);
 
   static const bool tagForChildDirectedTreatment = false;
@@ -59,7 +59,7 @@ class AdConfig {
   static const String maxAdContentRating = 'PG';
 
   /// True only when a real unit id is configured for this build.
-  /// No test id is ever used as a fallback: without a real unit the app
-  /// shows no ads at all.
+  /// No test id is ever used as a fallback: without a real unit id every
+  /// placement stays off and advertising is switched off entirely.
   static bool get isConfigured => bannerUnitId.isNotEmpty;
 }
