@@ -1,0 +1,40 @@
+name: Store screenshots
+
+# One dispatch re-shoots every language the app ships from the current build.
+# The frames land in test/goldens/, which the sheet then composes the store
+# placements from, so this is the job that keeps a placement honest about what
+# the app actually shows.
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Capture every language
+        run: flutter test --tags screenshots --update-goldens test/screenshot_test.dart
+      - name: Record what was captured
+        run: |
+          mkdir -p test/goldens
+          cat > test/goldens/capture-meta.json <<EOF
+          {
+            "sha": "$GITHUB_SHA",
+            "version": "$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')",
+            "captured_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "ref": "$GITHUB_REF_NAME",
+            "workflow": "screenshots.yml"
+          }
+          EOF
+          cat test/goldens/capture-meta.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-screenshots
+          path: |
+            test/goldens/
