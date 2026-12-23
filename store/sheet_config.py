@@ -6,7 +6,7 @@ captures are its own screens. No price, no count, nothing invented.
 """
 CONFIG = {
  'template': {'layout': 'measured'},
- 'captures': '{root}/test/goldens/{capture}.png',
+ 'captures': '{root}/test/captures/{capture}.png',
  'lead': {'en': 1.16, 'ar': 1.34},
  'search_locales': (('ar', 'ar-SA'), ('bn', 'bn-BD'), ('en', 'en-US'),
                     ('fr', 'fr-FR'), ('id', 'id'), ('ms', 'ms'),

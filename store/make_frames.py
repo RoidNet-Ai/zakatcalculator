@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play Store frames from test/goldens (390x844 @3x renders).
+"""Play Store frames from test/captures (390x844 @3x renders).
 Layout follows the user's store-screenshot-prompts contract: 1080x1920 canvas,
 device 70% of height with top edge at 17%, no bottom nav in the shot, a 2-4 word
 benefit headline and one high-intent keyword pill (8.5% of height)."""
@@ -169,7 +169,7 @@ def frame(lang, idx, key, headline, kw, W=1080, H=1920, outdir="frames", fmt="pn
     ph = int((target_w - 28) / ratio) + 28
     top = int(400 * k)
     ph = max(ph, H - top + 40)  # always run off the bottom edge, never leave a gap
-    body = phone(f"{ROOT}/test/goldens/{lang}_{key}.png", ph)
+    body = phone(f"{ROOT}/test/captures/{lang}_{key}.png", ph)
     x = (W - body.width) // 2
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(sh).rounded_rectangle((x, top + 18, x + body.width, top + ph + 18), 76, fill=(0, 0, 0, 150))
@@ -188,7 +188,7 @@ def feature(lang):
     while d.textlength(title, font=ft, language=lang) > 520:
         ft = ft.font_variant(size=ft.size - 4)
     # phone peeking from the bottom, on the side opposite the text start
-    body = phone(f"{ROOT}/test/goldens/{lang}_calc.png", 700)
+    body = phone(f"{ROOT}/test/captures/{lang}_calc.png", 700)
     px = 60 if lang in RTL else w - 60 - body.width
     img = img.convert("RGBA")
     img.paste(body, (px, 70), body)
@@ -222,7 +222,7 @@ def wide(lang, W, H, out, fmt):
     ImageDraw.Draw(m).rounded_rectangle((0, 0, isz, isz), isz // 4, fill=255)
     for side, key in ((-1, "calc"), (1, "result")):
         ph = int(H * (0.95 if W > 3000 else 0.85))
-        body = phone(f"{ROOT}/test/goldens/{lang}_{key}.png", ph)
+        body = phone(f"{ROOT}/test/captures/{lang}_{key}.png", ph)
         if W > 3000:
             x = int(W * 0.04) if side < 0 else int(W * 0.96) - body.width
         else:
@@ -254,7 +254,7 @@ def ipad_frame(lang, idx, key, headline, kw, W=2064, H=2752):
     py = int(230 * k)
     d.rounded_rectangle(((W - pw) / 2, py, (W + pw) / 2, py + pill_h), pill_h // 2, fill=GOLD)
     d.text(((W - tw) / 2, py + int(18 * k)), kw, font=pf, fill=INK, language=lang)
-    shot = Image.open(f"{ROOT}/test/goldens/ipad_{lang}_{key}.png").convert("RGB")
+    shot = Image.open(f"{ROOT}/test/captures/ipad_{lang}_{key}.png").convert("RGB")
     bez = 22
     top = int(470 * k)
     iw = int(W * 0.84)
@@ -276,6 +276,20 @@ def ipad_frame(lang, idx, key, headline, kw, W=2064, H=2752):
     img.convert("RGB").save(f"{out}/{idx:02d}_{key}_2064x2752.png")
 
 import sys
+
+# The capture set this frame set is composed from: every language in FRAMES, and
+# every screen in it, must have a capture. A dropped locale, a half-done rename
+# or a capture that wrote fewer frames shrinks the set silently - the store then
+# gets fewer frames than the listing expects, and nothing upstream fails.
+CAP = os.path.join(ROOT, "test", "captures")
+EXPECTED_CAPTURES = 80  # 8 languages x 10 screens (the frame set, counted from FRAMES)
+_owed = [f"{lang}_{key}" for lang, items in FRAMES.items() for key, _, _ in items]
+_missing = [n for n in _owed if not os.path.exists(os.path.join(CAP, n + ".png"))]
+assert len(_owed) == EXPECTED_CAPTURES, (
+    f"the frame set changed: {len(_owed)} captures owed, {EXPECTED_CAPTURES} asserted")
+assert not _missing, (
+    f"capture set shrank: {len(_missing)} of {EXPECTED_CAPTURES} frames missing from {CAP}: "
+    + ", ".join(_missing[:8]))
 mode = sys.argv[1] if len(sys.argv) > 1 else "google"
 only = sys.argv[2].split(",") if len(sys.argv) > 2 else list(FRAMES)
 for lang, items in FRAMES.items():

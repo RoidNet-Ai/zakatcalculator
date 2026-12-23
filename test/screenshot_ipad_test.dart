@@ -39,7 +39,7 @@ void shotTest(String description, Future<void> Function(WidgetTester tester) bod
 
 /// iPad 13in store screenshots (2064x2752). Store screenshots. Run locally with:
 ///   flutter test --tags screenshots --update-goldens test/screenshot_test.dart
-/// Output lands in test/goldens/ (excluded from CI).
+/// Output lands in test/captures/ (excluded from CI).
 
 Future<void> _loadIcons() async {
   final icons = await File('test/fonts/MaterialIcons-Regular.otf')
@@ -189,7 +189,7 @@ Future<void> _save(WidgetTester tester, String name) async {
   await tester.runAsync(() async {
     final img = await ro.toImage(pixelRatio: 2.0);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
-    final f = File('test/goldens/ipad_$name.png')..createSync(recursive: true);
+    final f = File('test/captures/ipad_$name.png')..createSync(recursive: true);
     f.writeAsBytesSync(data!.buffer.asUint8List());
   });
 }

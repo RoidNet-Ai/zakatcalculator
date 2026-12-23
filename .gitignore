@@ -49,7 +49,7 @@ app.*.map.json
 test/failures/
 
 # Firebase config is fetched in CI, never committed
-test/goldens/
+test/captures/
 
 # Generated store art for new languages and fastlane copies stay out of git
 # (rebuild with: python3 store/make_frames.py google|apple, python3 tool/make_meta.py)
