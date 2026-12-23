@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -49,10 +50,10 @@ class PurchaseService {
   static bool get historyUnlocked =>
       proUnlocked ||
       (historyRewardUntil.value != null &&
-          historyRewardUntil.value!.isAfter(DateTime.now()));
+          historyRewardUntil.value!.isAfter(clock.now()));
 
   static Future<void> grantHistoryReward() async {
-    final until = DateTime.now().add(const Duration(hours: 24));
+    final until = clock.now().add(const Duration(hours: 24));
     historyRewardUntil.value = until;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_rewardKey, until.millisecondsSinceEpoch);

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'hijri.dart';
@@ -14,12 +15,12 @@ Future<void> syncReminders(BuildContext context, AppState app) async {
     return;
   }
   await ZakatReminders.schedule(
-    zakatDate: nextHawlDate(app.hawlStart!, DateTime.now()),
+    zakatDate: nextHawlDate(app.hawlStart!, clock.now()),
     title: context.t('remTitle'),
     bodyWeek: context.t('remBodyWeek'),
     bodyDay: context.t('remBodyDay'),
     // Pre-Ramadan reminder: one week before the next 1 Ramadan.
-    ramadanDate: DateTime.now().add(Duration(days: daysUntilRamadan(DateTime.now()))),
+    ramadanDate: clock.now().add(Duration(days: daysUntilRamadan(clock.now()))),
     bodyRamadan: context.t('remBodyRamadan'),
   );
 }

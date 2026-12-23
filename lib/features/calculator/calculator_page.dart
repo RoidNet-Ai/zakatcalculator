@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -513,7 +514,7 @@ class _HawlTimeline extends StatelessWidget {
     final theme = Theme.of(context);
     final h = hawlStart;
     const lunarYear = 354;
-    final left = h == null ? lunarYear : daysUntilHawl(h, DateTime.now());
+    final left = h == null ? lunarYear : daysUntilHawl(h, clock.now());
     final elapsed = (lunarYear - left).clamp(0, lunarYear);
     return Card(
       child: Padding(

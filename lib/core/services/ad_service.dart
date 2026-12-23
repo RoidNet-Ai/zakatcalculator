@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'dart:io' show Platform;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -38,7 +39,7 @@ class AdService {
   static int _retry = 0;
   // Set in init(): a lazy static would only initialise on first read
   // (the resume check itself), making the first-minute guard permanent.
-  static DateTime _launch = DateTime.now();
+  static DateTime _launch = clock.now();
   static const _backoff = [
     Duration(seconds: 30),
     Duration(seconds: 60),
@@ -67,7 +68,7 @@ class AdService {
   }
 
   static Future<void> _doInit() async {
-    _launch = DateTime.now();
+    _launch = clock.now();
     try {
       await MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(
@@ -169,11 +170,11 @@ class AdService {
       return;
     }
     if (last != null &&
-        DateTime.now().difference(last) < const Duration(minutes: 3)) {
+        clock.now().difference(last) < const Duration(minutes: 3)) {
       return;
     }
     // Quiet for the first minute after launch.
-    if (DateTime.now().difference(_launch) < const Duration(minutes: 1)) return;
+    if (clock.now().difference(_launch) < const Duration(minutes: 1)) return;
     _interstitial = null;
     _fullScreenShowing = true;
     ad.fullScreenContentCallback = FullScreenContentCallback(
@@ -181,7 +182,7 @@ class AdService {
           debugPrint('ZAKAT_ADS interstitial shown'),
       onAdDismissedFullScreenContent: (a) {
         _fullScreenShowing = false;
-        _lastFullScreenDismissed = DateTime.now();
+        _lastFullScreenDismissed = clock.now();
         a.dispose();
         _loadInterstitial();
       },
@@ -192,7 +193,7 @@ class AdService {
         _loadInterstitial();
       },
     );
-    _lastShown = DateTime.now();
+    _lastShown = clock.now();
     await ad.show();
   }
   // ---- Rewarded: genuine reward, only when the user taps to watch. ----
@@ -235,7 +236,7 @@ class AdService {
           debugPrint('ZAKAT_ADS rewarded shown'),
       onAdDismissedFullScreenContent: (a) {
         _fullScreenShowing = false;
-        _lastFullScreenDismissed = DateTime.now();
+        _lastFullScreenDismissed = clock.now();
         a.dispose();
         _loadRewarded();
       },
@@ -265,7 +266,7 @@ class AdService {
       adLoadCallback: AppOpenAdLoadCallback(
         onAdLoaded: (ad) {
           _appOpen = ad;
-          _appOpenLoadedAt = DateTime.now();
+          _appOpenLoadedAt = clock.now();
           _appOpenLoading = false;
           debugPrint('ZAKAT_ADS appopen loaded');
         },
@@ -288,17 +289,17 @@ class AdService {
     // first minute, at most once every 4 hours.
     final dismissed = _lastFullScreenDismissed;
     if (dismissed != null &&
-        DateTime.now().difference(dismissed) < const Duration(seconds: 30)) {
+        clock.now().difference(dismissed) < const Duration(seconds: 30)) {
       debugPrint('ZAKAT_ADS appopen skipped: fullscreen cooldown');
       return;
     }
-    if (DateTime.now().difference(_launch) < const Duration(minutes: 1)) {
+    if (clock.now().difference(_launch) < const Duration(minutes: 1)) {
       debugPrint('ZAKAT_ADS appopen skipped: first minute');
       return;
     }
     final last = _lastAppOpenShown;
     if (last != null &&
-        DateTime.now().difference(last) < const Duration(hours: 4)) {
+        clock.now().difference(last) < const Duration(hours: 4)) {
       return;
     }
     final ad = _appOpen;
@@ -308,7 +309,7 @@ class AdService {
       _loadAppOpen();
       return;
     }
-    if (DateTime.now().difference(loadedAt) > const Duration(hours: 4)) {
+    if (clock.now().difference(loadedAt) > const Duration(hours: 4)) {
       ad.dispose();
       _appOpen = null;
       _loadAppOpen();
@@ -321,7 +322,7 @@ class AdService {
           debugPrint('ZAKAT_ADS appopen shown'),
       onAdDismissedFullScreenContent: (a) {
         _fullScreenShowing = false;
-        _lastFullScreenDismissed = DateTime.now();
+        _lastFullScreenDismissed = clock.now();
         a.dispose();
         _loadAppOpen();
       },
@@ -332,7 +333,7 @@ class AdService {
         _loadAppOpen();
       },
     );
-    _lastAppOpenShown = DateTime.now();
+    _lastAppOpenShown = clock.now();
     debugPrint('ZAKAT_ADS appopen showing');
     // Let the activity finish resuming before presenting.
     await Future<void>.delayed(const Duration(milliseconds: 600));

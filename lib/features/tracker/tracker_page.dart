@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,7 +42,7 @@ class _TrackerPageState extends ConsumerState<TrackerPage> {
 
 
   Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
-    final now = DateTime.now();
+    final now = clock.now();
     final d = await showDatePicker(
       context: context,
       initialDate: ref.read(appProvider).hawlStart ?? now,
@@ -132,7 +133,7 @@ class _TrackerPageState extends ConsumerState<TrackerPage> {
     String hawlText() {
       final h = app.hawlStart;
       if (h == null) return '';
-      final n = daysUntilHawl(h, DateTime.now());
+      final n = daysUntilHawl(h, clock.now());
       if (n == 0) return context.t('dueToday');
       if (n == 1) return context.t('dayLeft');
       return context.t('daysLeft', {'n': '$n'});
@@ -171,7 +172,7 @@ class _TrackerPageState extends ConsumerState<TrackerPage> {
                     ),
                   ),
                   Text(
-                    ymd(nextHawlDate(app.hawlStart!, DateTime.now())),
+                    ymd(nextHawlDate(app.hawlStart!, clock.now())),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppColors.heroSub,
                     ),
@@ -179,7 +180,7 @@ class _TrackerPageState extends ConsumerState<TrackerPage> {
                   Text(
                     context.t('zakatHijri', {
                       'd': formatHijri(
-                        toHijri(nextHawlDate(app.hawlStart!, DateTime.now())),
+                        toHijri(nextHawlDate(app.hawlStart!, clock.now())),
                         lang: context.lang,
                       ),
                     }),
@@ -403,7 +404,7 @@ class _PaymentSheet extends StatefulWidget {
 class _PaymentSheetState extends State<_PaymentSheet> {
   late double _amount = widget.initial?.amount ?? 0;
   late String _note = widget.initial?.note ?? '';
-  late DateTime _date = widget.initial?.date ?? DateTime.now();
+  late DateTime _date = widget.initial?.date ?? clock.now();
 
   @override
   Widget build(BuildContext context) {
@@ -435,7 +436,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                 context: context,
                 initialDate: _date,
                 firstDate: DateTime(2000),
-                lastDate: DateTime.now().add(const Duration(days: 1)),
+                lastDate: clock.now().add(const Duration(days: 1)),
               );
               if (d != null) setState(() => _date = d);
             },

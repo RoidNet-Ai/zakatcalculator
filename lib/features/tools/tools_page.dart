@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -109,7 +110,7 @@ class ToolsPage extends ConsumerWidget {
             child: ListTile(
               leading: const Icon(Icons.calendar_month_outlined),
               title: Text(
-                formatHijri(toHijri(DateTime.now()), lang: context.lang),
+                formatHijri(toHijri(clock.now()), lang: context.lang),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
@@ -159,7 +160,7 @@ class ToolsPage extends ConsumerWidget {
 }
 
 String ramadanLine(BuildContext context) {
-  final n = daysUntilRamadan(DateTime.now());
+  final n = daysUntilRamadan(clock.now());
   return n == 0
       ? context.t('ramadanToday')
       : context.t('ramadanIn', {'n': '$n'});

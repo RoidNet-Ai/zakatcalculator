@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -65,7 +66,7 @@ class ZakatReminders {
       await _plugin.cancel(id: _weekId);
       await _plugin.cancel(id: _dayId);
       await _plugin.cancel(id: _ramadanId);
-      final now = DateTime.now();
+      final now = clock.now();
       const details = NotificationDetails(
         android: AndroidNotificationDetails(
           'zakat_dates',

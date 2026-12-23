@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Gold and silver price per gram in the user's currency, with the time it
@@ -67,7 +68,7 @@ Future<dynamic> _getJson(String url) async {
 Future<PriceQuote?> fetchQuote(SharedPreferences prefs, String currency) async {
   // Be gentle with the free APIs: reuse a quote younger than one hour.
   final fresh = cachedQuote(prefs, currency);
-  if (fresh != null && DateTime.now().difference(fresh.time).inMinutes < 60) {
+  if (fresh != null && clock.now().difference(fresh.time).inMinutes < 60) {
     return fresh;
   }
   try {
@@ -87,7 +88,7 @@ Future<PriceQuote?> fetchQuote(SharedPreferences prefs, String currency) async {
       currency: currency,
       goldGram: xau * rate / _gramsPerOunce,
       silverGram: xag * rate / _gramsPerOunce,
-      time: DateTime.now(),
+      time: clock.now(),
     );
     await prefs.setString(_prefsKey, jsonEncode(q.toJson()));
     return q;

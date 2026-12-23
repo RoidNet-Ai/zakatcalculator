@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -257,7 +258,7 @@ class ResultPage extends ConsumerWidget {
                   .read(appProvider.notifier)
                   .addHistory(
                     SavedCalc(
-                      date: DateTime.now(),
+                      date: clock.now(),
                       currency: cur,
                       net: r.net,
                       nisab: r.nisab,
