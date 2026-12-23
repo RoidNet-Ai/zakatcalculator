@@ -93,7 +93,7 @@ double _r(double v, double rate) {
 }
 
 Map<String, Object> _seed({required String lang}) {
-  final now = DateTime.now();
+  final now = kShotAt;
   final l = _langs[lang]!;
   final f = l.rate;
   final input = {
