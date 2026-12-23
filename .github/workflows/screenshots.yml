@@ -1,40 +1,31 @@
 name: Store screenshots
 
-# One dispatch re-shoots every language the app ships from the current build.
-# The frames land in test/goldens/, which the sheet then composes the store
-# placements from, so this is the job that keeps a placement honest about what
-# the app actually shows.
+# One dispatch re-shoots every language the app ships, phone and iPad, then
+# composes the store frames from them. The captures and the composed frames are
+# the run's artifacts; nothing is committed.
+#
+# The iPad pass is in the command on purpose: it was not run here, so
+# store/apple/<lang>/ipad could be composed from an iPad capture set nobody had
+# retaken. A frame built from a stale capture is the defect this job exists to
+# remove, and it was arriving through this door.
+#
+# capture-meta.json is written by the run so an artifact can say which commit
+# and which ref produced it.
+
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   shots:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - name: Capture every language
-        run: flutter test --tags screenshots --update-goldens test/screenshot_test.dart
-      - name: Record what was captured
-        run: |
-          mkdir -p test/goldens
-          cat > test/goldens/capture-meta.json <<EOF
-          {
-            "sha": "$GITHUB_SHA",
-            "version": "$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')",
-            "captured_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "ref": "$GITHUB_REF_NAME",
-            "workflow": "screenshots.yml"
-          }
-          EOF
-          cat test/goldens/capture-meta.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: store-screenshots
-          path: |
-            test/goldens/
+    uses: RoidNet-Ai/roidnet-workflows/.github/workflows/store-capture.yml@main
+    with:
+      capture_command: >-
+        flutter test --tags screenshots --update-goldens test/screenshot_test.dart &&
+        flutter test --tags screenshots --update-goldens test/screenshot_ipad_test.dart &&
+        printf '{"sha":"%s","ref":"%s","workflow":"store-capture"}\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" > test/goldens/capture-meta.json
+      artifact_dirs: test/goldens
+      compose_command: python3 store/make_frames.py google && python3 store/make_frames.py apple && python3 store/make_frames.py ipad
+      frame_dirs: store/frames store/apple
