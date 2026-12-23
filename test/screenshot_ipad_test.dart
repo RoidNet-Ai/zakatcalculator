@@ -20,6 +20,23 @@ import 'package:zakat_calculator/app.dart';
 import 'package:zakat_calculator/core/l10n/strings.dart';
 import 'package:zakat_calculator/core/store/app_store.dart';
 
+import 'package:clock/clock.dart';
+
+/// The instant every frame is drawn at: the day the set was shot. These screens
+/// print dates and countdowns, so a capture taken on the wall clock asserts that
+/// day - a countdown moves a day per day and the frame goes red with no commit
+/// to blame. The harness pins the clock here; lib/ reads it through clock.now().
+final DateTime kShotAt = DateTime.utc(2026, 12, 21, 9, 30);
+
+/// A capture test with the clock frozen at [kShotAt] for the whole body, so
+/// every date on every frame comes from the pin and not from the runner.
+void shotTest(String description, Future<void> Function(WidgetTester tester) body,
+    {dynamic skip, Timeout? timeout}) {
+  shotTest(description,
+      (tester) => withClock(Clock.fixed(kShotAt), () => body(tester)),
+      skip: skip, timeout: timeout);
+}
+
 /// iPad 13in store screenshots (2064x2752). Store screenshots. Run locally with:
 ///   flutter test --tags screenshots --update-goldens test/screenshot_test.dart
 /// Output lands in test/goldens/ (excluded from CI).
@@ -197,7 +214,7 @@ void main() {
   const only = String.fromEnvironment('LANGS');
   for (final l in _langs.keys) {
     if (only.isNotEmpty && !only.split(',').contains(l)) continue;
-    testWidgets('screens $l', (tester) async {
+    shotTest('screens $l', (tester) async {
       await _pump(tester, lang: l);
       await _shot(tester, '/home', '${l}_calc');
       await _shot(tester, '/result', '${l}_result');
