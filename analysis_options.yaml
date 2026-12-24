@@ -32,3 +32,5 @@ linter:
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
+
+# Shipping art is checked by store/art_manifest.txt (art_manifest.py --check).
