@@ -1,5 +1,5 @@
 # Builds fastlane metadata (supply/deliver layout) from store/*.txt and phase-2 drafts.
-import os, re
+import os, re, sys
 R = os.path.join(os.path.dirname(__file__), '..')
 S = os.path.join(R, 'store'); F = os.path.join(R, 'fastlane')
 def rd(p): return open(os.path.join(S, p), encoding='utf8').read().strip()
@@ -231,16 +231,42 @@ for loc in ['en-US', 'ar-SA']:
 import shutil, glob
 GP = {'en': 'en-US', 'ar': 'ar', 'tr': 'tr-TR', 'ur': 'ur', 'id': 'id', 'fr': 'fr-FR', 'ms': 'ms', 'bn': 'bn-BD'}
 AP = {'en': 'en-US', 'ar': 'ar-SA', 'tr': 'tr', 'ur': 'ur', 'id': 'id', 'fr': 'fr-FR', 'ms': 'ms', 'bn': 'bn-BD'}
+def guard_output(path, planned, what, keep_dirs=()):
+    """Refuse to delete files this run would not write.
+
+    This block rmtree'd the destination and rebuilt it from store/. Anything in
+    there that this run does not write was deleted silently, and the only sign
+    was that the picture was gone. keep_dirs names subdirectories the block
+    rebuilds itself, so they are expected rather than foreign. --force is the
+    only way past it.
+    """
+    if '--force' in sys.argv or not os.path.isdir(path):
+        return
+    extra = sorted(e for e in os.listdir(path)
+                   if e not in planned and e not in keep_dirs)
+    if extra:
+        sys.exit(
+            "refusing to run: %s (%s) holds %d entr(y/ies) this run would not "
+            "write, and this script deletes before it writes:\n  %s\n"
+            "Re-run with --force if deleting them is what you mean."
+            % (path, what, len(extra), "\n  ".join(extra)))
+
+
 for l in GP:
     d = f'{F}/metadata/android/{GP[l]}/images'
+    fs_play = sorted(glob.glob(f'{S}/frames/{l}_[0-9]_*.png'))
+    guard_output(d, {f'{i}.png' for i in range(1, len(fs_play) + 1)} | {'featureGraphic.png'},
+                 'android images', keep_dirs=('phoneScreenshots',))
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d + '/phoneScreenshots')
-    for i, f in enumerate(sorted(glob.glob(f'{S}/frames/{l}_[0-9]_*.png')), 1):
+    for i, f in enumerate(fs_play, 1):
         shutil.copy(f, f'{d}/phoneScreenshots/{i}.png')
     shutil.copy(f'{S}/frames/{l}_feature_graphic.png', f'{d}/featureGraphic.png')
     sd = f'{F}/screenshots/{AP[l]}'
+    fs_apple = sorted(glob.glob(f'{S}/apple/{l}/{l}_[0-9]*_*.png'), key=lambda x: int(os.path.basename(x).split('_')[1]))
+    guard_output(sd, {f'{i:02d}_iphone69.png' for i in range(1, len(fs_apple) + 1)},
+                 'apple screenshots')
     shutil.rmtree(sd, ignore_errors=True)
     os.makedirs(sd)
-    fs = sorted(glob.glob(f'{S}/apple/{l}/{l}_[0-9]*_*.png'), key=lambda x: int(os.path.basename(x).split('_')[1]))
-    for i, f in enumerate(fs, 1):
+    for i, f in enumerate(fs_apple, 1):
         shutil.copy(f, f'{sd}/{i:02d}_iphone69.png')
