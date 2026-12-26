@@ -239,6 +239,7 @@ Future<void> _pumpEmpty(WidgetTester tester, {required String lang}) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() => AdService.disabled = true);
+  setUpAll(_loadDeclaredFonts);
   setUpAll(_loadIcons);
   setUpAll(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -307,5 +308,30 @@ void main() {
       await _settle(tester);
       await _save(tester, '${l}_tracker2');
     });
+  }
+}
+
+/// Register every family the app declares in pubspec.yaml.
+///
+/// The loader above lists families by hand, so a family the theme names but that
+/// list never mentions renders as Ahem in a headless capture: a solid block where
+/// the text should be, with nothing failing. This walks pubspec instead, so a
+/// family added to the theme is registered the moment it is declared.
+Future<void> _loadDeclaredFonts() async {
+  final lines = File('pubspec.yaml').readAsLinesSync();
+  String? family;
+  for (final line in lines) {
+    final fam = RegExp(r'^\s*-\s*family:\s*(\S+)').firstMatch(line);
+    if (fam != null) {
+      family = fam.group(1);
+      continue;
+    }
+    final asset = RegExp(r'^\s*-\s*asset:\s*(\S+)').firstMatch(line);
+    if (asset != null && family != null) {
+      final loader = FontLoader(family);
+      loader.addFont(Future.value(
+          File(asset.group(1)!).readAsBytesSync().buffer.asByteData()));
+      await loader.load();
+    }
   }
 }
