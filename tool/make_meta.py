@@ -228,19 +228,55 @@ for loc in ['en-US', 'ar-SA']:
     print(loc, [len(open(f'{F}/metadata/{loc}/{k}.txt', encoding='utf8').read().strip()) for k in ['name', 'subtitle', 'keywords', 'promotional_text', 'description']])
 
 # ---- screenshots in fastlane layout
-import shutil, glob
+#
+# BUILT BESIDE THE TARGET AND SWAPPED IN, never emptied first. This block used to
+# rmtree each directory and then copy into it, so a source file that was not there
+# left the repo with no art at all instead of stale art: on 26 Dec it died on
+# store/frames/tr_feature_graphic.png after deleting the en-US and ar phone
+# screenshots, and six of the eight locales have no source frames to rebuild from.
+# Now each directory is filled in a temporary sibling and moved into place only once
+# every file is in it, and a locale with no source frames is named and skipped rather
+# than replaced with an empty directory.
+import shutil, glob, tempfile
+def _replace_dir(dst, build):
+    """Fill a temporary sibling, then swap it in. A failure leaves dst untouched."""
+    parent = os.path.dirname(dst) or '.'
+    os.makedirs(parent, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix='.new-', dir=parent)
+    try:
+        build(tmp)
+        old = None
+        if os.path.exists(dst):
+            old = tempfile.mkdtemp(prefix='.old-', dir=parent)
+            os.rmdir(old)
+            os.replace(dst, old)
+        os.replace(tmp, dst)
+        if old:
+            shutil.rmtree(old, ignore_errors=True)
+    finally:
+        if os.path.exists(tmp):
+            shutil.rmtree(tmp, ignore_errors=True)
 GP = {'en': 'en-US', 'ar': 'ar', 'tr': 'tr-TR', 'ur': 'ur', 'id': 'id', 'fr': 'fr-FR', 'ms': 'ms', 'bn': 'bn-BD'}
 AP = {'en': 'en-US', 'ar': 'ar-SA', 'tr': 'tr', 'ur': 'ur', 'id': 'id', 'fr': 'fr-FR', 'ms': 'ms', 'bn': 'bn-BD'}
 for l in GP:
-    d = f'{F}/metadata/android/{GP[l]}/images'
-    shutil.rmtree(d, ignore_errors=True)
-    os.makedirs(d + '/phoneScreenshots')
-    for i, f in enumerate(sorted(glob.glob(f'{S}/frames/{l}_[0-9]_*.png')), 1):
-        shutil.copy(f, f'{d}/phoneScreenshots/{i}.png')
-    shutil.copy(f'{S}/frames/{l}_feature_graphic.png', f'{d}/featureGraphic.png')
-    sd = f'{F}/screenshots/{AP[l]}'
-    shutil.rmtree(sd, ignore_errors=True)
-    os.makedirs(sd)
+    frames = sorted(glob.glob(f'{S}/frames/{l}_[0-9]_*.png'))
+    feature = f'{S}/frames/{l}_feature_graphic.png'
+    if not frames or not os.path.exists(feature):
+        print(f'skip {GP[l]}: no source frames in store/frames '
+              f'({len(frames)} frames, feature graphic '
+              f'{"present" if os.path.exists(feature) else "missing"}) - art left as it was')
+    else:
+        def build(tmp, frames=frames, feature=feature):
+            os.makedirs(os.path.join(tmp, 'phoneScreenshots'))
+            for i, f in enumerate(frames, 1):
+                shutil.copy(f, os.path.join(tmp, 'phoneScreenshots', f'{i}.png'))
+            shutil.copy(feature, os.path.join(tmp, 'featureGraphic.png'))
+        _replace_dir(f'{F}/metadata/android/{GP[l]}/images', build)
     fs = sorted(glob.glob(f'{S}/apple/{l}/{l}_[0-9]*_*.png'), key=lambda x: int(os.path.basename(x).split('_')[1]))
-    for i, f in enumerate(fs, 1):
-        shutil.copy(f, f'{sd}/{i:02d}_iphone69.png')
+    if fs:
+        def build2(tmp, fs=fs):
+            for i, f in enumerate(fs, 1):
+                shutil.copy(f, os.path.join(tmp, f'{i:02d}_iphone69.png'))
+        _replace_dir(f'{F}/screenshots/{AP[l]}', build2)
+    else:
+        print(f'skip {AP[l]} App Store: no source frames in store/apple/{l}')
