@@ -153,23 +153,17 @@ for iap in getall("/v1/apps/%s/inAppPurchasesV2" % app, limit=200):
             image_line(kind, pid, img); promo_images.append(img["id"])
     for iv in tryall("IAP_VERSIONS", "/v2/inAppPurchases/%s/versions" % iap["id"], limit=50):
         print(" IAPVERSION", iv["id"], json.dumps(iv.get("attributes") or {}))
-        if (iv.get("attributes") or {}).get("state") in (
-                "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "REJECTED",
-                "METADATA_REJECTED", "DEVELOPER_ACTION_NEEDED"):
-            items.append(("inAppPurchaseVersion", "inAppPurchaseVersions", iv["id"], pid))
+        items.append(("inAppPurchaseVersion", "inAppPurchaseVersions", iv["id"], pid))
         for img in tryall("IAP_VERSION_IMAGES",
-                          "/v2/inAppPurchaseVersions/%s/images" % iv["id"], limit=50):
+                          "/v1/inAppPurchaseVersions/%s/images" % iv["id"], limit=50):
             image_line("v2-iap-version", pid, img); promo_images.append(img["id"])
 
 for g in getall("/v1/apps/%s/subscriptionGroups" % app, limit=50):
     print("SUB_GROUP", g["id"], json.dumps(g.get("attributes") or {}))
     for gv in tryall("GROUP_VERSIONS", "/v1/subscriptionGroups/%s/versions" % g["id"], limit=50):
         print(" GROUPVERSION", gv["id"], json.dumps(gv.get("attributes") or {}))
-        if (gv.get("attributes") or {}).get("state") in (
-                "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "REJECTED",
-                "METADATA_REJECTED", "DEVELOPER_ACTION_NEEDED"):
-            items.append(("subscriptionGroupVersion", "subscriptionGroupVersions",
-                          gv["id"], "subscription group"))
+        items.append(("subscriptionGroupVersion", "subscriptionGroupVersions",
+                      gv["id"], "subscription group"))
     for sub in getall("/v1/subscriptionGroups/%s/subscriptions" % g["id"], limit=200):
         pid = sub["attributes"].get("productId")
         print("SUB", pid, "state=", sub["attributes"].get("state"), "id=", sub["id"],
@@ -180,12 +174,8 @@ for g in getall("/v1/apps/%s/subscriptionGroups" % app, limit=50):
                 image_line(kind, pid, img); promo_images.append(img["id"])
         for sv in tryall("SUB_VERSIONS", "/v1/subscriptions/%s/versions" % sub["id"], limit=50):
             print(" SUBVERSION", sv["id"], json.dumps(sv.get("attributes") or {}))
-            if (sv.get("attributes") or {}).get("state") in (
-                    "READY_TO_SUBMIT", "PREPARE_FOR_SUBMISSION", "REJECTED",
-                    "METADATA_REJECTED", "DEVELOPER_ACTION_NEEDED"):
-                items.append(("subscriptionVersion", "subscriptionVersions", sv["id"], pid))
-            for base in ("/v1/subscriptionVersions/%s/images",
-                         "/v2/subscriptionVersions/%s/images"):
+            items.append(("subscriptionVersion", "subscriptionVersions", sv["id"], pid))
+            for base in ("/v1/subscriptionVersions/%s/images",):
                 for img in tryall("SUB_VERSION_IMAGES", base % sv["id"], limit=50):
                     image_line("sub-version", pid, img); promo_images.append(img["id"])
 
@@ -207,6 +197,59 @@ for rs in subs:
         print(" REVIEW_ITEM", it["id"], json.dumps(it.get("attributes") or {}), rel_ids(it))
 
 if MODE == "inspect":
+    sys.exit(0)
+
+
+if MODE == "prepare":
+    footer = ("\n\nTerms of Use (EULA): https://roidnet.com/links/app-terms.html"
+              "\nPrivacy Policy: https://roidnet.com/links/app-privacy.html")
+    for loc in getall("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % ver["id"], limit=50):
+        desc = loc["attributes"].get("description") or ""
+        if "roidnet.com/links/app-terms" in desc and "roidnet.com/links/app-privacy" in desc:
+            print("DESC_LINKS_OK", loc["attributes"].get("locale")); continue
+        st, _ = call("PATCH", "/v1/appStoreVersionLocalizations/%s" % loc["id"],
+                     {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"],
+                               "attributes": {"description": desc.rstrip() + footer}}})
+        print("DESC_LINKS_PATCH", loc["attributes"].get("locale"), st)
+        assert st < 300
+    notes = (
+        "Purpose: Zakat Calculator helps Muslim users work out zakat on cash, "
+        "savings, gold, silver, shares, business stock and crops, check the nisab "
+        "threshold, track their zakat date and payments, and read a short plain-language "
+        "guide. Audience: adults who pay zakat, in English, Arabic, Turkish, Urdu, "
+        "Indonesian, French, Malay and Bengali.\n\n"
+        "Access: no account, login or demo credentials are needed. Open the app and use "
+        "the calculator directly; amounts are stored on the device and the calculator "
+        "works offline. Free use includes the calculators and tools, manual gold/silver "
+        "price entry, and the latest 3 saved calculations.\n\n"
+        "Purchases: pro_monthly and pro_yearly are auto-renewable subscriptions and "
+        "pro_lifetime is a one-time purchase; all three unlock Pro (live gold/silver "
+        "prices, full saved history, reminders, PDF export, and no ads). remove_ads is "
+        "a one-time purchase that only removes ads. The paywall is reachable from the "
+        "Pro entries in the app and from locked Pro features such as live prices and "
+        "older saved history; prices are shown by the store before purchase.\n\n"
+        "External services: RevenueCat for purchases, Google AdMob for ads (non-personalized, "
+        "no App Tracking Transparency prompt and no tracking), Firebase for anonymous "
+        "usage/crash reports, and public price endpoints only for the optional Pro live "
+        "price lookup. No user-generated content and no third-party content.\n\n"
+        "Regional differences: functionality is the same in all regions; only language, "
+        "currency and store prices vary. The app is a calculation aid, not a fatwa or "
+        "financial advice, and it says so in the app.\n\n"
+        "Guideline 2.3.2 fix: the promotional images that were screenshots have been "
+        "deleted from the promoted in-app purchases, as Apple suggested, so no "
+        "promotional image is submitted with this version.")
+    st, rd2 = call("GET", "/v1/appStoreVersions/%s/appStoreReviewDetail" % ver["id"])
+    rd_id = (rd2.get("data") or {}).get("id")
+    assert rd_id, "review detail missing"
+    st, _ = call("PATCH", "/v1/appStoreReviewDetails/%s" % rd_id,
+                 {"data": {"type": "appStoreReviewDetails", "id": rd_id,
+                           "attributes": {"notes": notes}}})
+    print("REVIEW_NOTES_PATCH", st, "len=", len(notes))
+    assert st < 300
+    st, rd3 = call("GET", "/v1/appStoreVersions/%s/appStoreReviewDetail" % ver["id"])
+    got = ((rd3.get("data") or {}).get("attributes") or {}).get("notes") or ""
+    print("REVIEW_NOTES_READBACK", st, "len=", len(got), "match=", got == notes)
+    assert got == notes
     sys.exit(0)
 
 if MODE == "delete":
