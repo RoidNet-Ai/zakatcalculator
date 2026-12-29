@@ -9,7 +9,7 @@ on:
       mode:
         description: 'inspect, delete or resubmit'
         type: choice
-        options: [inspect, prepare, delete, resubmit]
+        options: [inspect, cancel, prepare, delete, resubmit]
         required: true
         default: inspect
       delete_specs:
