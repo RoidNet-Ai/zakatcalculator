@@ -1,0 +1,44 @@
+name: ASC promo image fix and resubmit
+
+# Guideline 2.3.2: inspect promotional IAP images, delete named ones,
+# then resubmit version 1.0 (3) with all product versions in one
+# submission. Never changes products, prices or availability.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect, delete or resubmit'
+        type: choice
+        options: [inspect, delete, resubmit]
+        required: true
+        default: inspect
+      delete_specs:
+        description: 'Comma list version:type:id for delete mode'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  promo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BUNDLE_ID: com.roidnet.zakatcalculator
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+      TARGET_VERSION: '1.0'
+      TARGET_BUILD: '3'
+      DELETE_SPECS: ${{ inputs.delete_specs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: Promo fix
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_promo_fix.py "${{ inputs.mode }}"
