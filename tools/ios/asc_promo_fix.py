@@ -200,6 +200,26 @@ if MODE == "inspect":
     sys.exit(0)
 
 
+
+if MODE == "cancel":
+    for rs in subs:
+        if (rs.get("attributes") or {}).get("state") == "UNRESOLVED_ISSUES":
+            st, _ = call("PATCH", "/v1/reviewSubmissions/%s" % rs["id"], {"data": {
+                "type": "reviewSubmissions", "id": rs["id"],
+                "attributes": {"canceled": True}}})
+            print("CANCEL_UNRESOLVED", rs["id"], st)
+            assert st < 300
+            for _ in range(60):
+                st, d = call("GET", "/v1/reviewSubmissions/%s" % rs["id"])
+                state = ((d.get("data") or {}).get("attributes") or {}).get("state")
+                print("CANCEL_STATE", rs["id"], state)
+                if state == "COMPLETE":
+                    break
+                time.sleep(10)
+            else:
+                raise SystemExit("canceled submission did not reach COMPLETE")
+    sys.exit(0)
+
 if MODE == "prepare":
     footer = ("\n\nTerms of Use (EULA): https://roidnet.com/links/app-terms.html"
               "\nPrivacy Policy: https://roidnet.com/links/app-privacy.html")
