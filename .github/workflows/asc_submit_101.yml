@@ -1,16 +1,19 @@
-name: ASC submit 1.0.1
+name: ASC probe and prepare 1.0.1
 
-# Finish Apple version 1.0.1 (images already placed): probe is read-only,
-# prepare fills whatsNew/review notes, submit sends one combined review
-# submission (version + not-yet-approved product/group versions, promo
-# images included) with AFTER_APPROVAL, verify reads the result back.
+# Apple version 1.0.1 build 13 is WAITING_FOR_REVIEW with AFTER_APPROVAL.
+# probe is read-only, prepare fills whatsNew/review notes on an editable
+# version, verify reads the submitted state back. The submit mode that
+# sent 1.0.1 was removed on 2026-12-30 after the send was read back: no
+# workflow in this repo keeps a live store-submission mode after its send
+# is done (no_store_submit gate), so nothing here can resubmit by accident
+# while the version is in review.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'probe, prepare, submit or verify'
+        description: 'probe, prepare or verify'
         type: choice
-        options: [probe, prepare, submit, verify]
+        options: [probe, prepare, verify]
         required: true
         default: probe
       expected_build:

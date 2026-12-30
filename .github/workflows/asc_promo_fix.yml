@@ -1,15 +1,17 @@
-name: ASC promo image fix and resubmit
+name: ASC promo image fix
 
-# Guideline 2.3.2: inspect promotional IAP images, delete named ones,
-# then resubmit version 1.0 (3) with all product versions in one
-# submission. Never changes products, prices or availability.
+# Guideline 2.3.2: inspect promotional IAP images, or delete named ones.
+# The resubmit mode that finished version 1.0 (3) was removed on
+# 2026-12-30 once 1.0.1 was already WAITING_FOR_REVIEW: no workflow in
+# this repo keeps a live store-submission mode after its send is done
+# (no_store_submit gate). Never changes products, prices or availability.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'inspect, delete or resubmit'
+        description: 'inspect, cancel, prepare or delete'
         type: choice
-        options: [inspect, cancel, prepare, delete, resubmit]
+        options: [inspect, cancel, prepare, delete]
         required: true
         default: inspect
       delete_specs:
