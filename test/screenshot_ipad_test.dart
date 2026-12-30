@@ -197,6 +197,7 @@ Future<void> _save(WidgetTester tester, String name) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() => AdService.disabled = true);
+  setUpAll(_loadDeclaredFonts);
   setUpAll(_loadIcons);
   setUpAll(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -234,26 +235,42 @@ void main() {
         await _settle(tester);
       }
       await _save(tester, '${l}_learn');
-      _go(tester, '/home');
-      await _settle(tester);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -560));
-      await _settle(tester);
-      await _save(tester, '${l}_calc2');
       _go(tester, '/fitr');
       await _settle(tester);
       await tester.enterText(find.byType(TextField).last, '2.5');
       await _settle(tester);
       await _save(tester, '${l}_fitr');
-      _go(tester, '/result');
-      await _settle(tester);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-      await _settle(tester);
-      await _save(tester, '${l}_result2');
-      _go(tester, '/tracker');
-      await _settle(tester);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -330));
-      await _settle(tester);
-      await _save(tester, '${l}_tracker2');
+      await _shot(tester, '/business', '${l}_business');
+      await _shot(tester, '/shares', '${l}_shares');
+      await _shot(tester, '/crops', '${l}_crops');
     });
+  }
+}
+
+/// Register every family the app declares in pubspec.yaml.
+///
+/// The loader above lists families by hand, so a family the theme names but that
+/// list never mentions renders as Ahem in a headless capture: a solid block where
+/// the text should be, with nothing failing. This walks pubspec instead, so a
+/// family added to the theme is registered the moment it is declared.
+Future<void> _loadDeclaredFonts() async {
+  final lines = File('pubspec.yaml').readAsLinesSync();
+  String? family;
+  for (final line in lines) {
+    final fam = RegExp(r'^\s*-\s*family:\s*(\S+)').firstMatch(line);
+    if (fam != null) {
+      family = fam.group(1);
+      continue;
+    }
+    final asset = RegExp(r'^\s*-\s*asset:\s*(\S+)').firstMatch(line);
+    if (asset != null && family != null) {
+      final loader = FontLoader(family);
+      loader.addFont(
+        Future.value(
+          File(asset.group(1)!).readAsBytesSync().buffer.asByteData(),
+        ),
+      );
+      await loader.load();
+    }
   }
 }

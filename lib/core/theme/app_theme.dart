@@ -86,7 +86,7 @@ class AppTheme {
     TextStyle? amiri(TextStyle? s, [FontWeight w = FontWeight.w700]) =>
         s?.copyWith(
           fontFamily: 'Amiri',
-          fontFamilyFallback: const ['Cairo', 'Almarai'],
+          fontFamilyFallback: const ['Cairo', 'Almarai', 'NotoSansBengali', 'NotoSans'],
           fontWeight: w,
         );
     final themed = textTheme.copyWith(

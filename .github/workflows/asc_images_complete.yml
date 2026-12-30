@@ -1,0 +1,91 @@
+name: ASC images complete
+
+# Complete Apple store images (header/search placements, iPhone 10,
+# iPad 10 per locale, promoted-IAP promo images) via ASC API in CI.
+# probe = read only. prepare = create next version 1.0.1 unsubmitted.
+# apply = upload/place missing images only; never submits, never deletes,
+# never changes pricing, territory or release type.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe, prepare or apply'
+        type: choice
+        options: [probe, prepare, apply]
+        required: true
+        default: probe
+      apply_target:
+        description: 'editable version or live version (apply only)'
+        type: choice
+        options: [editable, live]
+        required: false
+        default: editable
+      artifact_run_id:
+        description: 'Store screenshots run id holding fresh captures (apply only)'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: com.roidnet.zakatcalculator
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+      APPLY_TARGET: ${{ inputs.apply_target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pyjwt cryptography requests pillow
+      - name: Download fresh captures artifact
+        if: inputs.mode == 'apply' && inputs.artifact_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.artifact_run_id }}
+          github-token: ${{ github.token }}
+          path: capture_artifact
+      - name: Compose Apple frames from fresh captures
+        if: inputs.mode == 'apply' && inputs.artifact_run_id != ''
+        run: |
+          set -e
+          find capture_artifact -maxdepth 3 -type d | head -n 50
+          CAP=$(find capture_artifact -type d -name captures | head -n 1)
+          if [ -z "$CAP" ]; then CAP=$(dirname "$(find capture_artifact -name 'en_calc.png' | head -n 1)"); fi
+          echo "captures dir: $CAP"
+          mkdir -p test/captures
+          cp "$CAP"/*.png test/captures/
+          ls test/captures | wc -l
+          python3 store/make_frames.py apple
+          python3 store/make_frames.py ipad
+          python3 - <<'PY'
+          from PIL import Image
+          import glob, os
+          for f in sorted(glob.glob('store/apple/*/*.png') + glob.glob('store/apple/*/ipad/*.png')):
+              with Image.open(f) as im:
+                  print(f, im.size, os.path.getsize(f))
+          for f in sorted(glob.glob('store/apple/promo/*.png')):
+              with Image.open(f) as im:
+                  print(f, im.size, im.mode, os.path.getsize(f))
+                  assert im.size == (1024, 1024)
+          PY
+      - name: Upload composed frames for review
+        if: inputs.mode == 'apply' && inputs.artifact_run_id != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: asc-apple-frames
+          path: store/apple
+          retention-days: 14
+      - name: ASC images
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_images_complete.py "${{ inputs.mode }}"
