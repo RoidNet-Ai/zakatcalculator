@@ -7,6 +7,8 @@ Modes:
          release with release notes in every listing language, validate,
          commit with changesNotSentForReview=false (omitted only if Play
          refuses that flag), then read the track back in a fresh edit.
+         Also drops the removed-Firebase-Analytics usage claim from
+         every listing full description in the same edit.
 
 Auth from CI env only: PLAY_SA_JSON (service account), PACKAGE_NAME.
 Usage: play_release_101.py probe
@@ -29,6 +31,27 @@ WHATS_NEW = json.load(open("store/whats_new_101.json"))["play"]
 LOCALE_LANG = {"ar": "ar", "bn-BD": "bn", "en-US": "en", "en-GB": "en",
                "fr-FR": "fr", "id": "id", "ms": "ms", "tr-TR": "tr",
                "tr": "tr", "ur": "ur"}
+# Firebase Analytics was removed in build 13 (Crashlytics only), so the
+# listing must no longer claim anonymous usage reports in any locale.
+USAGE_PHRASE_FIX = {
+    "ar": ("تقارير استخدام وأعطال مجهولة", "تقارير أعطال مجهولة"),
+    "bn-BD": ("নামহীন ব্যবহার ও ক্র্যাশ রিপোর্ট", "নামহীন ক্র্যাশ রিপোর্ট"),
+    "en-US": ("anonymous usage and crash reports",
+              "anonymous crash reports"),
+    "en-GB": ("anonymous usage and crash reports",
+              "anonymous crash reports"),
+    "fr-FR": ("rapports d'usage et de plantage anonymes",
+              "rapports de plantage anonymes"),
+    "id": ("Laporan penggunaan dan kerusakan anonim",
+           "Laporan kerusakan anonim"),
+    "ms": ("Laporan penggunaan dan ranap tanpa nama",
+           "Laporan ranap tanpa nama"),
+    "tr-TR": ("anonim kullanım ve çökme raporları",
+              "anonim çökme raporları"),
+    "tr": ("anonim kullanım ve çökme raporları",
+           "anonim çökme raporları"),
+    "ur": ("گمنام استعمال اور کریش رپورٹس", "گمنام کریش رپورٹس"),
+}
 
 
 def session():
@@ -118,6 +141,35 @@ def listings(s, edit_id):
     return out
 
 
+def clean_listing_usage_claims(s, edit_id, verify_only=False):
+    """Drop the Firebase Analytics usage claim from every listing.
+
+    Reads the live listings and rewrites only the usage phrase in the
+    full description, preserving title/short/full text otherwise.
+    Returns the locales changed; fails if a locale still claims usage
+    reports after the rewrite.
+    """
+    st, d = call(s, "GET", "%s/edits/%s/listings" % (BASE, edit_id))
+    assert st < 300, "listings read failed"
+    changed = []
+    for listing in d.get("listings", []):
+        lang = listing.get("language")
+        full = listing.get("fullDescription") or ""
+        fix = USAGE_PHRASE_FIX.get(lang)
+        if fix and fix[0] in full and not verify_only:
+            listing["fullDescription"] = full.replace(fix[0], fix[1])
+            st, _ = call(s, "PUT",
+                         "%s/edits/%s/listings/%s" % (BASE, edit_id, lang),
+                         listing)
+            assert st < 300, "listing update failed for %s" % lang
+            changed.append(lang)
+            full = listing["fullDescription"]
+        if fix:
+            assert fix[0] not in full, "usage claim remains in %s" % lang
+        print("LISTING_USAGE_CLEAN", lang, lang in changed, flush=True)
+    return changed
+
+
 def probe(s):
     st, edit = call(s, "POST", BASE + "/edits", {})
     assert st < 300, "edit insert failed"
@@ -140,6 +192,8 @@ def send(s, aab, version_code, version_name):
     print("EDIT", edit_id, flush=True)
     langs = listings(s, edit_id)
     assert langs, "no Play listings"
+    changed = clean_listing_usage_claims(s, edit_id)
+    print("LISTINGS_USAGE_CLEANED", changed, flush=True)
     with open(aab, "rb") as fh:
         data = fh.read()
     r = s.post("%s/edits/%s/bundles" % (UPLOAD, edit_id),
@@ -175,6 +229,8 @@ def send(s, aab, version_code, version_name):
     assert st < 300
     try:
         tracks = print_tracks(s, edit2["id"])
+        clean = clean_listing_usage_claims(s, edit2["id"], verify_only=True)
+        assert not clean, "usage claim reappeared on read-back: %s" % clean
     finally:
         call(s, "DELETE", "%s/edits/%s" % (BASE, edit2["id"]))
     prod = [t for t in tracks.get("tracks", []) if t.get("track") == "production"]
