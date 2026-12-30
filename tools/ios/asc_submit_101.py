@@ -348,7 +348,7 @@ def submit(app, ver, build, items):
     prepare(app, ver, build)
     subs = submissions(app)
     for rs in subs:
-        if (rs.get("attributes") or {}).get("state") == "UNRESOLVED_ISSUES":
+        if (rs.get("attributes") or {}).get("state") in ("UNRESOLVED_ISSUES", "WAITING_FOR_REVIEW"):
             st, _ = call("PATCH", "/v1/reviewSubmissions/%s" % rs["id"], {"data": {
                 "type": "reviewSubmissions", "id": rs["id"],
                 "attributes": {"canceled": True}}})
@@ -387,7 +387,8 @@ def submit(app, ver, build, items):
                "version " + TARGET, ver["attributes"].get("appStoreState"))]
     for rel, typ, rid, label, state in items:
         if state in ("PREPARE_FOR_SUBMISSION", "READY_TO_SUBMIT",
-                     "DEVELOPER_ACTION_NEEDED", "REJECTED"):
+                     "DEVELOPER_ACTION_NEEDED", "REJECTED",
+                     "READY_FOR_REVIEW", "DEVELOPER_REJECTED"):
             wanted.append((rel, typ, rid, label, state))
         else:
             print("SKIP_APPROVED_ITEM", rel, label, rid, state, flush=True)
