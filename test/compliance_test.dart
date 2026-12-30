@@ -97,6 +97,19 @@ void main() {
       offenders.add('ios/Runner/Info.plist: NSUserTrackingUsageDescription');
     }
 
+    // A tracking usage description in ANY locale is a defect, not only in
+    // the main Info.plist: leftover *.lproj strings shipped in build 12 and
+    // Apple marked 1.0.1 Invalid Binary.
+    final runner = Directory('ios/Runner');
+    if (runner.existsSync()) {
+      for (final f in runner.listSync(recursive: true).whereType<File>()) {
+        if (f.path.endsWith('InfoPlist.strings') &&
+            f.readAsStringSync().contains('NSUserTrackingUsageDescription')) {
+          offenders.add('${f.path}: NSUserTrackingUsageDescription');
+        }
+      }
+    }
+
     final manifest = File('ios/Runner/PrivacyInfo.xcprivacy');
     if (manifest.existsSync()) {
       final m = manifest.readAsStringSync();
@@ -105,6 +118,31 @@ void main() {
       }
       if (m.contains('NSPrivacyAccessedAPICategoryFileTimestamp')) {
         offenders.add('PrivacyInfo.xcprivacy: FileTimestamp declared, no app reads timestamps');
+      }
+      // No tracking means no tracking domains, and Mobile Ads + RevenueCat
+      // means exactly 9 collected types, all Not Linked / Tracking No.
+      final domains = RegExp(
+              r'<key>NSPrivacyTrackingDomains</key>\s*<array>([\s\S]*?)</array>')
+          .firstMatch(m);
+      if (domains != null && domains.group(1)!.contains('<string>')) {
+        offenders.add('PrivacyInfo.xcprivacy: tracking domains not empty');
+      }
+      final types =
+          RegExp(r'NSPrivacyCollectedDataType[A-Za-z]+</string>').allMatches(m).length;
+      if (showsAds && types != 9) {
+        offenders.add('PrivacyInfo.xcprivacy: $types collected types, want 9');
+      }
+      final linked = RegExp(
+              r'<key>NSPrivacyCollectedDataTypeLinked</key>\s*<true\s*/>')
+          .allMatches(m)
+          .length;
+      final tracking = RegExp(
+              r'<key>NSPrivacyCollectedDataTypeTracking</key>\s*<true\s*/>')
+          .allMatches(m)
+          .length;
+      if (linked != 0 || tracking != 0) {
+        offenders.add(
+            'PrivacyInfo.xcprivacy: linked=$linked tracking=$tracking, want 0/0');
       }
     }
 
