@@ -234,26 +234,14 @@ void main() {
         await _settle(tester);
       }
       await _save(tester, '${l}_learn');
-      _go(tester, '/home');
-      await _settle(tester);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -560));
-      await _settle(tester);
-      await _save(tester, '${l}_calc2');
       _go(tester, '/fitr');
       await _settle(tester);
       await tester.enterText(find.byType(TextField).last, '2.5');
       await _settle(tester);
       await _save(tester, '${l}_fitr');
-      _go(tester, '/result');
-      await _settle(tester);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-      await _settle(tester);
-      await _save(tester, '${l}_result2');
-      _go(tester, '/tracker');
-      await _settle(tester);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -330));
-      await _settle(tester);
-      await _save(tester, '${l}_tracker2');
+      await _shot(tester, '/business', '${l}_business');
+      await _shot(tester, '/shares', '${l}_shares');
+      await _shot(tester, '/crops', '${l}_crops');
     });
   }
 }
