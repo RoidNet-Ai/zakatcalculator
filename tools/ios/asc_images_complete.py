@@ -453,8 +453,11 @@ def main():
              ver["attributes"].get("appStoreState"), APPLY_TARGET))
         lib_id, images = library(app["id"])
         by_name = {}
+        lib_dims = {}
         for im in images:
             a = im["attributes"]
+            asset = a.get("imageAsset") or {}
+            lib_dims[im["id"]] = (asset.get("width"), asset.get("height"))
             if a.get("fileName") and a.get("state") not in (
                     "UPLOAD_FAILED", "REJECTED", "INVALID"):
                 by_name.setdefault(a["fileName"], im["id"])
@@ -473,9 +476,14 @@ def main():
             # header + search
             for ptype, fname in [("PRODUCT_PAGE_HEADER_ASSET", "header_3840x1646.png"),
                                  ("APP_STORE_SEARCH_RESULTS_ASSET", "search_3840x2560.png")]:
-                if existing.get((ptype, "DEFAULT_PROFILE")):
-                    say("exists", "%s %s" % (locale, ptype))
-                    continue
+                placed = existing.get((ptype, "DEFAULT_PROFILE")) or []
+                if placed:
+                    dims = lib_dims.get(rel(placed[0], "image"), (0, 0))
+                    if (dims[0] or 0) >= 3840:
+                        say("exists", "%s %s dims=%s" % (locale, ptype, dims))
+                        continue
+                    say("replace", "%s %s dims=%s below 3840, replacing" %
+                        (locale, ptype, dims))
                 path = "store/apple/%s/%s" % (lang, fname)
                 assert os.path.exists(path), "missing " + path
                 name = "%s_%s" % (locale, fname)
@@ -483,6 +491,11 @@ def main():
                 if not image_id:
                     image_id, _ = upload_library(lib_id, path, name, "CREATIVE_ASSETS")
                     by_name[name] = image_id
+                if placed:
+                    st, _ = call("DELETE", "/v1/appAssetLibraryPlacements/%s"
+                                 % placed[0]["id"])
+                    say("deleted", "%s %s old placement code=%s" % (locale, ptype, st))
+                    assert st < 300
                 place(loc_id, ptype, None, image_id, locale)
             # iPhone placements 9-10 (or all missing beyond existing count)
             iphone_files = ["store/apple/%s/%s_%d_%s.png" % (lang, lang, i, k)
