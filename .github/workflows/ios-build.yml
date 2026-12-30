@@ -119,6 +119,7 @@ jobs:
                  and b'NSUserTrackingUsageDescription' in z.read(n)]
           assert not bad, f'tracking string in {bad}'
           assert not any('app_tracking_transparency' in n for n in names)
+          assert not any('GoogleAppMeasurementIdentitySupport' in n or 'FirebaseAnalytics.framework' in n for n in names), 'ATT/IDFA framework in IPA'
           manifest = plistlib.loads(z.read(f'{app}/PrivacyInfo.xcprivacy'))
           types = manifest.get('NSPrivacyCollectedDataTypes', [])
           print('PRIVACY tracking', manifest.get('NSPrivacyTracking'),
