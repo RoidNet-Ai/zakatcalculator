@@ -19,9 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
+      # lfs: store/**/*.png are Git LFS; without it art_manifest_test hashes pointer files
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.ref }}
+          lfs: true
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
