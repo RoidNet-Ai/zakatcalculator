@@ -36,9 +36,9 @@ NEXT_VERSION = os.environ.get("NEXT_VERSION", "1.0.1")
 LOCALE_LANG = {"ar-SA": "ar", "en-US": "en", "en-GB": "en", "bn-BD": "bn",
                "fr-FR": "fr", "id": "id", "ms": "ms", "tr": "tr"}
 KEYS = ["calc", "result", "tracker", "tools", "dist", "result2",
-        "settings", "learn", "tracker2", "fitr"]
-IPAD_KEYS = ["calc", "result", "tracker", "tools", "dist", "fitr",
-             "settings", "learn", "business", "shares"]
+        "settings", "learn", "tracker2", "shares"]
+IPAD_KEYS = ["calc", "result", "tracker", "tools", "dist",
+             "settings", "learn", "shares", "business", "crops"]
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED",
             "METADATA_REJECTED", "INVALID_BINARY"}
 FAIL = []
