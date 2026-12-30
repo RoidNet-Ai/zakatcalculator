@@ -227,30 +227,34 @@ def feature(lang):
 def wide(lang, W, H, out, fmt):
     """Apple header (21:9) and search (3:2) art: icon + title in the centre safe zone, phones as side art."""
     img = bg(W, H)
-    s = H / 1646 if W > 3000 else H / 1280 * 1.0
+    search = H / W > 0.5
     d = ImageDraw.Draw(img)
     _LANG[0] = lang
     title, sub = TITLES[lang]
-    isz = int(H * (0.30 if W > 3000 else 0.26))
-    ft, fs = F("ExtraBold", int(H * (0.12 if W > 3000 else 0.105))), F("Bold", int(H * (0.05 if W > 3000 else 0.046)))
+    isz = int(H * (0.22 if search else 0.30 if W > 3000 else 0.26))
+    ft, fs = F("ExtraBold", int(H * (0.07 if search else 0.12 if W > 3000 else 0.105))), F("Bold", int(H * (0.034 if search else 0.05 if W > 3000 else 0.046)))
+    while d.textlength(title, font=ft, language=lang) > W * (0.54 if search else 0.62):
+        ft = ft.font_variant(size=ft.size - 6)
     icon = Image.open(f"{ROOT}/assets/icon/icon.png").convert("RGB").resize((isz, isz), Image.LANCZOS)
     m = Image.new("L", (isz, isz), 0)
     ImageDraw.Draw(m).rounded_rectangle((0, 0, isz, isz), isz // 4, fill=255)
     for side, key in ((-1, "calc"), (1, "result")):
-        ph = int(H * (0.95 if W > 3000 else 0.85))
+        ph = int(H * (0.80 if search else 0.95 if W > 3000 else 0.85))
         body = phone(f"{ROOT}/test/captures/{lang}_{key}.png", ph)
-        if W > 3000:
+        if search:
+            x = -int(body.width * 0.38) if side < 0 else W - int(body.width * 0.62)
+        elif W > 3000:
             x = int(W * 0.04) if side < 0 else int(W * 0.96) - body.width
         else:
             x = -int(body.width * 0.45) if side < 0 else W - int(body.width * 0.55)
         img = img.convert("RGBA")
-        img.paste(body, (x, int(H * 0.18)), body)
+        img.paste(body, (x, int(H * (0.15 if search else 0.18))), body)
     d = ImageDraw.Draw(img)
     cx = W // 2
-    img.paste(icon, (cx - isz // 2, int(H * 0.22)), m)
+    img.paste(icon, (cx - isz // 2, int(H * (0.13 if search else 0.22))), m)
     d = ImageDraw.Draw(img)
-    centered(d, title, ft, int(H * 0.22) + isz + int(H * 0.04), GOLD_SOFT, lang, W)
-    centered(d, sub, fs, int(H * 0.22) + isz + int(H * 0.04) + int(ft.size * 1.45), (220, 238, 230), lang, W)
+    centered(d, title, ft, int(H * (0.13 if search else 0.22)) + isz + int(H * 0.04), GOLD_SOFT, lang, W)
+    centered(d, sub, fs, int(H * (0.13 if search else 0.22)) + isz + int(H * 0.04) + int(ft.size * 1.45), (220, 238, 230), lang, W)
     os.makedirs(f"{ROOT}/store/apple/{lang}", exist_ok=True)
     img.convert("RGB").save(f"{ROOT}/store/apple/{lang}/{out}.{fmt}", quality=92)
 
