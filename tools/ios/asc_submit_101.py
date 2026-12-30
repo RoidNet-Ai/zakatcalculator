@@ -185,9 +185,19 @@ def territories(app):
                 seen.add(x["id"])
                 terr.append(x)
         url = (d.get("links") or {}).get("next")
+    if data.get("id"):
+        for ver_api in ("v1", "v2"):
+            rows = getall("/%s/appAvailabilities/%s/territoryAvailabilities"
+                          % (ver_api, data["id"]), limit=200)
+            if rows:
+                terr = rows
+                print("TERRITORY_ENDPOINT", ver_api, len(rows), flush=True)
+                break
     avail = [t for t in terr if (t.get("attributes") or {}).get("available")]
+    unavailable = [t["id"] for t in terr
+                   if not (t.get("attributes") or {}).get("available")]
     print("TERRITORIES total=", len(terr), "available=", len(avail),
-          flush=True)
+          "unavailable=", unavailable, flush=True)
     return len(terr), len(avail)
 
 
