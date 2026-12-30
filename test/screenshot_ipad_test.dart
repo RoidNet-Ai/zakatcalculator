@@ -182,7 +182,44 @@ Future<void> _shot(WidgetTester tester, String path, String name) async {
   await _save(tester, name);
 }
 
+
+/// Evidence for the capture_windows gate, written in the same breath as the
+/// PNG from the tree that was rasterised. This lane has no window to dump -
+/// the frame is drawn in-process from the app's own widget tree - so the dump
+/// names the frame, the app root found in the tree, the route, whether an
+/// ErrorWidget stood in for a screen, and the visible words the screen
+/// carried. A frame with no dump beside it is unverified and fails the run.
+void _writeTreeDump(WidgetTester tester, String frame) {
+  final texts = <String>{};
+  for (final e in find.byType(RichText).evaluate()) {
+    final t = (e.widget as RichText).text.toPlainText().trim();
+    if (t.isNotEmpty) texts.add(t.replaceAll('\n', ' '));
+  }
+  String route;
+  try {
+    route = GoRouterState.of(
+      tester.element(find.byType(RepaintBoundary).first),
+    ).uri.path;
+  } catch (_) {
+    route = 'unknown';
+  }
+  final stem = frame.substring(0, frame.length - 4);
+  final f = File('test/captures/tree-$stem.txt')..createSync(recursive: true);
+  f.writeAsStringSync(
+    [
+      'frame: $frame',
+      'root: ${find.byType(ZakatApp).evaluate().isNotEmpty ? 'ZakatApp' : ''}',
+      'route: $route',
+      'error-widget: '
+          '${find.byType(ErrorWidget).evaluate().isEmpty ? 'absent' : 'present'}',
+      for (final t in texts.take(200)) 'text: $t',
+      '',
+    ].join('\n'),
+  );
+}
+
 Future<void> _save(WidgetTester tester, String name) async {
+  _writeTreeDump(tester, 'ipad_$name.png');
   final ro = tester.renderObject(
     find.byType(RepaintBoundary).first,
   ) as RenderRepaintBoundary;
