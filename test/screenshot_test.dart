@@ -287,11 +287,6 @@ void main() {
         await _settle(tester);
       }
       await _save(tester, '${l}_learn');
-      _go(tester, '/home');
-      await _settle(tester);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -560));
-      await _settle(tester);
-      await _save(tester, '${l}_calc2');
       _go(tester, '/fitr');
       await _settle(tester);
       await tester.enterText(find.byType(TextField).last, '2.5');
