@@ -515,9 +515,10 @@ def main():
                         lib_id, f, name, "APP_SCREENSHOTS_AND_PREVIEWS")
                     by_name[name] = image_id
                 place(loc_id, "APP_SCREENSHOT", "IPAD_13_PROFILE", image_id, locale)
-            # classic screenshot sets (editable version; live may reject, recorded)
-            ensure_classic_set(loc_id, locale, "APP_IPHONE_67", iphone_files)
-            ensure_classic_set(loc_id, locale, "APP_IPAD_PRO_3GEN_129", ipad_files)
+            # No classic-set upload: asset-library APP_SCREENSHOT placements
+            # sync into the classic screenshot sets automatically (verified
+            # run 52760077858: sets read back 10/10 COMPLETE per locale).
+            # Uploading classic shots as well double-books the set.
         promo_upload(app["id"])
         app, vers = app_versions()
         inventory(app, vers, "verify")
