@@ -47,7 +47,10 @@ def call(s, method, url, body=None, **kw):
           r.status_code, flush=True)
     if r.status_code >= 300:
         print("ERROR", r.text[:1500], flush=True)
-    return r.status_code, (r.json() if r.content else {})
+    try:
+        return r.status_code, (r.json() if r.content else {})
+    except ValueError:
+        return r.status_code, {"raw": r.text[:500]}
 
 
 def money(m):
@@ -58,7 +61,7 @@ def money(m):
 
 
 def print_products(s):
-    st, d = call(s, "GET", BASE + "/monetization/subscriptions", params={"pageSize": 100})
+    st, d = call(s, "GET", BASE + "/subscriptions", params={"pageSize": 100})
     for sub in d.get("subscriptions", []):
         print("PLAY_SUB", sub.get("productId"), flush=True)
         for bp in sub.get("basePlans", []):
@@ -75,7 +78,7 @@ def print_products(s):
         for offer in sub.get("offers", []):
             print(" OFFER", offer.get("basePlanId"), offer.get("offerId"),
                   offer.get("state"), flush=True)
-    st, d = call(s, "GET", BASE + "/monetization/onetimeproducts",
+    st, d = call(s, "GET", BASE + "/oneTimeProducts",
                  params={"pageSize": 100})
     for prod in d.get("oneTimeProducts", []):
         print("PLAY_ONETIME", prod.get("productId"), flush=True)
