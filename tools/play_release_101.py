@@ -25,7 +25,7 @@ PACKAGE = os.environ.get("PACKAGE_NAME", "com.roidnet.zakatcalculator")
 BASE = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + PACKAGE
 UPLOAD = ("https://androidpublisher.googleapis.com/upload/androidpublisher/v3"
           "/applications/" + PACKAGE)
-WHATS_NEW = json.load(open("store/whats_new_101.json"))
+WHATS_NEW = json.load(open("store/whats_new_101.json"))["play"]
 LOCALE_LANG = {"ar": "ar", "bn-BD": "bn", "en-US": "en", "en-GB": "en",
                "fr-FR": "fr", "id": "id", "ms": "ms", "tr-TR": "tr",
                "tr": "tr", "ur": "ur"}

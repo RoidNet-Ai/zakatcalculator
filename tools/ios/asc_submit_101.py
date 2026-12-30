@@ -33,7 +33,7 @@ EXPECTED_BUILD = os.environ.get("EXPECTED_BUILD", "")
 MODE = sys.argv[1] if len(sys.argv) > 1 else "probe"
 LOCALE_LANG = {"ar-SA": "ar", "en-US": "en", "en-GB": "en", "bn-BD": "bn",
                "fr-FR": "fr", "id": "id", "ms": "ms", "tr": "tr"}
-WHATS_NEW = json.load(open("store/whats_new_101.json"))
+WHATS_NEW = json.load(open("store/whats_new_101.json"))["apple"]
 NOTES = (
     "Purpose: Zakat Calculator helps Muslim users work out zakat on cash, "
     "savings, gold, silver, shares, business stock and crops, check the nisab "
