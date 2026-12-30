@@ -42,7 +42,7 @@ FRAMES = {
            ("settings", "Your School, Your Rules", "zakat on jewellery"),
            ("learn", "Clear, Simple Guide", "nisab of zakat"),
            ("tracker2", "Track Every Payment", "zakat payments"),
-           ("calc2", "Every Asset Covered", "zakat on gold")],
+           ("fitr", "Zakat al-Fitr", "zakat al fitr")],
     "ar": [("calc", "زكاتك في دقائق", "حاسبة الزكاة"),
            ("result", "النصاب محسوب لك", "حساب الزكاة"),
            ("tracker", "لا تفوّت موعد زكاتك", "زكاة المال"),
@@ -52,7 +52,7 @@ FRAMES = {
            ("settings", "اختر مذهبك", "زكاة الحلي"),
            ("learn", "دليل بسيط وواضح", "زكاة الذهب"),
            ("tracker2", "تابع كل دفعة", "دفعات الزكاة"),
-           ("calc2", "كل أموالك محسوبة", "زكاة الذهب")],
+           ("fitr", "زكاة الفطر", "زكاة الفطر")],
     "tr": [("calc", "Dakikalarda Zekat", "zekat hesaplama"),
            ("result", "Nisap Hazır", "nisap"),
            ("tracker", "Zekat Gününü Kaçırma", "zekat hatırlatıcı"),
@@ -62,7 +62,7 @@ FRAMES = {
            ("settings", "Mezhebini Seç", "mücevher zekatı"),
            ("learn", "Sade Zekat Rehberi", "zekat rehberi"),
            ("tracker2", "Her Ödemeyi Takip Et", "zekat ödemeleri"),
-           ("calc2", "Tüm Varlıklar Dahil", "altın zekatı")],
+           ("fitr", "Fitre Hesabı", "fitre zekatı")],
     "ur": [("calc", "منٹوں میں زکوٰۃ", "زکوٰۃ کیلکولیٹر"),
            ("result", "نصاب خود جانچیں", "نصاب"),
            ("tracker", "زکوٰۃ کی تاریخ نہ بھولیں", "زکوٰۃ کی یاد دہانی"),
@@ -72,7 +72,7 @@ FRAMES = {
            ("settings", "اپنا مسلک چنیں", "زیور کی زکوٰۃ"),
            ("learn", "آسان زکوٰۃ گائیڈ", "زکوٰۃ گائیڈ"),
            ("tracker2", "ہر ادائیگی کا ریکارڈ", "زکوٰۃ کی ادائیگی"),
-           ("calc2", "سارا مال شامل", "سونے کی زکوٰۃ")],
+           ("fitr", "فطرانہ حساب", "زکوٰۃ الفطر")],
     "id": [("calc", "Zakat dalam Menit", "kalkulator zakat"),
            ("result", "Nisab Sudah Dihitung", "nisab"),
            ("tracker", "Ingat Tanggal Zakat", "pengingat zakat"),
@@ -82,7 +82,7 @@ FRAMES = {
            ("settings", "Pilih Mazhab Anda", "zakat perhiasan"),
            ("learn", "Panduan Zakat Singkat", "panduan zakat"),
            ("tracker2", "Catat Setiap Pembayaran", "pembayaran zakat"),
-           ("calc2", "Semua Harta Terhitung", "zakat emas")],
+           ("fitr", "Zakat Fitrah", "zakat fitrah")],
     "fr": [("calc", "La zakat en minutes", "calculateur zakat"),
            ("result", "Nisab déjà calculé", "nisab"),
            ("tracker", "Rappel de votre zakat", "date de zakat"),
@@ -92,7 +92,7 @@ FRAMES = {
            ("settings", "Choisissez votre école", "zakat bijoux"),
            ("learn", "Un guide simple", "guide zakat"),
            ("tracker2", "Suivez chaque paiement", "paiements zakat"),
-           ("calc2", "Tous vos biens inclus", "zakat or")],
+           ("fitr", "Zakat al-Fitr", "zakat fitr")],
     "ms": [("calc", "Zakat Dalam Minit", "kalkulator zakat"),
            ("result", "Nisab Dikira Untuk Anda", "nisab"),
            ("tracker", "Ingat Tarikh Zakat", "peringatan zakat"),
@@ -102,7 +102,7 @@ FRAMES = {
            ("settings", "Pilih Mazhab Anda", "zakat perhiasan"),
            ("learn", "Panduan Zakat Mudah", "panduan zakat"),
            ("tracker2", "Rekod Setiap Bayaran", "bayaran zakat"),
-           ("calc2", "Semua Harta Dikira", "zakat emas")],
+           ("fitr", "Zakat Fitrah", "zakat fitrah")],
     "bn": [("calc", "মিনিটে যাকাত হিসাব", "যাকাত ক্যালকুলেটর"),
            ("result", "নিসাব হিসাব করা", "নিসাব"),
            ("tracker", "যাকাতের তারিখ মনে রাখুন", "যাকাত রিমাইন্ডার"),
@@ -112,8 +112,24 @@ FRAMES = {
            ("settings", "আপনার মাজহাব বেছে নিন", "গয়নার যাকাত"),
            ("learn", "সহজ যাকাত নির্দেশিকা", "যাকাত গাইড"),
            ("tracker2", "প্রতিটি পরিশোধ লিখুন", "যাকাত পরিশোধ"),
-           ("calc2", "সব সম্পদ হিসাবে", "সোনার যাকাত")],
+           ("fitr", "ফিতরা হিসাব", "যাকাতুল ফিতর")],
 }
+
+IPAD_EXTRA = {
+    "en": [("business", "Business Zakat", "zakat on trade"), ("shares", "Shares Zakat", "zakat on shares")],
+    "ar": [("business", "زكاة التجارة", "زكاة عروض التجارة"), ("shares", "زكاة الأسهم", "زكاة الأسهم")],
+    "tr": [("business", "Ticaret Zekatı", "ticaret zekatı"), ("shares", "Hisse Zekatı", "hisse zekatı")],
+    "ur": [("business", "تجارت کی زکوٰۃ", "تجارت کی زکوٰۃ"), ("shares", "حصص کی زکوٰۃ", "حصص کی زکوٰۃ")],
+    "id": [("business", "Zakat Perdagangan", "zakat perdagangan"), ("shares", "Zakat Saham", "zakat saham")],
+    "fr": [("business", "Zakat du commerce", "zakat commerce"), ("shares", "Zakat des actions", "zakat actions")],
+    "ms": [("business", "Zakat Perniagaan", "zakat perniagaan"), ("shares", "Zakat Saham", "zakat saham")],
+    "bn": [("business", "ব্যবসার যাকাত", "ব্যবসার যাকাত"), ("shares", "শেয়ারের যাকাত", "শেয়ারের যাকাত")],
+}
+
+def ipad_items(lang):
+    items = FRAMES[lang]
+    # calc, result, tracker, tools, dist, fitr, settings, learn, business, shares
+    return items[:5] + [items[9], items[6], items[7]] + IPAD_EXTRA[lang]
 
 def bg(w, h, glow=True):
     img = Image.new("RGB", (w, h))
@@ -297,7 +313,7 @@ for lang, items in FRAMES.items():
         continue
     _LANG[0] = lang
     if mode == "ipad":
-        for i, (key, hl, kw) in enumerate(items[:8], 1):
+        for i, (key, hl, kw) in enumerate(ipad_items(lang), 1):
             ipad_frame(lang, i, key, hl, kw)
     elif mode == "google":
         for i, (key, hl, kw) in enumerate(items[:8], 1):
@@ -307,4 +323,4 @@ for lang, items in FRAMES.items():
         for i, (key, hl, kw) in enumerate(items, 1):
             frame(lang, i, key, hl, kw, 1320, 2868, f"apple/{lang}", "png")
         wide(lang, 3840, 1646, "header_3840x1646", "png")
-        wide(lang, 1920, 1280, "search_1920x1280", "jpg")
+        wide(lang, 3840, 2560, "search_3840x2560", "png")
