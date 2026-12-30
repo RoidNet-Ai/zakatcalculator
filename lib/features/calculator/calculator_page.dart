@@ -402,7 +402,7 @@ class _WizardIntro extends StatelessWidget {
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: AppColors.heroText,
                   fontFamily: 'Amiri',
-                  fontFamilyFallback: const ['Cairo', 'Almarai'],
+                  fontFamilyFallback: const ['Cairo', 'Almarai', 'NotoSansBengali', 'NotoSans'],
                   fontWeight: FontWeight.w700,
                 ),
               ),
