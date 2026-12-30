@@ -294,7 +294,7 @@ def submissions(app):
 
 def prepare(app, ver, build):
     state = ver["attributes"].get("appStoreState")
-    assert state == "PREPARE_FOR_SUBMISSION", "version state is %s" % state
+    assert state in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED"), "version state is %s" % state
     ba = (build or {}).get("attributes") or {}
     assert ba.get("processingState") == "VALID", \
         "attached build not VALID: %s" % ba
