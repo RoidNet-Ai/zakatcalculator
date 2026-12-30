@@ -42,7 +42,7 @@ FRAMES = {
            ("settings", "Your School, Your Rules", "zakat on jewellery"),
            ("learn", "Clear, Simple Guide", "nisab of zakat"),
            ("tracker2", "Track Every Payment", "zakat payments"),
-           ("fitr", "Zakat al-Fitr", "zakat al fitr")],
+           ("shares", "Shares Zakat", "zakat on shares")],
     "ar": [("calc", "زكاتك في دقائق", "حاسبة الزكاة"),
            ("result", "النصاب محسوب لك", "حساب الزكاة"),
            ("tracker", "لا تفوّت موعد زكاتك", "زكاة المال"),
@@ -52,7 +52,7 @@ FRAMES = {
            ("settings", "اختر مذهبك", "زكاة الحلي"),
            ("learn", "دليل بسيط وواضح", "زكاة الذهب"),
            ("tracker2", "تابع كل دفعة", "دفعات الزكاة"),
-           ("fitr", "زكاة الفطر", "زكاة الفطر")],
+           ("shares", "زكاة الأسهم", "زكاة الأسهم")],
     "tr": [("calc", "Dakikalarda Zekat", "zekat hesaplama"),
            ("result", "Nisap Hazır", "nisap"),
            ("tracker", "Zekat Gününü Kaçırma", "zekat hatırlatıcı"),
@@ -62,7 +62,7 @@ FRAMES = {
            ("settings", "Mezhebini Seç", "mücevher zekatı"),
            ("learn", "Sade Zekat Rehberi", "zekat rehberi"),
            ("tracker2", "Her Ödemeyi Takip Et", "zekat ödemeleri"),
-           ("fitr", "Fitre Hesabı", "fitre zekatı")],
+           ("shares", "Hisse Zekatı", "hisse zekatı")],
     "ur": [("calc", "منٹوں میں زکوٰۃ", "زکوٰۃ کیلکولیٹر"),
            ("result", "نصاب خود جانچیں", "نصاب"),
            ("tracker", "زکوٰۃ کی تاریخ نہ بھولیں", "زکوٰۃ کی یاد دہانی"),
@@ -72,7 +72,7 @@ FRAMES = {
            ("settings", "اپنا مسلک چنیں", "زیور کی زکوٰۃ"),
            ("learn", "آسان زکوٰۃ گائیڈ", "زکوٰۃ گائیڈ"),
            ("tracker2", "ہر ادائیگی کا ریکارڈ", "زکوٰۃ کی ادائیگی"),
-           ("fitr", "فطرانہ حساب", "زکوٰۃ الفطر")],
+           ("shares", "حصص کی زکوٰۃ", "حصص کی زکوٰۃ")],
     "id": [("calc", "Zakat dalam Menit", "kalkulator zakat"),
            ("result", "Nisab Sudah Dihitung", "nisab"),
            ("tracker", "Ingat Tanggal Zakat", "pengingat zakat"),
@@ -82,7 +82,7 @@ FRAMES = {
            ("settings", "Pilih Mazhab Anda", "zakat perhiasan"),
            ("learn", "Panduan Zakat Singkat", "panduan zakat"),
            ("tracker2", "Catat Setiap Pembayaran", "pembayaran zakat"),
-           ("fitr", "Zakat Fitrah", "zakat fitrah")],
+           ("shares", "Zakat Saham", "zakat saham")],
     "fr": [("calc", "La zakat en minutes", "calculateur zakat"),
            ("result", "Nisab déjà calculé", "nisab"),
            ("tracker", "Rappel de votre zakat", "date de zakat"),
@@ -92,7 +92,7 @@ FRAMES = {
            ("settings", "Choisissez votre école", "zakat bijoux"),
            ("learn", "Un guide simple", "guide zakat"),
            ("tracker2", "Suivez chaque paiement", "paiements zakat"),
-           ("fitr", "Zakat al-Fitr", "zakat fitr")],
+           ("shares", "Zakat des actions", "zakat actions")],
     "ms": [("calc", "Zakat Dalam Minit", "kalkulator zakat"),
            ("result", "Nisab Dikira Untuk Anda", "nisab"),
            ("tracker", "Ingat Tarikh Zakat", "peringatan zakat"),
@@ -102,7 +102,7 @@ FRAMES = {
            ("settings", "Pilih Mazhab Anda", "zakat perhiasan"),
            ("learn", "Panduan Zakat Mudah", "panduan zakat"),
            ("tracker2", "Rekod Setiap Bayaran", "bayaran zakat"),
-           ("fitr", "Zakat Fitrah", "zakat fitrah")],
+           ("shares", "Zakat Saham", "zakat saham")],
     "bn": [("calc", "মিনিটে যাকাত হিসাব", "যাকাত ক্যালকুলেটর"),
            ("result", "নিসাব হিসাব করা", "নিসাব"),
            ("tracker", "যাকাতের তারিখ মনে রাখুন", "যাকাত রিমাইন্ডার"),
@@ -112,24 +112,24 @@ FRAMES = {
            ("settings", "আপনার মাজহাব বেছে নিন", "গয়নার যাকাত"),
            ("learn", "সহজ যাকাত নির্দেশিকা", "যাকাত গাইড"),
            ("tracker2", "প্রতিটি পরিশোধ লিখুন", "যাকাত পরিশোধ"),
-           ("fitr", "ফিতরা হিসাব", "যাকাতুল ফিতর")],
+           ("shares", "শেয়ারের যাকাত", "শেয়ারের যাকাত")],
 }
 
 IPAD_EXTRA = {
-    "en": [("business", "Business Zakat", "zakat on trade"), ("shares", "Shares Zakat", "zakat on shares")],
-    "ar": [("business", "زكاة التجارة", "زكاة عروض التجارة"), ("shares", "زكاة الأسهم", "زكاة الأسهم")],
-    "tr": [("business", "Ticaret Zekatı", "ticaret zekatı"), ("shares", "Hisse Zekatı", "hisse zekatı")],
-    "ur": [("business", "تجارت کی زکوٰۃ", "تجارت کی زکوٰۃ"), ("shares", "حصص کی زکوٰۃ", "حصص کی زکوٰۃ")],
-    "id": [("business", "Zakat Perdagangan", "zakat perdagangan"), ("shares", "Zakat Saham", "zakat saham")],
-    "fr": [("business", "Zakat du commerce", "zakat commerce"), ("shares", "Zakat des actions", "zakat actions")],
-    "ms": [("business", "Zakat Perniagaan", "zakat perniagaan"), ("shares", "Zakat Saham", "zakat saham")],
-    "bn": [("business", "ব্যবসার যাকাত", "ব্যবসার যাকাত"), ("shares", "শেয়ারের যাকাত", "শেয়ারের যাকাত")],
+    "en": [("business", "Business Zakat", "zakat on trade"), ("crops", "Crops and Harvest", "zakat on crops")],
+    "ar": [("business", "زكاة التجارة", "زكاة عروض التجارة"), ("crops", "زكاة الزروع", "زكاة الزروع والثمار")],
+    "tr": [("business", "Ticaret Zekatı", "ticaret zekatı"), ("crops", "Ürün Zekatı", "ürün zekatı")],
+    "ur": [("business", "تجارت کی زکوٰۃ", "تجارت کی زکوٰۃ"), ("crops", "فصل کی زکوٰۃ", "فصل کی زکوٰۃ")],
+    "id": [("business", "Zakat Perdagangan", "zakat perdagangan"), ("crops", "Zakat Pertanian", "zakat pertanian")],
+    "fr": [("business", "Zakat du commerce", "zakat commerce"), ("crops", "Zakat des récoltes", "zakat récoltes")],
+    "ms": [("business", "Zakat Perniagaan", "zakat perniagaan"), ("crops", "Zakat Pertanian", "zakat pertanian")],
+    "bn": [("business", "ব্যবসার যাকাত", "ব্যবসার যাকাত"), ("crops", "ফসলের যাকাত", "ফসলের যাকাত")],
 }
 
 def ipad_items(lang):
     items = FRAMES[lang]
-    # calc, result, tracker, tools, dist, fitr, settings, learn, business, shares
-    return items[:5] + [items[9], items[6], items[7]] + IPAD_EXTRA[lang]
+    # calc, result, tracker, tools, dist, settings, learn, shares, business, crops
+    return items[:5] + [items[6], items[7], items[9]] + IPAD_EXTRA[lang]
 
 def bg(w, h, glow=True):
     img = Image.new("RGB", (w, h))
