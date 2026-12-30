@@ -345,7 +345,6 @@ def prepare(app, ver, build):
 
 
 def submit(app, ver, build, items):
-    prepare(app, ver, build)
     subs = submissions(app)
     for rs in subs:
         if (rs.get("attributes") or {}).get("state") in ("UNRESOLVED_ISSUES", "WAITING_FOR_REVIEW"):
@@ -364,6 +363,10 @@ def submit(app, ver, build, items):
                 time.sleep(10)
             else:
                 raise SystemExit("canceled submission did not reach COMPLETE")
+    # Reload after cancelling: version/items states change on cancel.
+    app, _vers, ver, build = load()
+    items = products(app)
+    prepare(app, ver, build)
     rs_id = None
     fresh = getall("/v1/apps/%s/reviewSubmissions" % app["id"],
                    **{"filter[platform]": "IOS", "limit": 50})
