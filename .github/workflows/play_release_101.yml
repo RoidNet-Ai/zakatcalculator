@@ -4,7 +4,8 @@ name: Play probe 1.0.1
 # that uploaded 1.0.1 code 13 to production and committed it for review was
 # removed on 2026-12-30 after the send was read back: no workflow in this
 # repo keeps a live store-submission mode after its send is done
-# (no_store_submit gate).
+# (no_store_submit gate). The iPad result2 duplicate frames were
+# removed in this same change; see the Deletes lines in this commit.
 on:
   workflow_dispatch:
     inputs:
