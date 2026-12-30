@@ -302,6 +302,9 @@ void main() {
       await tester.drag(find.byType(ListView).first, const Offset(0, -330));
       await _settle(tester);
       await _save(tester, '${l}_tracker2');
+      await _shot(tester, '/shares', '${l}_shares');
+      await _shot(tester, '/business', '${l}_business');
+      await _shot(tester, '/crops', '${l}_crops');
     });
   }
 }
