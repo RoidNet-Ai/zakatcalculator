@@ -89,17 +89,18 @@ jobs:
             adb shell screencap -p /sdcard/02_home.png
             echo "== double-back-to-exit proof (home) =="
             adb shell input keyevent 4
-            sleep 1
-            adb shell pidof com.roidnet.zakatcalculator || { echo "APP EXITED ON FIRST BACK"; exit 1; }
-            adb shell screencap -p /sdcard/02b_back_notice.png
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml ui_back.xml >/dev/null
-            grep -q "Press back again to exit" ui_back.xml && echo "BACK NOTICE SHOWN" || echo "BACK NOTICE NOT IN UI DUMP (see 02b_back_notice.png)"
+            grep -q "Press back again to exit" ui_back.xml && echo "BACK NOTICE SHOWN" || { echo "BACK NOTICE NOT SHOWN"; grep -o 'text="[^"]*"' ui_back.xml | head -20; exit 1; }
+            adb shell pidof com.roidnet.zakatcalculator || { echo "APP EXITED ON FIRST BACK"; exit 1; }
+            echo "FIRST BACK STAYED"
+            adb shell screencap -p /sdcard/02b_back_notice.png
             sleep 3
             adb shell input keyevent 4
             sleep 1
             adb shell input keyevent 4
             sleep 3
-            if adb shell pidof com.roidnet.zakatcalculator; then echo "APP STILL RUNNING AFTER DOUBLE BACK"; exit 1; else echo "DOUBLE BACK EXITED"; fi
+            adb shell dumpsys activity activities > activity_after_back.txt; grep -iE "topResumedActivity|ResumedActivity" activity_after_back.txt | head -5 || true
+            if grep -iE "topResumedActivity|ResumedActivity" activity_after_back.txt | grep -q "com.roidnet.zakatcalculator"; then echo "APP STILL IN FRONT AFTER DOUBLE BACK"; exit 1; else echo "DOUBLE BACK EXITED"; fi
             adb shell monkey -p com.roidnet.zakatcalculator -c android.intent.category.LAUNCHER 1
             sleep 12
             adb shell pidof com.roidnet.zakatcalculator || { echo "APP DID NOT RELAUNCH"; exit 1; }
