@@ -167,22 +167,21 @@ def review_detail(ver):
 
 
 def territories(app):
-    st, av = call("GET", "/v1/apps/%s/appAvailabilityV2" % app["id"], quiet=True)
+    st, av = call("GET", "/v1/apps/%s/appAvailabilityV2" % app["id"], quiet=True,
+                  include="territoryAvailabilities", limit=200)
     data = av.get("data") or {}
     print("AVAILABILITY_V2", st, json.dumps(data.get("attributes") or {}),
           flush=True)
-    if data.get("id"):
-        terr = getall("/v1/appAvailabilities/%s/territoryAvailabilities" % data["id"],
-                      limit=200)
-        avail = [t for t in terr if (t.get("attributes") or {}).get("available")]
-        print("TERRITORIES total=", len(terr), "available=", len(avail),
-              flush=True)
-        return len(terr), len(avail)
-    return 0, 0
+    terr = [x for x in av.get("included", [])
+            if x.get("type") == "territoryAvailabilities"]
+    avail = [t for t in terr if (t.get("attributes") or {}).get("available")]
+    print("TERRITORIES total=", len(terr), "available=", len(avail),
+          flush=True)
+    return len(terr), len(avail)
 
 
 def us_price_iap(iap_id):
-    st, d = call("GET", "/v1/inAppPurchasesV2/%s/iapPriceSchedule" % iap_id,
+    st, d = call("GET", "/v2/inAppPurchases/%s/iapPriceSchedule" % iap_id,
                  quiet=True)
     sched = (d.get("data") or {}).get("id")
     if not sched:
