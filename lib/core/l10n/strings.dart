@@ -605,7 +605,7 @@ const Map<String, String> arStrings = {
   'support': 'تواصل مع الدعم',
   'version': 'الإصدار {v}',
   'about': 'حول التطبيق',
-  'pressBackAgain': 'اضغط رجوع مرة أخرى للخروج',
+  'pressBackAgain': 'اضغط مرة ثانية للخروج',
   'shareAppText': 'حاسبة الزكاة: {url}',
   'learnTitle': 'دليل الزكاة',
   'learn1t': 'ما هي الزكاة',

@@ -1,0 +1,45 @@
+name: iOS upload 1.0.1 build
+
+# Takes the .ipa artifact from an ios-build.yml run, uploads it to App
+# Store Connect via the ASC buildUploads API, waits for VALID and
+# attaches it to version 1.0.1. Never submits (asc_submit_101.yml does).
+on:
+  workflow_dispatch:
+    inputs:
+      ios_build_run_id:
+        description: 'iOS build run id holding the ipa artifact'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BUNDLE_ID: com.roidnet.zakatcalculator
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: Download the .ipa
+        uses: actions/download-artifact@v4
+        with:
+          name: ipa
+          path: build/ios/ipa
+          run-id: ${{ inputs.ios_build_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload and attach build to 1.0.1
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          test -n "$IPA" || { echo "no .ipa in build/ios/ipa"; exit 1; }
+          python3 tools/ios/asc_upload_build.py --ipa "$IPA" --short-version 1.0.1

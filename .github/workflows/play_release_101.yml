@@ -1,0 +1,67 @@
+name: Play release 1.0.1
+
+# probe = read-only Play state (tracks, listings, products).
+# send = upload the AAB from the GitHub release built by
+# android_release.yml to production as a completed release with release
+# notes in every listing language, commit explicitly for review and
+# read the production track back.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe or send'
+        type: choice
+        options: [probe, send]
+        required: true
+        default: probe
+      version_code:
+        description: 'Build number of the GitHub release to send (send only)'
+        type: string
+        required: false
+        default: ''
+      version_name:
+        description: 'Version name to send (send only)'
+        type: string
+        required: false
+        default: '1.0.1'
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PACKAGE_NAME: com.roidnet.zakatcalculator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet requests google-auth
+      - name: Download AAB from GitHub release
+        if: inputs.mode == 'send'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(gh release list --repo ${{ github.repository }} --limit 50 --json tagName --jq '.[].tagName' | grep -E "\-${{ inputs.version_code }}$" | head -1)
+          test -n "$TAG" || { echo "no release tag for build ${{ inputs.version_code }}"; exit 1; }
+          echo "Using release tag $TAG"
+          gh release download "$TAG" --repo ${{ github.repository }} --pattern "*.aab" --dir aab
+          ls -la aab/
+      - name: Play probe
+        if: inputs.mode == 'probe'
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: python3 tools/play_release_101.py probe
+      - name: Play send to production
+        if: inputs.mode == 'send'
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: |
+          AAB=$(ls aab/*.aab | head -1)
+          test -n "$AAB" || { echo "no .aab downloaded"; exit 1; }
+          python3 tools/play_release_101.py send --aab "$AAB" \
+            --version-code "${{ inputs.version_code }}" \
+            --version-name "${{ inputs.version_name }}"
