@@ -1,0 +1,91 @@
+name: iPad frames commit (temporary)
+
+# Temporary lane for the 2026-12-30 Check gate fix: compose the iPad set
+# from the fresh captures artifact of a Store screenshots run and commit
+# store/apple/{ar,en}/ipad plus store/art_manifest.txt to this branch.
+# The committed set was 8 frames with 02_result and 06_result2 near
+# duplicates; store/make_frames.py ipad_items and tools/ios
+# IPAD_KEYS both define the 10-frame set without result2
+# (calc, result, tracker, tools, dist, settings, learn, shares,
+# business, crops). This file is deleted before the branch merges;
+# nothing is uploaded to Apple here.
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run_id:
+        description: 'Store screenshots run id holding the captures artifact'
+        type: string
+        required: true
+        default: '52811741852'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  ipad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pillow
+      - name: Download captures artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: captures
+          run-id: ${{ inputs.artifact_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: capture_artifact
+      - name: Compose iPad frames and commit the ar/en set
+        run: |
+          set -euo pipefail
+          mkdir -p test/captures
+          cp capture_artifact/*.png test/captures/
+          ls test/captures | wc -l
+          python3 store/make_frames.py ipad
+          # Only ar/en iPad sets are committed in this repo.
+          rm -rf store/apple/bn store/apple/fr store/apple/id \
+                 store/apple/ms store/apple/tr store/apple/ur
+          # Old 8-frame numbering: result2 was the near-duplicate of
+          # result, settings/learn move from 07/08 to 06/07.
+          rm -f store/apple/ar/ipad/06_result2_2064x2752.png \
+                store/apple/en/ipad/06_result2_2064x2752.png \
+                store/apple/ar/ipad/07_settings_2064x2752.png \
+                store/apple/en/ipad/07_settings_2064x2752.png \
+                store/apple/ar/ipad/08_learn_2064x2752.png \
+                store/apple/en/ipad/08_learn_2064x2752.png
+          ls store/apple/ar/ipad store/apple/en/ipad
+          test "$(ls store/apple/ar/ipad | wc -l)" -eq 10
+          test "$(ls store/apple/en/ipad | wc -l)" -eq 10
+          python3 - <<'PY'
+          import glob, hashlib, os
+          path = "store/art_manifest.txt"
+          lines = open(path, encoding="utf-8").read().splitlines()
+          header = [l for l in lines if l.startswith("#")]
+          rows = {}
+          for l in lines:
+              if not l or l.startswith("#"):
+                  continue
+              p, h = l.split("\t")
+              rows[p] = h
+          for p in [p for p in rows if "/ipad/" in p]:
+              del rows[p]
+          for f in sorted(glob.glob("store/apple/*/ipad/*.png")):
+              rows[f] = hashlib.sha256(open(f, "rb").read()).hexdigest()
+          out = header + ["%s\t%s" % (p, rows[p]) for p in sorted(rows)]
+          open(path, "w", encoding="utf-8").write("\n".join(out) + "\n")
+          print("manifest rows", len(rows))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git lfs install --local
+          git add store/apple/ar/ipad store/apple/en/ipad store/art_manifest.txt
+          git status --short
+          git commit -m "fix(store): iPad set is the 10 distinct frames, no result2 duplicate"
+          git push origin "HEAD:${{ github.ref_name }}"
