@@ -169,15 +169,22 @@ def review_detail(ver):
 def territories(app):
     st, av = call("GET", "/v1/apps/%s/appAvailabilityV2" % app["id"], quiet=True,
                   include="territoryAvailabilities",
-                  **{"limit[territoryAvailabilities]": 200})
+                  **{"limit[territoryAvailabilities]": 50})
     data = av.get("data") or {}
     print("AVAILABILITY_V2", st, json.dumps(data.get("attributes") or {}),
           flush=True)
     terr = [x for x in av.get("included", [])
             if x.get("type") == "territoryAvailabilities"]
-    rel = ((data.get("relationships") or {}).get("territoryAvailabilities")
-           or {})
-    print("TERRITORY_REL_IDS", len(rel.get("data") or []), flush=True)
+    seen = {x["id"] for x in terr}
+    url = (av.get("links") or {}).get("next")
+    while url:
+        d = requests.get(url, headers={"Authorization": "Bearer " + token()},
+                         timeout=180).json()
+        for x in d.get("included", []):
+            if x.get("type") == "territoryAvailabilities" and x["id"] not in seen:
+                seen.add(x["id"])
+                terr.append(x)
+        url = (d.get("links") or {}).get("next")
     avail = [t for t in terr if (t.get("attributes") or {}).get("available")]
     print("TERRITORIES total=", len(terr), "available=", len(avail),
           flush=True)
