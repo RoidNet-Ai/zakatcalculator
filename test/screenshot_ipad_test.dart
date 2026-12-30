@@ -240,9 +240,22 @@ void main() {
       await tester.enterText(find.byType(TextField).last, '2.5');
       await _settle(tester);
       await _save(tester, '${l}_fitr');
-      await _shot(tester, '/business', '${l}_business');
-      await _shot(tester, '/shares', '${l}_shares');
-      await _shot(tester, '/crops', '${l}_crops');
+      _go(tester, '/shares');
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).first, '44000');
+      await _settle(tester);
+      await _save(tester, '${l}_shares');
+      _go(tester, '/business');
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).at(0), '18000');
+      await tester.enterText(find.byType(TextField).at(1), '32000');
+      await _settle(tester);
+      await _save(tester, '${l}_business');
+      _go(tester, '/crops');
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).first, '2400');
+      await _settle(tester);
+      await _save(tester, '${l}_crops');
     });
   }
 }
