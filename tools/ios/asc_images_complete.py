@@ -339,13 +339,11 @@ def promo_upload(app_id):
         ver_id = pvers[0]["id"] if pvers else None
         attempts = []
         if ver_id:
-            attempts.append(("/v2/inAppPurchaseImages", "inAppPurchaseVersion",
+            # ASC error detail (run 52755341986): v2 requires relationship
+            # 'version', v1 requires relationship 'inAppPurchase'.
+            attempts.append(("/v2/inAppPurchaseImages", "version",
                              "inAppPurchaseVersions", ver_id))
-            attempts.append(("/v1/inAppPurchaseImages", "inAppPurchaseVersion",
-                             "inAppPurchaseVersions", ver_id))
-        attempts.append(("/v2/inAppPurchaseImages", "inAppPurchaseV2",
-                         "inAppPurchases", item["id"]))
-        attempts.append(("/v1/inAppPurchaseImages", "inAppPurchaseV2",
+        attempts.append(("/v1/inAppPurchaseImages", "inAppPurchase",
                          "inAppPurchases", item["id"]))
         done = False
         for endpoint, rel_name, rel_type, rel_id in attempts:
