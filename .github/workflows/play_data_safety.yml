@@ -1,0 +1,26 @@
+name: Play Data Safety (zakatcalculator)
+
+# Posts the dashboard CSV (roidnet-dashboard/apps/data-safety/zakat.csv)
+# via the official write-only dataSafety API. POST 204 is the evidence.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  data-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PACKAGE_NAME: com.roidnet.zakatcalculator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet requests google-auth
+      - name: Post Data Safety
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: python3 tools/play_data_safety.py
