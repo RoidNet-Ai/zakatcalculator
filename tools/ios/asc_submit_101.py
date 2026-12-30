@@ -168,7 +168,8 @@ def review_detail(ver):
 
 def territories(app):
     st, av = call("GET", "/v1/apps/%s/appAvailabilityV2" % app["id"], quiet=True,
-                  include="territoryAvailabilities")
+                  include="territoryAvailabilities",
+                  **{"limit[territoryAvailabilities]": 200})
     data = av.get("data") or {}
     print("AVAILABILITY_V2", st, json.dumps(data.get("attributes") or {}),
           flush=True)
