@@ -97,7 +97,67 @@ jobs:
         run: flutter build ipa --release --dart-define=RC_IOS_KEY=$RC_IOS_KEY --export-options-plist=ExportOptions.plist
       - name: Verify RevenueCat key is in the binary
         run: |
-          unzip -p build/ios/ipa/*.ipa 'Payload/Runner.app/Frameworks/App.framework/App' | strings | grep -c 'appl_' 
+          unzip -p build/ios/ipa/*.ipa 'Payload/Runner.app/Frameworks/App.framework/App' | strings | grep -c 'appl_'
+      - name: Verify IPA privacy and tracking compliance
+        run: |
+          python3 - <<'PY'
+          import glob, plistlib, zipfile, sys
+          ipa = glob.glob('build/ios/ipa/*.ipa')[0]
+          z = zipfile.ZipFile(ipa)
+          names = z.namelist()
+          app = [n for n in names if n.endswith('.app/Info.plist')][0].rsplit('/',1)[0]
+          info = plistlib.loads(z.read(f'{app}/Info.plist'))
+          print('IPA', info.get('CFBundleIdentifier'),
+                info.get('CFBundleShortVersionString'),
+                info.get('CFBundleVersion'),
+                'minOS', info.get('MinimumOSVersion'),
+                'deviceFamily', info.get('UIDeviceFamily'),
+                'sdk', info.get('DTSDKName'), 'xcode', info.get('DTXcode'))
+          assert info.get('CFBundleIdentifier') == 'com.roidnet.zakatcalculator'
+          assert 'NSUserTrackingUsageDescription' not in info
+          bad = [n for n in names if n.endswith('InfoPlist.strings')
+                 and b'NSUserTrackingUsageDescription' in z.read(n)]
+          assert not bad, f'tracking string in {bad}'
+          assert not any('app_tracking_transparency' in n for n in names)
+          manifest = plistlib.loads(z.read(f'{app}/PrivacyInfo.xcprivacy'))
+          types = manifest.get('NSPrivacyCollectedDataTypes', [])
+          print('PRIVACY tracking', manifest.get('NSPrivacyTracking'),
+                'domains', manifest.get('NSPrivacyTrackingDomains'),
+                'types', len(types))
+          assert manifest.get('NSPrivacyTracking') is False
+          assert not manifest.get('NSPrivacyTrackingDomains')
+          assert len(types) == 9, len(types)
+          assert all(not x['NSPrivacyCollectedDataTypeLinked'] and
+                     not x['NSPrivacyCollectedDataTypeTracking'] for x in types)
+          assert any(n.endswith('embedded.mobileprovision') for n in names)
+          print('IPA_PRIVACY_OK')
+          PY
+      - name: Simulator launch proof (iPhone and iPad)
+        run: |
+          flutter build ios --simulator --debug --dart-define=RC_IOS_KEY=$RC_IOS_KEY
+          APP=build/ios/iphonesimulator/Runner.app
+          test -d "$APP"
+          for KIND in iPhone iPad; do
+            UDID=$(xcrun simctl list devices available | grep -E "^[[:space:]]*$KIND" | head -1 | grep -oE '[0-9A-F-]{36}')
+            echo "$KIND simulator $UDID"
+            test -n "$UDID"
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch "$UDID" com.roidnet.zakatcalculator
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "sim-$KIND.png"
+            xcrun simctl terminate "$UDID" com.roidnet.zakatcalculator || true
+            xcrun simctl shutdown "$UDID" || true
+            echo "SIM_LAUNCH_OK $KIND"
+          done
+        env:
+          RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-screenshots
+          path: sim-*.png
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         with:
           name: ipa
