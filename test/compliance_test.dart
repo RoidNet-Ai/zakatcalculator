@@ -92,6 +92,13 @@ void main() {
       }
     }
 
+    // Firebase Analytics links ATT/IDFA and triggers Apple 90683 under the
+    // no-tracking rule (zakatcalculator 1.0.1 Invalid Binary).
+    if (pubspec.existsSync() &&
+        pubspec.readAsStringSync().contains('firebase_analytics')) {
+      offenders.add('pubspec.yaml: firebase_analytics links ATT/IDFA');
+    }
+
     final plist = File('ios/Runner/Info.plist');
     if (plist.existsSync() && plist.readAsStringSync().contains('NSUserTrackingUsageDescription')) {
       offenders.add('ios/Runner/Info.plist: NSUserTrackingUsageDescription');
