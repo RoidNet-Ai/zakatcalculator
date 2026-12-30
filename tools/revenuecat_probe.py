@@ -43,12 +43,19 @@ for p in match:
                 or ""
             )
             print(" ", it.get("id"), it.get("name") or it.get("display_name"), extra)
+            if kind == "entitlements":
+                prods = get(
+                    f"/v2/projects/{pid}/entitlements/{it['id']}/products?limit=100"
+                ).get("items", [])
+                for pr in prods:
+                    print("   entitlement_product", pr.get("id"),
+                          pr.get("store_identifier"), pr.get("app_id"))
             if kind == "offerings":
                 pkgs = get(
                     f"/v2/projects/{pid}/offerings/{it['id']}/packages?limit=100"
                 ).get("items", [])
                 for pk in pkgs:
                     print("   package", pk.get("id"), pk.get("lookup_key"),
-                          pk.get("product_id"))
+                          pk.get("product_id"), json.dumps(pk)[:400])
 if not match:
     print("NO zakatcalculator project found")
