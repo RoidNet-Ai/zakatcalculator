@@ -302,9 +302,22 @@ void main() {
       await tester.drag(find.byType(ListView).first, const Offset(0, -330));
       await _settle(tester);
       await _save(tester, '${l}_tracker2');
-      await _shot(tester, '/shares', '${l}_shares');
-      await _shot(tester, '/business', '${l}_business');
-      await _shot(tester, '/crops', '${l}_crops');
+      _go(tester, '/shares');
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).first, '44000');
+      await _settle(tester);
+      await _save(tester, '${l}_shares');
+      _go(tester, '/business');
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).at(0), '18000');
+      await tester.enterText(find.byType(TextField).at(1), '32000');
+      await _settle(tester);
+      await _save(tester, '${l}_business');
+      _go(tester, '/crops');
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField).first, '2400');
+      await _settle(tester);
+      await _save(tester, '${l}_crops');
     });
   }
 }
